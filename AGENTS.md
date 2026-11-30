@@ -127,9 +127,9 @@ playback; state that explicitly when reporting verification.
   (`artwork`, `nowPlaying`, `themeTile`, player `header`/`stage`/`title`/`controls`);
   keep navigation, storage and playback APIs on the platform side.
 - `:app` keeps its `ViewContext` adapters under `app/src/main/.../ui/view`; they
-  stay thin and delegate layout to the shared components. The `UiApp` contract
-  adapters in `app/src/main/.../ui/adapters` are scaffolding for the desktop
-  shell and are not yet consumed by Android screens.
+  stay thin and delegate layout to the shared components.
+  `app/src/main/.../ui/adapters/AndroidUiModels.kt` maps the Android library
+  models (`Song`, `Album`, ...) to the `Ui*` models those screens pass on.
 - Shared UI tests belong in `shared-ui/src/jvmTest` (JUnit Jupiter), next to
   the moved logic tests such as `PlayerGesturesTest` and `ForYouNowPlayingTileTest`.
 

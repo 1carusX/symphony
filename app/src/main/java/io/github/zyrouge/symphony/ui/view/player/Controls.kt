@@ -177,12 +177,6 @@ internal fun bentoAudioFormatLine(
     bitrateK?.let { kbps(it.toString()) },
 ).joinToString(" · ").takeIf { it.isNotEmpty() }
 
-/**
- * Factor (at most 1) that shrinks the transport buttons so the row fits in
- * [availableWidthDp]: play mode, previous, play, next and the sleep timer,
- * plus back and forward when [seekControls] is on.
- */
-
 @Composable
 internal fun BentoPlayerExtras(
     context: ViewContext,
