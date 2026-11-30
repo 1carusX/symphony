@@ -1,5 +1,6 @@
 package io.github.zyrouge.symphony.desktop.ui
 
+import io.github.zyrouge.symphony.desktop.writeFileAtomically
 import io.github.zyrouge.symphony.ui.theme.bento.BentoColorScheme
 import io.github.zyrouge.symphony.ui.theme.bento.BentoPrimaryHue
 import io.github.zyrouge.symphony.ui.theme.bento.BentoThemeMode
@@ -56,8 +57,7 @@ class DesktopSettingsStore(
             properties.setProperty("fontScale", settings.fontScale.toString())
             properties.setProperty("contentScale", settings.contentScale.toString())
             settings.language?.let { properties.setProperty("language", it) }
-            file.parent?.let { Files.createDirectories(it) }
-            Files.newOutputStream(file).use { stream ->
+            writeFileAtomically(file) { stream ->
                 properties.store(stream, "Symphony desktop settings")
             }
         }

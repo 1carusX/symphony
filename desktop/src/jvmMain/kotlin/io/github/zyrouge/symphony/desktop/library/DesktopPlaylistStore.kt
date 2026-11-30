@@ -1,5 +1,6 @@
 package io.github.zyrouge.symphony.desktop.library
 
+import io.github.zyrouge.symphony.desktop.writeFileAtomically
 import io.github.zyrouge.symphony.ui.model.UiPlaylist
 import java.nio.file.Files
 import java.nio.file.Path
@@ -48,8 +49,7 @@ class DesktopPlaylistStore(
                     playlist.trackIds.joinToString("\n"),
                 )
             }
-            file.parent?.let { Files.createDirectories(it) }
-            Files.newOutputStream(file).use { stream ->
+            writeFileAtomically(file) { stream ->
                 properties.store(stream, "Symphony desktop playlists")
             }
         }
