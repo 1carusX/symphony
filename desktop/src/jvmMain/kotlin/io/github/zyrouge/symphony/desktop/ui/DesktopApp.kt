@@ -31,6 +31,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -167,6 +168,7 @@ import java.nio.file.Path
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicInteger
 import javax.swing.JFileChooser
+import kotlinx.coroutines.delay
 
 private enum class DesktopTab {
     FOR_YOU,
@@ -253,7 +255,14 @@ fun DesktopApp(
     var showSettingsPage by remember { mutableStateOf(false) }
     var forYouNowPlayingVisible by remember { mutableStateOf(false) }
     val searchFocusRequester = remember { FocusRequester() }
-    val nowMs = remember { System.currentTimeMillis() }
+    // Refreshed hourly so the Recently added filter and the "days ago" labels
+    // stay current while the window is left open.
+    val nowMs by produceState(System.currentTimeMillis()) {
+        while (true) {
+            delay(60 * 60 * 1000L)
+            value = System.currentTimeMillis()
+        }
+    }
     val currentSong = queue.getOrNull(queueIndex)?.let { id -> songs.firstOrNull { it.id == id } }
     val playingSongId = currentSong?.id
     val queueEntries = remember(queue, queueIndex, songs) {
@@ -1986,7 +1995,7 @@ private fun DesktopSearchResults(
         allSongs.flatMap { it.genres }.distinct().sortedBy { it.lowercase() }
     }
     val query = terms.trim()
-    val results = remember(allSongs, query, selectedFilter, selectedGenre, sortBy, sortReverse) {
+    val results = remember(allSongs, query, selectedFilter, selectedGenre, sortBy, sortReverse, nowMs) {
         val filtered = allSongs.filter { song ->
             val matchesQuery = query.isEmpty() ||
                 bentoSongMatchesQuery(song.title, song.artists, song.album, query)
