@@ -16,6 +16,8 @@ import java.nio.file.Path
 import java.util.Locale
 
 fun main(args: Array<String>) {
+    // The saved language replaces the default locale; "System" needs the original.
+    val systemLocale = Locale.getDefault()
     DesktopSettingsStore().load().language?.let { language ->
         Locale.setDefault(Locale.forLanguageTag(localeTag(language)))
     }
@@ -34,6 +36,7 @@ fun main(args: Array<String>) {
             DesktopApp(
                 window = window,
                 initialDirectory = initialDirectory,
+                systemLocale = systemLocale,
                 onShortcutsAvailable = { shortcuts = it },
             )
         }

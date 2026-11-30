@@ -189,11 +189,11 @@ private sealed interface DesktopDetail {
 fun DesktopApp(
     window: Window,
     initialDirectory: Path? = null,
+    systemLocale: Locale = Locale.getDefault(),
     onShortcutsAvailable: (((KeyEvent) -> Boolean)?) -> Unit = {},
 ) {
     val settingsStore = remember { DesktopSettingsStore() }
     val initialSettings = remember { settingsStore.load() }
-    val systemLocale = remember { Locale.getDefault() }
     var language by remember { mutableStateOf(initialSettings.language) }
     val strings = rememberStrings(language ?: systemLocale.language)
     val scope = rememberCoroutineScope()
@@ -905,6 +905,7 @@ fun DesktopApp(
                     onFontScale = { uiApp.settings.setFontScale(it) },
                     onContentScale = { uiApp.settings.setContentScale(it) },
                     language = language,
+                    systemLanguage = systemLocale.language,
                     onLanguage = { code ->
                         language = code
                         uiApp.settings.setLanguage(code)
@@ -937,13 +938,12 @@ private fun DesktopSettingsDialog(
     onFontScale: (Float) -> Unit,
     onContentScale: (Float) -> Unit,
     language: String?,
+    systemLanguage: String,
     onLanguage: (String?) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val languages = appearanceLanguageOptions(
-        systemLanguageName = strings.SystemX(
-            localeNativeName(Locale.getDefault().language),
-        ),
+        systemLanguageName = strings.SystemX(localeNativeName(systemLanguage)),
     ) { code ->
         Locale.forLanguageTag(localeTag(code)).getDisplayName(Locale.ENGLISH)
     }
