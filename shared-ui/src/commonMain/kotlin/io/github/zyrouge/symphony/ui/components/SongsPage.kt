@@ -1,13 +1,13 @@
 package io.github.zyrouge.symphony.ui.components
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import io.github.zyrouge.symphony.i18n.Strings
 import io.github.zyrouge.symphony.ui.model.UiSongSort
@@ -32,8 +32,8 @@ fun BentoSongsPage(
     totalDurationText: String? = null,
     list: @Composable (Modifier) -> Unit,
 ) {
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val compactWindow = maxWidth < 600.dp
+    Box(modifier = modifier.fillMaxSize()) {
+        val compactWindow = LocalWindowInfo.current.containerDpSize.width < 600.dp
         val gutter = when {
             compactWindow -> BentoSpacing.GUTTER_COMPACT.dp
             else -> BentoSpacing.GUTTER_OTHER.dp
@@ -57,6 +57,7 @@ fun BentoSongsPage(
                 onReverseChange = onReverseChange,
                 onPlayAll = onPlayAll,
                 onShuffle = onShuffle,
+                gap = gap,
                 modifier = Modifier.fillMaxWidth(),
             )
             Box(

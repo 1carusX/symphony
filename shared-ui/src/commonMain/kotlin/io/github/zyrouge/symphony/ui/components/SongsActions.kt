@@ -16,6 +16,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.zyrouge.symphony.i18n.Strings
 import io.github.zyrouge.symphony.ui.model.UiSongSort
@@ -37,7 +39,9 @@ fun UiSongSort.label(t: Strings) = when (this) {
 
 /**
  * The Songs page action tiles: Play all, Shuffle and the current sort, with
- * the sort menu. Below 520 dp the Play all tile gets a row of its own.
+ * the sort menu, [gap] apart. Below 520 dp the tiles drop their secondary
+ * text; when a large font or content scale leaves the row no room for the
+ * labels, the Play all tile gets a row of its own.
  */
 @Composable
 fun BentoSongsActions(
@@ -49,6 +53,7 @@ fun BentoSongsActions(
     onReverseChange: (Boolean) -> Unit,
     onPlayAll: () -> Unit,
     onShuffle: () -> Unit,
+    gap: Dp,
     modifier: Modifier = Modifier,
     totalDurationText: String? = null,
 ) {
@@ -56,6 +61,7 @@ fun BentoSongsActions(
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val narrow = maxWidth < 520.dp
+        val stacked = bentoTooNarrowForText(maxWidth.value, LocalDensity.current.fontScale)
         val playAll: @Composable () -> Unit = {
             BentoActionTile(
                 icon = Icons.Filled.PlayArrow,
@@ -106,9 +112,9 @@ fun BentoSongsActions(
             )
         }
         when {
-            narrow -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            stacked -> Column(verticalArrangement = Arrangement.spacedBy(gap)) {
                 playAll()
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
                     Box(modifier = Modifier.weight(1f)) { shuffle() }
                     Box(modifier = Modifier.weight(1f)) { sortTile() }
                 }
@@ -116,7 +122,7 @@ fun BentoSongsActions(
 
             else -> Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(gap),
             ) {
                 Box(modifier = Modifier.weight(2f)) { playAll() }
                 Box(modifier = Modifier.weight(1f)) { shuffle() }
