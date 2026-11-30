@@ -148,6 +148,9 @@ class DesktopUiPlaybackController(
     private val _shuffleEnabled = MutableStateFlow(false)
     override val shuffleEnabled = _shuffleEnabled.asStateFlow()
 
+    /** The queue in its unshuffled order, restored when shuffle is turned off. */
+    private var originalQueue: List<String> = emptyList()
+
     private var previousState: PlaybackState = PlaybackState.Idle
 
     init {
@@ -165,6 +168,8 @@ class DesktopUiPlaybackController(
             return
         }
         val nextQueue = if (shuffle) songIds.shuffled() else songIds
+        originalQueue = songIds
+        _shuffleEnabled.value = shuffle
         _queue.value = nextQueue
         _queueIndex.value = if (shuffle) 0 else startIndex.coerceIn(0, nextQueue.lastIndex)
         playCurrent()
@@ -172,6 +177,7 @@ class DesktopUiPlaybackController(
 
     override fun enqueue(songIds: List<String>) {
         if (songIds.isEmpty()) return
+        originalQueue = originalQueue + songIds
         _queue.value = _queue.value + songIds
     }
 
@@ -201,6 +207,7 @@ class DesktopUiPlaybackController(
 
     override fun stop() {
         player.stop()
+        originalQueue = emptyList()
         _queue.value = emptyList()
         _queueIndex.value = -1
         _isPlaying.value = false
@@ -231,6 +238,7 @@ class DesktopUiPlaybackController(
     override fun removeQueueItem(index: Int) {
         if (index !in _queue.value.indices) return
         val wasCurrent = index == _queueIndex.value
+        removeFromOriginalQueue(listOf(index))
         _queue.value = _queue.value.filterIndexed { i, _ -> i != index }
         when {
             wasCurrent -> {
@@ -249,6 +257,7 @@ class DesktopUiPlaybackController(
     override fun clearUpNext() {
         val index = _queueIndex.value
         if (index < 0 || index >= _queue.value.lastIndex) return
+        removeFromOriginalQueue((index + 1.._queue.value.lastIndex).toList())
         _queue.value = _queue.value.take(index + 1)
     }
 
@@ -256,8 +265,23 @@ class DesktopUiPlaybackController(
         _loopMode.value = mode
     }
 
+    /**
+     * Shuffles the songs around the current one, which moves to the front, or
+     * restores the original order with the current song still playing.
+     */
     override fun setShuffleEnabled(enabled: Boolean) {
+        if (enabled == _shuffleEnabled.value) return
         _shuffleEnabled.value = enabled
+        val index = _queueIndex.value
+        val current = _queue.value.getOrNull(index) ?: return
+        if (enabled) {
+            val rest = originalQueue.filterIndexed { i, _ -> i != index }.shuffled()
+            _queue.value = listOf(current) + rest
+            _queueIndex.value = 0
+        } else {
+            _queue.value = originalQueue
+            _queueIndex.value = originalQueue.indexOf(current)
+        }
     }
 
     override fun setSpeed(value: Float) {
@@ -274,6 +298,20 @@ class DesktopUiPlaybackController(
 
     fun close() {
         player.close()
+    }
+
+    /**
+     * Removes the songs at [indices] of the current queue from [originalQueue].
+     * Shuffled, the n-th copy of a song in the queue is its n-th copy there.
+     */
+    private fun removeFromOriginalQueue(indices: List<Int>) {
+        val queue = _queue.value
+        val originalIndices = indices.map { index ->
+            if (!_shuffleEnabled.value) return@map index
+            val copy = (0 until index).count { queue[it] == queue[index] }
+            originalQueue.indices.filter { originalQueue[it] == queue[index] }[copy]
+        }.toSet()
+        originalQueue = originalQueue.filterIndexed { i, _ -> i !in originalIndices }
     }
 
     private fun playCurrent() {

@@ -18,6 +18,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class DesktopUiPlaybackControllerTest {
@@ -51,6 +54,65 @@ class DesktopUiPlaybackControllerTest {
 
             controller.clearUpNext()
             assertEquals(listOf("one"), controller.queue.value)
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun `shuffle reorders around the current song and restores the original order`() {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val ids = (1..20).map { "s$it" }
+            val controller = DesktopUiPlaybackController(
+                FakeLibrary(ids.map { song(it, "/music/$it.mp3") }),
+                scope,
+                FakeAudioPlayer(),
+            )
+
+            controller.playQueue(ids, startIndex = 4)
+            controller.setShuffleEnabled(true)
+            assertTrue(controller.shuffleEnabled.value)
+            assertEquals(0, controller.queueIndex.value)
+            assertEquals("s5", controller.queue.value.first())
+            assertEquals(ids.toSet(), controller.queue.value.toSet())
+            assertNotEquals(ids, controller.queue.value)
+
+            controller.enqueue(listOf("s21"))
+            controller.removeQueueItem(controller.queue.value.indexOf("s10"))
+            controller.skipToNext()
+            val playing = controller.queue.value[controller.queueIndex.value]
+
+            controller.setShuffleEnabled(false)
+            assertFalse(controller.shuffleEnabled.value)
+            assertEquals(ids - "s10" + "s21", controller.queue.value)
+            assertEquals(playing, controller.queue.value[controller.queueIndex.value])
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun `play queue sets the shuffle flag it was asked for`() {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val ids = listOf("one", "two", "three")
+            val controller = DesktopUiPlaybackController(
+                FakeLibrary(ids.map { song(it, "/music/$it.mp3") }),
+                scope,
+                FakeAudioPlayer(),
+            )
+
+            controller.playQueue(ids, startIndex = 0, shuffle = true)
+            assertTrue(controller.shuffleEnabled.value)
+            controller.clearUpNext()
+            controller.setShuffleEnabled(false)
+            assertEquals(1, controller.queue.value.size)
+
+            controller.playQueue(ids, startIndex = 1, shuffle = false)
+            assertFalse(controller.shuffleEnabled.value)
+            assertEquals(ids, controller.queue.value)
+            assertEquals(1, controller.queueIndex.value)
         } finally {
             scope.cancel()
         }
