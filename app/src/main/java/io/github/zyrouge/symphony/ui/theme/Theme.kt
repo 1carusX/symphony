@@ -116,11 +116,6 @@ fun SymphonyTheme(
                 LocalStrings provides strings,
                 LocalDensity provides appDensity,
                 LocalBentoAppDensity provides appDensity,
-                LocalBentoPlatformMetrics provides BentoPlatformMetrics(
-                    bottomInset = bentoSystemBottomInset(),
-                    topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
-                    windowScale = bentoAppScale(),
-                ),
                 LocalBentoBackHandler provides { enabled, onBack ->
                     BackHandler(enabled = enabled, onBack = onBack)
                 },
@@ -144,7 +139,17 @@ fun SymphonyTheme(
                     }
                 },
             ) {
-                content()
+                // Read once the app density is provided: the insets must be in the
+                // dp the app lays out with, and the scale needs LocalBentoAppDensity.
+                CompositionLocalProvider(
+                    LocalBentoPlatformMetrics provides BentoPlatformMetrics(
+                        bottomInset = bentoSystemBottomInset(),
+                        topInset = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
+                        windowScale = bentoAppScale(),
+                    ),
+                ) {
+                    content()
+                }
             }
         }
     )
