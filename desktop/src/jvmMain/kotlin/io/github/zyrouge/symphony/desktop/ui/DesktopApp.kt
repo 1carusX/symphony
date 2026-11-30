@@ -165,6 +165,7 @@ import io.github.zyrouge.symphony.ui.theme.bento.LocalBentoColors
 import java.awt.Window
 import java.nio.file.Path
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicInteger
 import javax.swing.JFileChooser
 
 private enum class DesktopTab {
@@ -270,14 +271,16 @@ fun DesktopApp(
         uiApp.playback.setShuffleEnabled(false)
     }
 
+    val scanGeneration = remember { AtomicInteger() }
+
     fun load(directory: Path) {
         clearDesktopArtworkCache()
+        val generation = synchronized(scanGeneration) { scanGeneration.incrementAndGet() }
         status.value = "Scanning $directory"
         uiApp.library.beginScan()
         Thread {
             val scan = DesktopLibrary.scan(directory)
-            uiApp.library.updateTracks(scan.tracks)
-            status.value = buildString {
+            val summary = buildString {
                 append(directory)
                 append(" - ")
                 append(scan.tracks.size)
@@ -292,6 +295,12 @@ fun DesktopApp(
                     append(it)
                     append(")")
                 }
+            }
+            synchronized(scanGeneration) {
+                // A folder chosen meanwhile has its own scan; this one is stale.
+                if (generation != scanGeneration.get()) return@Thread
+                uiApp.library.updateTracks(scan.tracks)
+                status.value = summary
             }
         }.apply { isDaemon = true }.start()
     }
