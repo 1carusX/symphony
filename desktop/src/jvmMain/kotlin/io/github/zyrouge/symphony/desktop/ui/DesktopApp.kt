@@ -271,6 +271,7 @@ fun DesktopApp(
     }
 
     fun load(directory: Path) {
+        clearDesktopArtworkCache()
         status.value = "Scanning $directory"
         uiApp.library.beginScan()
         Thread {
