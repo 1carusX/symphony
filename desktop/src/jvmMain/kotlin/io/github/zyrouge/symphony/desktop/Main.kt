@@ -28,7 +28,8 @@ fun main(args: Array<String>) {
             onCloseRequest = ::exitApplication,
             title = "Symphony Desktop",
             state = rememberWindowState(width = 980.dp, height = 660.dp),
-            onPreviewKeyEvent = { event -> shortcuts?.invoke(event) ?: false },
+            // After focused text fields, so their own Ctrl keys (word moves) win.
+            onKeyEvent = { event -> shortcuts?.invoke(event) ?: false },
         ) {
             DesktopApp(
                 window = window,
