@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="708" viewBox="0 0 1160 708" role="img" aria-labelledby="title desc">
+  <title id="title">Symphony · 桌面端曲库和播放体验</title>
+  <desc id="desc">左侧为选择音乐目录的 Bento 面板与重启后的暂停胶囊，右侧为显示歌词、收藏、队列和音量的播放器。设计草图，非运行截图。</desc>
+  <style>
+    text { font: 16px 'Noto Sans CJK SC',sans-serif; fill:#24191c }
+    .label { font-size:14px; fill:#7c6e72 }
+    .head { font-weight:700; font-size:22px }
+    .focus { font-weight:700; fill:#9b314b }
+    .muted { fill:#7c6e72 }
+    .inv { fill:#fffafb }
+    .button { fill:#9b314b }
+    .plate { fill:#f7e9ec }
+    .raised { fill:#efdce1 }
+  </style>
+  <rect width="1160" height="708" rx="30" fill="#fff5f7"/>
+  <text x="40" y="52" class="head">Symphony   /   曲库与播放连续性</text>
+  <text x="1116" y="50" class="label" text-anchor="end">BENTO     ·     TINTED / ROSE     ·     交互设计稿</text>
+  <g transform="translate(40 94)">
+    <text class="focus">01   选择音乐文件夹</text>
+    <rect y="22" width="492" height="360" rx="28" class="plate"/>
+    <text x="28" y="68" class="head">选择音乐文件夹</text>
+    <rect x="24" y="90" width="444" height="48" rx="16" class="raised"/>
+    <text x="42" y="121">/home/demo/Music</text>
+    <g transform="translate(38 171)">
+      <text>↑　..</text>
+      <text y="50">▱　Field Notes</text>
+      <text y="100">▱　Northern Lights</text>
+    </g>
+    <rect x="222" y="312" width="100" height="44" rx="22" class="raised"/>
+    <text x="272" y="340" text-anchor="middle">取消</text>
+    <rect x="332" y="312" width="134" height="44" rx="22" class="button"/>
+    <text x="399" y="340" text-anchor="middle" class="inv">打开文件夹</text>
+    <text y="415" class="label">支持逐级浏览与输入路径。取消时保留原曲库和队列。</text>
+    <text y="466" class="focus">02   重启时恢复到暂停位置</text>
+    <rect y="486" width="492" height="76" rx="38" fill="#ebd5db"/>
+    <circle cx="42" cy="524" r="23" fill="none" stroke="#d9c9cd" stroke-width="3"/>
+    <path d="M42 501 A23 23 0 0 1 65 524" fill="none" stroke="#9b314b" stroke-width="3"/>
+    <text x="34" y="530">♫</text><text x="82" y="521">Afterglow</text><text x="82" y="540" class="label">River Archive</text>
+    <text x="309" y="530">◀</text><circle cx="385" cy="524" r="24" class="button"/>
+    <text x="380" y="530" class="inv">▶</text><text x="444" y="530">▶</text>
+  </g>
+  <g transform="translate(596 94)">
+    <text class="focus">03   同一播放区切换封面、歌词、队列</text>
+    <rect y="22" width="524" height="540" rx="28" fill="#fffcfd" stroke="#ebd5db"/>
+    <text x="32" y="65">Afterglow</text><text x="478" y="65">×</text>
+    <rect x="24" y="86" width="476" height="179" rx="22" class="raised"/>
+    <text x="48" y="137" class="muted">灯影落在河岸</text>
+    <text x="48" y="180" class="head">晚风翻过第一页</text>
+    <text x="48" y="221" class="muted">一列火车穿过原野</text>
+    <text x="28" y="307" class="head">Afterglow</text>
+    <text x="28" y="332" class="label">River Archive · Field Notes</text>
+    <path class="button" d="M466 312 C441 296 461 284 466 295 C473 284 491 296 466 312Z"/>
+    <rect x="29" y="357" rx="3" width="464" height="6" fill="#d9c9cd"/>
+    <rect x="29" y="357" rx="3" width="116" height="6" class="button"/>
+    <text x="28" y="389" class="label">0:30</text><text x="458" y="389" class="label">2:00</text>
+    <text x="59" y="449">↻</text><text x="152" y="449">◀</text>
+    <circle cx="262" cy="442" r="32" class="button"/><text x="256" y="449" class="inv">Ⅱ</text>
+    <text x="355" y="449">▶</text><text x="425" y="449" class="focus">30 分</text>
+    <rect x="28" y="493" width="80" height="40" rx="20" class="raised"/>
+    <text x="52" y="519" class="focus">歌词</text><text x="140" y="519">队列</text>
+    <text x="246" y="519">音量</text><rect x="299" y="510" width="164" height="6" rx="3" fill="#d9c9cd"/>
+    <rect x="299" y="510" width="120" height="6" rx="3" class="button"/><circle cx="419" cy="513" r="7" class="button"/>
+  </g>
+  <text x="596" y="686" class="label">窄窗将辅助动作折叠为图标。计时器与收藏沿用手机端操作。</text>
+</svg>
