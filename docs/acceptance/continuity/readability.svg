@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="620" viewBox="0 0 1160 620" role="img" aria-labelledby="title desc">
+  <title id="title">Symphony · 阅读尺寸与首次启动</title>
+  <desc id="desc">设计图。左侧对比两种系统显示缩放和只放大文字。右侧展示在深色欢迎面板上使用高对比前景和固定完成按钮。</desc>
+  <style>
+    text {font:16px 'Noto Sans CJK SC',sans-serif;fill:#f6e4e9}
+    .sub {fill:#dac5cb}
+    .small {font-size:14px}
+    .big {font-size:24px;font-weight:700}
+    .accent {fill:#ffafc4}
+    .card {fill:#413236}
+    .track {fill:#62464e}
+    .knob {fill:#e2cdd2}
+    .word {fill:#622035;font-weight:700}
+  </style>
+  <rect width="1160" height="620" fill="#1d1417" rx="22"/>
+  <text x="40" y="53" class="big">Linux · 跟随系统的阅读尺寸</text>
+  <text x="40" y="90" class="sub">同一歌曲行，应用内字号与内容均为 1×</text>
+  <g id="song">
+    <rect x="40" y="118" width="370" height="76" rx="18" class="card"/>
+    <rect x="56" y="132" width="48" height="48" rx="10" class="track"/>
+    <path d="M76 164V146L89 143V149L79 151V164A5 4 0 1 1 76 160Z" class="accent"/>
+    <text x="119" y="150" font-weight="700">Afterglow</text>
+    <text x="119" y="173" class="small sub">River Archive · Field Notes</text>
+    <text x="353" y="162" class="small sub">02:00</text>
+  </g>
+  <text x="433" y="161" class="accent">显示 100% · 文字 100%</text>
+  <use href="#song" transform="translate(-20 83) scale(1.5)"/>
+  <text x="40" y="406" class="accent">显示 150% · 文字 100%　整行尺寸同步放大</text>
+  <rect x="40" y="442" width="370" height="76" rx="18" class="card"/>
+  <rect x="56" y="456" width="48" height="48" rx="10" class="track"/>
+  <path d="M76 488V470L89 467V473L79 475V488A5 4 0 1 1 76 484Z" class="accent"/>
+  <text x="119" y="475" style="font-size:20px;font-weight:700">Afterglow</text>
+  <text x="119" y="499" class="sub" style="font-size:17px">River Archive · Field Notes</text>
+  <text x="349" y="485" class="sub">02:00</text>
+  <text x="40" y="558" class="accent">显示 100% · 文字 125%　保留图标和留白，文字允许换行</text>
+  <text x="40" y="594" class="small sub">窗口按可用空间收敛。系统已处理的比例不再叠加。</text>
+  <text x="674" y="53" class="big">Android · 首次启动</text>
+  <rect x="674" y="87" width="446" height="427" rx="28" class="card"/>
+  <text x="704" y="137" class="big">您好！</text>
+  <text x="704" y="185" class="sub">感谢您试用 Symphony。</text>
+  <text x="704" y="217" class="sub">沿用各语言完整欢迎文案，篇幅较长时</text>
+  <text x="704" y="247" class="sub">可滚动阅读，底部操作始终可见。</text>
+  <text x="704" y="316">检查更新</text>
+  <text x="704" y="381" class="sub">显示更新提示</text>
+  <g id="toggle">
+    <rect x="1036" y="293" width="54" height="28" rx="14" class="track"/>
+    <circle cx="1050" cy="307" r="10" class="knob"/>
+  </g>
+  <use href="#toggle" y="65" opacity="0.55"/>
+  <rect x="985" y="436" width="105" height="48" rx="24" class="accent"/>
+  <text x="1021" y="466" class="word">完成</text>
+  <text x="674" y="556" class="accent">手机底部面板 · 平板居中卡片</text>
+  <text x="674" y="589" class="small sub">不更改默认授权。关闭检查更新时，提示开关不可用。</text>
+</svg>
