@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="544" viewBox="0 0 1160 544" role="img" aria-labelledby="title desc">
+  <title id="title">Symphony · 桌面歌单交互草图</title>
+  <desc id="desc">歌单页提供新建和导入操作。文件面板列出子目录和歌单文件，随后在现有命名弹窗确认。歌单详情的更多菜单包含重命名、导出和删除。</desc>
+  <style>
+    text { font: 16px 'Noto Sans CJK SC',sans-serif; fill:#24191c }
+    .note { font-size:14px; fill:#7c6e72 }
+    .head { font-size:21px; font-weight:700 }
+    .em { font-weight:700; fill:#9b314b }
+    .on { fill:#fffafb }
+    .plate { fill:#f7e9ec }
+    .raised { fill:#efdce1 }
+    .accent { fill:#9b314b }
+    .danger { fill:#b3261e }
+  </style>
+  <rect width="1160" height="544" rx="30" fill="#fff5f7"/>
+  <text x="38" y="52" class="head">Symphony   /   桌面歌单</text>
+  <text x="1122" y="50" text-anchor="end" class="note">BENTO   ·   TINTED / ROSE   ·   交互设计稿</text>
+  <g transform="translate(38 100)">
+    <text class="em">01   新建歌单    /    导入歌单</text>
+    <rect y="24" width="344" height="330" rx="26" class="plate"/>
+    <text x="22" y="69" class="head">导入歌单</text>
+    <rect x="20" y="89" width="304" height="48" rx="14" class="raised"/>
+    <text x="35" y="119">/Music/SymphonyQA</text>
+    <text x="35" y="174">↑　　 ..</text>
+    <text x="35" y="221">▸　　 Dawn</text>
+    <rect x="20" y="238" width="304" height="44" rx="14" fill="#fff5f7"/>
+    <text x="35" y="266" class="em">♫　　 Evening.m3u</text>
+    <text x="263" y="325" class="em">取消</text>
+    <text y="391" class="note">目录面板只展示文件夹和 M3U / M3U8。</text>
+  </g>
+  <g transform="translate(408 100)">
+    <text class="em">02   确认名称和匹配曲目</text>
+    <rect y="24" width="344" height="241" rx="26" class="plate"/>
+    <text x="22" y="69" class="head">导入歌单</text>
+    <text x="22" y="97" class="note">2 / 3 首歌曲</text>
+    <rect x="20" y="117" width="304" height="48" rx="14" class="raised"/>
+    <text x="35" y="147">Evening</text>
+    <text x="155" y="224" class="em">取消</text>
+    <rect x="222" y="195" width="100" height="44" rx="22" class="accent"/>
+    <text x="272" y="223" text-anchor="middle" class="on">完成</text>
+    <text y="316" class="note">仅匹配当前曲库，不访问网络。</text>
+    <text y="343" class="note">保留顺序与重复项，全部失效时提示。</text>
+    <text y="391" class="note">取消不创建歌单，也不修改源文件。</text>
+  </g>
+  <g transform="translate(778 100)">
+    <text class="em">03   详情页与更多操作</text>
+    <rect y="24" width="344" height="330" rx="26" class="plate"/>
+    <text x="22" y="69" class="head">‹　 歌单</text>
+    <circle cx="300" cy="60" r="22" class="raised"/>
+    <text x="300" y="65" text-anchor="middle" class="em">•••</text>
+    <rect x="21" y="99" width="138" height="138" rx="24" class="raised"/>
+    <text x="90" y="178" text-anchor="middle" class="head">♫</text>
+    <rect x="136" y="91" width="186" height="160" rx="20" fill="#fffafb"/>
+    <text x="159" y="130">重命名歌单</text>
+    <text x="159" y="177">导出</text>
+    <text x="159" y="224" class="danger">删除歌单</text>
+    <text x="24" y="283" class="head">Evening</text>
+    <text x="24" y="317" class="note">2 首歌曲</text>
+    <text y="391" class="note">导出需选定目录，同名自动加序号。</text>
+  </g>
+</svg>

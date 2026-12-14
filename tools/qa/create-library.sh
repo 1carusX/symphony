@@ -5,6 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 library=.omo/qa/SymphonyQA
 mkdir -p "$library"/{Dawn,Dusk}
+touch "$library/.nomedia"
 
 track() {
     local song="$1" title="$2" artist="$3" album="$4" genre="$5" cover="$6" lyrics="$7"
