@@ -37,6 +37,7 @@ fun main(args: Array<String>) {
     }
 
     Thread {
+        var passed = false
         try {
             Thread.sleep(9_000)
             val window = java.awt.Window.getWindows().firstOrNull { it.isVisible } ?: return@Thread
@@ -51,11 +52,14 @@ fun main(args: Array<String>) {
             }
 
             val robot = Robot()
-            robot.mouseMove(bounds.x + bounds.width / 3, bounds.y + 160)
+            // 标题与操作栏下方还有分组标题，按窗口的逻辑尺寸定位第一首歌。
+            val x = bounds.x + bounds.width / 3
+            val y = bounds.y + bounds.height * 35 / 100
+            robot.mouseMove(x, y)
             robot.mousePress(InputEvent.BUTTON1_DOWN_MASK)
             robot.mouseRelease(InputEvent.BUTTON1_DOWN_MASK)
             robot.mouseMove(bounds.x + bounds.width / 2, bounds.y + bounds.height / 3)
-            println("clicked first row at ${bounds.x + bounds.width / 3},${bounds.y + 160}")
+            println("已点击第一行 $x,$y")
 
             Thread.sleep(1_500)
             marker(PLAYING_MARKER, bounds)
@@ -64,11 +68,11 @@ fun main(args: Array<String>) {
                 return@Thread
             }
             println("evidence captured")
-            await(EXIT_SIGNAL, 60_000)
+            passed = await(EXIT_SIGNAL, 60_000)
         } catch (error: Exception) {
             println("ui smoke failed: $error")
         } finally {
-            exitProcess(0)
+            exitProcess(if (passed) 0 else 1)
         }
     }.apply { isDaemon = true }.start()
 
@@ -78,7 +82,7 @@ fun main(args: Array<String>) {
             title = "Symphony Desktop",
             state = rememberWindowState(width = 980.dp, height = 660.dp),
         ) {
-            DesktopApp(window, directory)
+            DesktopApp(directory)
         }
     }
 }

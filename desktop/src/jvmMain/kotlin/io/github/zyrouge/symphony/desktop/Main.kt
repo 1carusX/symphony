@@ -4,7 +4,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.key
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
@@ -19,7 +21,7 @@ import java.nio.file.Path
 import java.util.Locale
 
 fun main(args: Array<String>) {
-    // The saved language replaces the default locale; "System" needs the original.
+    // 读取已保存的语言前先保留系统语言，以便切回“系统”。
     val systemLocale = Locale.getDefault()
     DesktopSettingsStore().load().language?.let { language ->
         Locale.setDefault(Locale.forLanguageTag(localeTag(language)))
@@ -36,14 +38,15 @@ fun main(args: Array<String>) {
             onCloseRequest = ::exitApplication,
             title = "Symphony Desktop",
             state = rememberWindowState(size = initialSize),
-            // After focused text fields, so their own Ctrl keys (word moves) win.
+            // 先拦截播放快捷键，避免焦点按钮把 Ctrl+空格当作再次点击。其余组合键让文本框先处理。
+            onPreviewKeyEvent = { event -> event.key == Key.Spacebar && shortcuts?.invoke(event) == true },
             onKeyEvent = { event -> shortcuts?.invoke(event) ?: false },
         ) {
             trackX11CanvasPosition(window)
             DesktopApp(
-                window = window,
                 initialDirectory = initialDirectory,
                 displayScale = scale,
+                onExit = ::exitApplication,
                 systemLocale = systemLocale,
                 onShortcutsAvailable = { shortcuts = it },
             )

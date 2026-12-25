@@ -67,7 +67,11 @@ tasks.register<JavaExec>("smokeUi") {
     classpath = files(testCompilation.output.allOutputs, testCompilation.runtimeDependencyFiles)
     mainClass.set("io.github.zyrouge.symphony.desktop.ui.DesktopUiSmokeKt")
     val uiSmokeDir = (findProperty("uiSmokeDir") as String?) ?: "$rootDir/app/src/test/resources"
-    args(uiSmokeDir, "$rootDir/.omo/evidence/symphony-d3")
+    val evidence = (findProperty("uiSmokeEvidenceDir") as String?) ?: "$rootDir/.omo/evidence/symphony-d3"
+    args(uiSmokeDir, evidence)
+    // 冒烟测试使用独立的曲库与会话，不能覆盖用户的正常配置。
+    environment("XDG_CONFIG_HOME", "$evidence/config")
+    environment("XDG_STATE_HOME", "$evidence/state")
 }
 
 tasks.register<JavaExec>("smokePlayback") {

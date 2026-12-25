@@ -1,29 +1,30 @@
 package io.github.zyrouge.symphony.desktop.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.QueueMusic
+import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Sell
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -36,10 +37,9 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -53,10 +53,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.zyrouge.symphony.desktop.library.DesktopLibrary
 import io.github.zyrouge.symphony.desktop.library.DesktopPlaylistStore
-import io.github.zyrouge.symphony.desktop.ui.adapters.DesktopUiApp
 import io.github.zyrouge.symphony.desktop.ui.DesktopSettingsStore
+import io.github.zyrouge.symphony.desktop.player.PlaybackFailure
+import io.github.zyrouge.symphony.desktop.ui.adapters.DesktopUiApp
 import io.github.zyrouge.symphony.desktop.ui.adapters.availableSongs
 import io.github.zyrouge.symphony.desktop.ui.adapters.desktopSummary
 import io.github.zyrouge.symphony.desktop.ui.adapters.toUiAlbums
@@ -65,113 +65,82 @@ import io.github.zyrouge.symphony.services.groove.playlistSourceIndex
 import io.github.zyrouge.symphony.i18n.rememberStrings
 import io.github.zyrouge.symphony.services.locales.localeNativeName
 import io.github.zyrouge.symphony.services.locales.localeTag
-import io.github.zyrouge.symphony.ui.components.appearanceLanguageOptions
 import io.github.zyrouge.symphony.ui.components.BentoAppearanceSettingsSheet
-import io.github.zyrouge.symphony.ui.components.HomeNavItem
-import io.github.zyrouge.symphony.ui.components.HomePageHeader
-import io.github.zyrouge.symphony.ui.components.HomeRailLabeled
-import io.github.zyrouge.symphony.ui.components.MiniPlayerActions
-import io.github.zyrouge.symphony.ui.components.BentoMiniPlayerCapsule
-import io.github.zyrouge.symphony.ui.components.BentoPlayerQueue
-import io.github.zyrouge.symphony.ui.components.BentoPlayerTitle
-import io.github.zyrouge.symphony.ui.components.BentoPlayerTransport
-import io.github.zyrouge.symphony.ui.components.BentoSeekRow
-import io.github.zyrouge.symphony.ui.components.MiniPlayerLabels
-import io.github.zyrouge.symphony.ui.components.HomeRailWide
-import io.github.zyrouge.symphony.ui.components.HomeTab
-import io.github.zyrouge.symphony.ui.components.HomeTabsRow
+import io.github.zyrouge.symphony.ui.components.BentoGroupedTileColumns
+import io.github.zyrouge.symphony.ui.components.BentoArtworkPlaceholder
+import io.github.zyrouge.symphony.ui.components.BentoMediaCard
+import io.github.zyrouge.symphony.ui.components.BentoMenu
+import io.github.zyrouge.symphony.ui.components.BentoPlayerIconButton
+import io.github.zyrouge.symphony.ui.components.BentoRemoveFromPlaylistMenuItem
+import io.github.zyrouge.symphony.ui.components.BentoSheetButton
+import io.github.zyrouge.symphony.ui.components.BentoSheetDialog
+import io.github.zyrouge.symphony.ui.components.BentoSongsPage
+import io.github.zyrouge.symphony.ui.components.BentoTile
+import io.github.zyrouge.symphony.ui.components.BentoTilePlacement
+import io.github.zyrouge.symphony.ui.components.BentoTileTone
+import io.github.zyrouge.symphony.ui.components.ForYouLibraryStatTile
 import io.github.zyrouge.symphony.ui.components.ForYouMix
 import io.github.zyrouge.symphony.ui.components.ForYouNowPlayingLabels
 import io.github.zyrouge.symphony.ui.components.ForYouNowPlayingTile
 import io.github.zyrouge.symphony.ui.components.ForYouPage
 import io.github.zyrouge.symphony.ui.components.ForYouPageData
 import io.github.zyrouge.symphony.ui.components.ForYouUpNextEntry
-import io.github.zyrouge.symphony.ui.model.UiPlaybackPosition
-import io.github.zyrouge.symphony.ui.components.BentoGroupedTileColumns
-import io.github.zyrouge.symphony.ui.components.BentoArtworkPlaceholder
-import io.github.zyrouge.symphony.ui.components.BentoMediaCard
-import io.github.zyrouge.symphony.ui.components.BentoMenu
-import io.github.zyrouge.symphony.ui.components.BentoTile
-import io.github.zyrouge.symphony.ui.components.BentoTilePlacement
-import io.github.zyrouge.symphony.ui.components.BentoTileTone
-import io.github.zyrouge.symphony.ui.components.ForYouLibraryStatTile
+import io.github.zyrouge.symphony.ui.components.HomeNavItem
+import io.github.zyrouge.symphony.ui.components.HomePageHeader
+import io.github.zyrouge.symphony.ui.components.HomeRailLabeled
+import io.github.zyrouge.symphony.ui.components.HomeRailWide
+import io.github.zyrouge.symphony.ui.components.HomeTab
+import io.github.zyrouge.symphony.ui.components.HomeTabsRow
+import io.github.zyrouge.symphony.ui.components.QueueEntry
+import io.github.zyrouge.symphony.ui.components.SearchPage
 import io.github.zyrouge.symphony.ui.components.SettingsRootPage
 import io.github.zyrouge.symphony.ui.components.SettingsShortcut
-import io.github.zyrouge.symphony.ui.components.BentoRemoveFromPlaylistMenuItem
-import io.github.zyrouge.symphony.ui.components.BentoSheetButton
-import io.github.zyrouge.symphony.ui.components.BentoSheetDialog
-import io.github.zyrouge.symphony.ui.components.BentoSongsPage
-import io.github.zyrouge.symphony.ui.components.PlayerMode
-import io.github.zyrouge.symphony.ui.components.QueueEntry
-import io.github.zyrouge.symphony.ui.components.isShuffle
-import io.github.zyrouge.symphony.ui.components.nextPlayerMode
-import io.github.zyrouge.symphony.ui.components.resolvePlayerMode
-import io.github.zyrouge.symphony.ui.components.toQueueLoopMode
-import io.github.zyrouge.symphony.ui.components.SearchPage
-import io.github.zyrouge.symphony.utils.DurationUtils
 import io.github.zyrouge.symphony.ui.components.SongList
-import io.github.zyrouge.symphony.ui.components.sortedBento
+import io.github.zyrouge.symphony.ui.components.appearanceLanguageOptions
 import io.github.zyrouge.symphony.ui.components.bentoAlbumMatchesQuery
 import io.github.zyrouge.symphony.ui.components.bentoArtistNameMatchesQuery
 import io.github.zyrouge.symphony.ui.components.bentoSongMatchesQuery
 import io.github.zyrouge.symphony.ui.components.formatBentoDurationMinutes
+import io.github.zyrouge.symphony.ui.components.isShuffle
 import io.github.zyrouge.symphony.ui.components.matches
+import io.github.zyrouge.symphony.ui.components.nextPlayerMode
+import io.github.zyrouge.symphony.ui.components.resolvePlayerMode
+import io.github.zyrouge.symphony.ui.components.sortedBento
+import io.github.zyrouge.symphony.ui.components.toQueueLoopMode
 import io.github.zyrouge.symphony.ui.model.BentoSearchFilter
 import io.github.zyrouge.symphony.ui.model.SearchHit
 import io.github.zyrouge.symphony.ui.model.UiMusicFolder
+import io.github.zyrouge.symphony.ui.model.UiPlaybackPosition
 import io.github.zyrouge.symphony.ui.model.UiPlaylist
 import io.github.zyrouge.symphony.ui.model.UiSong
 import io.github.zyrouge.symphony.ui.model.UiSongSort
+import io.github.zyrouge.symphony.ui.theme.LocalBentoAppDensity
+import io.github.zyrouge.symphony.ui.theme.LocalStrings
+import io.github.zyrouge.symphony.ui.theme.bento.BentoColorScheme
+import io.github.zyrouge.symphony.ui.theme.bento.BentoGridClass
+import io.github.zyrouge.symphony.ui.theme.bento.BentoPrimaryHue
+import io.github.zyrouge.symphony.ui.theme.bento.BentoSizes
+import io.github.zyrouge.symphony.ui.theme.bento.BentoTheme
+import io.github.zyrouge.symphony.ui.theme.bento.BentoThemeMode
+import io.github.zyrouge.symphony.ui.theme.bento.BentoTypography
+import io.github.zyrouge.symphony.ui.theme.bento.BentoWindowClass
+import io.github.zyrouge.symphony.ui.theme.bento.LocalBentoColors
+import io.github.zyrouge.symphony.ui.theme.bento.rememberBentoWindowClass
 import io.github.zyrouge.symphony.ui.view.BentoCollectionPage
-import io.github.zyrouge.symphony.ui.view.player.BentoPlayerLevel
-import io.github.zyrouge.symphony.ui.view.player.PhonePlayerSheet
-import io.github.zyrouge.symphony.ui.view.player.collapseVertically
-import io.github.zyrouge.symphony.ui.view.player.growingSquare
-import io.github.zyrouge.symphony.ui.view.player.BentoPlayerStage
-import io.github.zyrouge.symphony.ui.view.player.PlayerCloseButton
-import io.github.zyrouge.symphony.ui.view.player.PlayerControlsContent
-import io.github.zyrouge.symphony.ui.view.player.playerTransportLabels
-import io.github.zyrouge.symphony.ui.view.player.playerTransportPlayModeLabel
-import io.github.zyrouge.symphony.ui.view.player.PlayerHeaderInfo
-import io.github.zyrouge.symphony.ui.view.player.PlayerStage
 import io.github.zyrouge.symphony.ui.view.DetailSideTile
 import io.github.zyrouge.symphony.ui.view.detail.DetailChip
 import io.github.zyrouge.symphony.ui.view.detail.DetailChipsTile
 import io.github.zyrouge.symphony.ui.view.detail.DetailIconCoverTile
 import io.github.zyrouge.symphony.ui.view.detail.DetailImageCoverTile
 import io.github.zyrouge.symphony.ui.view.detail.DetailMosaicCoverTile
-import io.github.zyrouge.symphony.ui.view.detail.DetailPerson
 import io.github.zyrouge.symphony.ui.view.detail.DetailPeopleTile
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.QueueMusic
-import androidx.compose.material.icons.rounded.Album
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Folder
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material.icons.rounded.Repeat
-import androidx.compose.material.icons.rounded.RepeatOne
-import androidx.compose.material.icons.rounded.Sell
-import androidx.compose.material.icons.rounded.VolumeUp
-import androidx.compose.material.icons.rounded.Shuffle
-import io.github.zyrouge.symphony.ui.theme.bento.BentoColorScheme
-import io.github.zyrouge.symphony.ui.theme.bento.BentoPrimaryHue
-import io.github.zyrouge.symphony.ui.theme.bento.BentoTheme
-import io.github.zyrouge.symphony.ui.theme.LocalBentoAppDensity
-import io.github.zyrouge.symphony.ui.theme.LocalStrings
-import io.github.zyrouge.symphony.ui.theme.bento.BentoGridClass
-import io.github.zyrouge.symphony.ui.theme.bento.BentoSizes
-import io.github.zyrouge.symphony.ui.theme.bento.BentoTypography
-import io.github.zyrouge.symphony.ui.theme.bento.BentoThemeMode
-import io.github.zyrouge.symphony.ui.theme.bento.BentoWindowClass
-import io.github.zyrouge.symphony.ui.theme.bento.rememberBentoWindowClass
-import io.github.zyrouge.symphony.ui.theme.bento.LocalBentoColors
-import java.awt.Window
+import io.github.zyrouge.symphony.ui.view.detail.DetailPerson
+import io.github.zyrouge.symphony.ui.view.player.BentoPlayerLevel
+import io.github.zyrouge.symphony.ui.view.player.BentoPlayerPanelState
+import io.github.zyrouge.symphony.ui.view.player.BentoPlayerStage
+import io.github.zyrouge.symphony.utils.DurationUtils
 import java.nio.file.Path
 import java.util.Locale
-import java.util.concurrent.atomic.AtomicInteger
-import javax.swing.JFileChooser
 import kotlinx.coroutines.delay
 
 private enum class DesktopTab {
@@ -194,9 +163,9 @@ private sealed interface DesktopDetail {
 
 @Composable
 internal fun DesktopApp(
-    window: Window,
     initialDirectory: Path? = null,
     displayScale: DesktopDisplayScale = rememberDesktopScale(),
+    onExit: () -> Unit = {},
     systemLocale: Locale = Locale.getDefault(),
     onShortcutsAvailable: (((KeyEvent) -> Boolean)?) -> Unit = {},
 ) {
@@ -210,6 +179,7 @@ internal fun DesktopApp(
         DesktopUiApp(
             scope = scope,
             initialStrings = strings,
+            onExit = onExit,
             initialPlaylists = playlistStore.load(),
             onPlaylistsChanged = playlistStore::save,
             initialSettings = initialSettings,
@@ -240,8 +210,12 @@ internal fun DesktopApp(
     val loopMode by uiApp.playback.loopMode.collectAsState()
     val shuffleEnabled by uiApp.playback.shuffleEnabled.collectAsState()
 
+    val playbackFailure by uiApp.playback.failure.collectAsState()
+    val favorites by uiApp.library.favorites.collectAsState()
     val libraryRoot by uiApp.session.root.collectAsState()
-    val status = remember { mutableStateOf("Choose a folder to load your music") }
+    val unavailable by uiApp.session.unavailable.collectAsState()
+    val scanning by uiApp.library.isScanning.collectAsState()
+    var showFolders by remember { mutableStateOf(false) }
     var sortBy by remember { mutableStateOf(UiSongSort.TITLE) }
     var sortReverse by remember { mutableStateOf(false) }
     var terms by remember { mutableStateOf("") }
@@ -249,12 +223,11 @@ internal fun DesktopApp(
     var selectedGenre by remember { mutableStateOf<String?>(null) }
     var browseTab by remember { mutableStateOf(DesktopTab.SONGS) }
     var detail by remember { mutableStateOf<DesktopDetail?>(null) }
-    var volume by remember { mutableStateOf(80) }
+    val volume by uiApp.playback.volume.collectAsState()
     var playlistAction by remember { mutableStateOf<PlaylistAction?>(null) }
     var showSettings by remember { mutableStateOf(false) }
     var playerOpen by remember { mutableStateOf(false) }
-    var playerStage by remember { mutableStateOf(BentoPlayerStage.COVER) }
-    var playerLevel by remember { mutableStateOf(BentoPlayerLevel.SMALL) }
+    val panel = remember { BentoPlayerPanelState(BentoPlayerLevel.SMALL) }
     var searchExpanded by remember { mutableStateOf(false) }
     var showSettingsPage by remember { mutableStateOf(false) }
     var forYouNowPlayingVisible by remember { mutableStateOf(false) }
@@ -280,58 +253,9 @@ internal fun DesktopApp(
         }
     }
 
-    LaunchedEffect(uiApp) {
-        uiApp.playback.setVolume(volume)
-        uiApp.playback.setShuffleEnabled(false)
-    }
-
-    val scanGeneration = remember { AtomicInteger() }
-
-    fun load(directory: Path) {
-        clearDesktopArtworkCache()
-        val generation = synchronized(scanGeneration) { scanGeneration.incrementAndGet() }
-        status.value = "Scanning $directory"
-        uiApp.library.beginScan()
-        Thread {
-            val scan = DesktopLibrary.scan(directory)
-            val summary = buildString {
-                append(directory)
-                append(" - ")
-                append(scan.tracks.size)
-                append(" tracks")
-                if (scan.skippedCount > 0) {
-                    append(", ")
-                    append(scan.skippedCount)
-                    append(" skipped")
-                }
-                scan.unavailableReason?.let {
-                    append(" (")
-                    append(it)
-                    append(")")
-                }
-            }
-            synchronized(scanGeneration) {
-                // A folder chosen meanwhile has its own scan; this one is stale.
-                if (generation != scanGeneration.get()) return@Thread
-                uiApp.library.updateTracks(scan.tracks)
-                status.value = summary
-            }
-        }.apply { isDaemon = true }.start()
-    }
-
-    fun chooseFolder() {
-        val chooser = JFileChooser().apply {
-            fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
-            dialogTitle = strings.ChooseMusicFolder
-        }
-        if (chooser.showOpenDialog(window) == JFileChooser.APPROVE_OPTION) {
-            detail = null
-            load(chooser.selectedFile.toPath())
-        }
-    }
-
-    LaunchedEffect(initialDirectory) {
-        initialDirectory?.let { load(it) }
+    LaunchedEffect(initialDirectory) { uiApp.session.start(initialDirectory) }
+    LaunchedEffect(currentSong) {
+        if (currentSong == null) playerOpen = false
     }
 
     fun playQueue(entries: List<UiSong>, startIndex: Int = 0, shuffle: Boolean = false) {
@@ -340,8 +264,19 @@ internal fun DesktopApp(
         uiApp.playback.playQueue(entries.map { it.id }, startIndex = startIndex, shuffle = shuffle)
     }
 
-    // Ctrl-based shortcuts so typing in the search field never loses a key;
-    // Ctrl with another modifier (Ctrl+Shift+Left selects a word) is left alone.
+    val playerMode = resolvePlayerMode(loopMode, shuffleEnabled)
+    fun cycleMode() {
+        val next = nextPlayerMode(playerMode)
+        uiApp.playback.setShuffleEnabled(next.isShuffle())
+        uiApp.playback.setLoopMode(next.toQueueLoopMode())
+    }
+
+    fun rescan() {
+        val root = libraryRoot
+        if (root == null) showFolders = true else uiApp.session.load(root)
+    }
+
+    // 不抢占输入框内的组合快捷键，例如按词选择。
     val shortcuts: (KeyEvent) -> Boolean = { event ->
         when {
             event.type != KeyEventType.KeyDown || !event.isCtrlPressed -> false
@@ -362,14 +297,12 @@ internal fun DesktopApp(
             }
 
             event.key == Key.DirectionUp -> {
-                volume = (volume + 5).coerceAtMost(100)
-                uiApp.playback.setVolume(volume)
+                uiApp.playback.setVolume(volume + 5)
                 true
             }
 
             event.key == Key.DirectionDown -> {
-                volume = (volume - 5).coerceAtLeast(0)
-                uiApp.playback.setVolume(volume)
+                uiApp.playback.setVolume(volume - 5)
                 true
             }
 
@@ -378,107 +311,65 @@ internal fun DesktopApp(
     }
     LaunchedEffect(shortcuts) { onShortcutsAvailable(shortcuts) }
 
-    BentoTheme(
-        mode = themeMode,
-        scheme = colorScheme,
-        hue = primaryHue,
-    ) {
-        val bentoColors = LocalBentoColors.current
-        val baseDensity = LocalDensity.current
-        val scaledDensity = remember(baseDensity, displayScale, fontScale, contentScale) {
-            displayScale.density(baseDensity, contentScale, fontScale)
-        }
-        CompositionLocalProvider(
-            LocalStrings provides strings,
-            LocalContentColor provides bentoColors.fg,
-            LocalDensity provides scaledDensity,
-            LocalWindowInfo provides rememberScaledWindowInfo(scaledDensity),
-            LocalBentoAppDensity provides scaledDensity,
-        ) {
-        // Material's own surfaces and controls follow the Bento palette, so dark
-        // and contrast themes stay consistent with the shared text colors.
-        MaterialTheme(
-            colorScheme = MaterialTheme.colorScheme.copy(
-                primary = bentoColors.accent,
-                onPrimary = bentoColors.onAccent,
-                secondary = bentoColors.tonal,
-                onSecondary = bentoColors.onTonal,
-                background = bentoColors.bg,
-                onBackground = bentoColors.fg,
-                surface = bentoColors.surface,
-                onSurface = bentoColors.fg,
-                surfaceVariant = bentoColors.raised,
-                onSurfaceVariant = bentoColors.sub,
-                outline = bentoColors.line,
-            ),
-        ) {
-            Box(modifier = Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surface),
-            ) {
-                val windowClass = rememberBentoWindowClass()
-                val showRail = detail == null && windowClass != BentoWindowClass.COMPACT &&
-                    windowClass != BentoWindowClass.SHORT_HEIGHT
-                LaunchedEffect(searchExpanded) {
-                    if (searchExpanded) searchFocusRequester.requestFocus()
+    DesktopAppTheme(strings, themeMode, colorScheme, primaryHue, displayScale, fontScale, contentScale) {
+        Box(modifier = Modifier.fillMaxSize().background(LocalBentoColors.current.bg)) {
+            val windowClass = rememberBentoWindowClass()
+            val showRail = detail == null && windowClass != BentoWindowClass.COMPACT &&
+                windowClass != BentoWindowClass.SHORT_HEIGHT
+            LaunchedEffect(searchExpanded) {
+                if (searchExpanded) searchFocusRequester.requestFocus()
+            }
+            val openPlayer: (BentoPlayerStage) -> Unit = { target ->
+                val initial = when (windowClass) {
+                    BentoWindowClass.COMPACT, BentoWindowClass.SHORT_HEIGHT -> BentoPlayerLevel.SMALL
+                    else -> BentoPlayerLevel.MEDIUM
                 }
-                val openPlayer: (BentoPlayerStage) -> Unit = { target ->
-                    playerStage = target
-                    playerLevel = if (
-                        windowClass == BentoWindowClass.COMPACT ||
-                        windowClass == BentoWindowClass.SHORT_HEIGHT
-                    ) {
-                        BentoPlayerLevel.SMALL
-                    } else {
-                        BentoPlayerLevel.MEDIUM
+                panel.open(initial, target)
+                playerOpen = true
+            }
+            Row(modifier = Modifier.fillMaxSize()) {
+                if (showRail) {
+                    val railItems = DesktopTab.entries.map { tab ->
+                        HomeNavItem(
+                            key = tab.name,
+                            label = tab.label(strings),
+                            icon = tab.icon,
+                        )
                     }
-                    playerOpen = true
-                }
-                Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                    if (showRail) {
-                        val railItems = DesktopTab.entries.map { tab ->
-                            HomeNavItem(
-                                key = tab.name,
-                                label = tab.label(strings),
-                                icon = tab.icon,
-                            )
-                        }
-                        val onSelect: (String) -> Unit = { key ->
-                            browseTab = DesktopTab.valueOf(key)
-                            detail = null
-                            searchExpanded = false
-                        }
-                        val onSearch = { searchExpanded = true }
-                        when (windowClass) {
-                            BentoWindowClass.EXTRA_LARGE -> HomeRailWide(
-                                items = railItems,
-                                selectedKey = browseTab.name,
-                                onSelect = onSelect,
-                                onSearch = onSearch,
-                                onSettings = { showSettingsPage = true },
-                                searchLabel = strings.SearchYourMusic,
-                                settingsLabel = strings.Settings,
-                                appName = strings.SymphonyDesktop,
-                            )
+                    val onSelect: (String) -> Unit = { key ->
+                        browseTab = DesktopTab.valueOf(key)
+                        detail = null
+                        searchExpanded = false
+                    }
+                    val onSearch = { searchExpanded = true }
+                    when (windowClass) {
+                        BentoWindowClass.EXTRA_LARGE -> HomeRailWide(
+                            items = railItems,
+                            selectedKey = browseTab.name,
+                            onSelect = onSelect,
+                            onSearch = onSearch,
+                            onSettings = { showSettingsPage = true },
+                            searchLabel = strings.SearchYourMusic,
+                            settingsLabel = strings.Settings,
+                            appName = strings.SymphonyDesktop,
+                        )
 
-                            else -> HomeRailLabeled(
-                                items = railItems,
-                                selectedKey = browseTab.name,
-                                onSelect = onSelect,
-                                onSearch = onSearch,
-                                onSettings = { showSettingsPage = true },
-                                searchLabel = strings.SearchYourMusic,
-                                settingsLabel = strings.Settings,
-                            )
-                        }
+                        else -> HomeRailLabeled(
+                            items = railItems,
+                            selectedKey = browseTab.name,
+                            onSelect = onSelect,
+                            onSearch = onSearch,
+                            onSettings = { showSettingsPage = true },
+                            searchLabel = strings.SearchYourMusic,
+                            settingsLabel = strings.Settings,
+                        )
                     }
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight(),
-                    ) {
+                }
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                ) {
                     if (detail == null && !searchExpanded) {
                         HomePageHeader(
                             title = browseTab.label(strings),
@@ -489,17 +380,13 @@ internal fun DesktopApp(
                             searchLabel = strings.SearchYourMusic,
                             settingsLabel = strings.Settings,
                             trailing = {
-                                IconButton(onClick = { openPlayer(BentoPlayerStage.QUEUE) }) {
-                                    Icon(
-                                        Icons.AutoMirrored.Rounded.QueueMusic,
-                                        strings.Queue,
-                                    )
+                                if (currentSong != null) {
+                                    DesktopHeaderButton(Icons.AutoMirrored.Rounded.QueueMusic, strings.Queue) {
+                                        openPlayer(BentoPlayerStage.QUEUE)
+                                    }
                                 }
-                                IconButton(onClick = { chooseFolder() }) {
-                                    Icon(
-                                        Icons.Rounded.Folder,
-                                        strings.OpenFolder,
-                                    )
+                                DesktopHeaderButton(Icons.Rounded.Folder, strings.OpenFolder) {
+                                    showFolders = true
                                 }
                             },
                         )
@@ -515,10 +402,11 @@ internal fun DesktopApp(
                                 },
                             )
                         }
-                    } else {
+                    }
+                    if (scanning) {
                         Text(
-                            text = status.value,
-                            style = MaterialTheme.typography.bodySmall,
+                            text = strings.Loading,
+                            style = BentoTypography.secondary,
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                         )
                     }
@@ -565,6 +453,7 @@ internal fun DesktopApp(
                                 selectedGenre = selectedGenre,
                                 onGenreChange = { selectedGenre = it },
                                 allSongs = songs,
+                                favorites = favorites,
                                 nowMs = nowMs,
                                 playingSongId = playingSongId,
                                 isPlaying = isPlaying,
@@ -610,18 +499,15 @@ internal fun DesktopApp(
                                             .take(9),
                                         suggestedAlbums = albums.take(6),
                                         suggestedArtists = artists.map { it.name }.take(6),
-                                        upNext = queue.drop(queueIndex + 1)
-                                            .mapIndexedNotNull { index, id ->
-                                                songs.firstOrNull { it.id == id }?.let { song ->
-                                                    ForYouUpNextEntry(
-                                                        position = queueIndex + 1 + index,
-                                                        song = song,
-                                                        durationText = DurationUtils.formatMs(
-                                                            song.durationMillis,
-                                                        ),
-                                                    )
-                                                }
-                                            },
+                                        upNext = remember(queueEntries) {
+                                            queueEntries.map { (position, song) ->
+                                                ForYouUpNextEntry(
+                                                    position = position,
+                                                    song = song,
+                                                    durationText = DurationUtils.formatMs(song.durationMillis),
+                                                )
+                                            }
+                                        },
                                         mix = playlists.firstOrNull()?.let { playlist ->
                                             val summary = playlist.rememberSummary(songsById)
                                             ForYouMix(
@@ -682,7 +568,7 @@ internal fun DesktopApp(
                                         DesktopArtwork(Path.of(song.path), modifier)
                                     },
                                     onShuffle = { playQueue(songs, shuffle = true) },
-                                    onRescan = { chooseFolder() },
+                                    onRescan = ::rescan,
                                     onOpenGenres = {
                                         browseTab = DesktopTab.GENRES
                                         detail = null
@@ -808,35 +694,27 @@ internal fun DesktopApp(
                             }
                         }
                     }
-                    val capsuleHidden = browseTab == DesktopTab.FOR_YOU &&
-                        forYouNowPlayingVisible
+                    val capsuleHidden = playerOpen || (browseTab == DesktopTab.FOR_YOU &&
+                        !searchExpanded && detail == null && forYouNowPlayingVisible)
                     if (currentSong != null && !capsuleHidden) {
                         NowPlayingBar(
-                        strings = strings,
-                        song = currentSong,
-                        isPlaying = isPlaying,
-                        mode = resolvePlayerMode(loopMode, shuffleEnabled),
-                        positionMs = positionMs,
-                        durationMs = durationMs,
-                        volume = volume,
-                        artwork = { song, modifier ->
-                            DesktopArtwork(Path.of(song.path), modifier)
-                        },
-                        onOpen = { openPlayer(BentoPlayerStage.COVER) },
-                        onTogglePlay = { uiApp.playback.togglePlayPause() },
-                        onCycleMode = {
-                            val next = nextPlayerMode(resolvePlayerMode(loopMode, shuffleEnabled))
-                            uiApp.playback.setShuffleEnabled(next.isShuffle())
-                            uiApp.playback.setLoopMode(next.toQueueLoopMode())
-                        },
-                        onPrevious = { uiApp.playback.skipToPrevious() },
-                        onNext = { uiApp.playback.skipToNext() },
-                        onVolume = {
-                            volume = it
-                            uiApp.playback.setVolume(it)
-                        },
+                            strings = strings,
+                            song = currentSong,
+                            isPlaying = isPlaying,
+                            mode = playerMode,
+                            positionMs = positionMs,
+                            durationMs = durationMs,
+                            volume = volume,
+                            artwork = { song, modifier ->
+                                DesktopArtwork(Path.of(song.path), modifier)
+                            },
+                            onOpen = { openPlayer(BentoPlayerStage.COVER) },
+                            onTogglePlay = { uiApp.playback.togglePlayPause() },
+                            onCycleMode = ::cycleMode,
+                            onPrevious = { uiApp.playback.skipToPrevious() },
+                            onNext = { uiApp.playback.skipToNext() },
+                            onVolume = uiApp.playback::setVolume,
                         )
-                    }
                     }
                 }
             }
@@ -844,37 +722,35 @@ internal fun DesktopApp(
                 DesktopPlayerHost(
                     strings = strings,
                     song = currentSong,
+                    source = "${strings.Queue} · ${queueIndex + 1} / ${queue.size}",
+                    favorite = currentSong.id in favorites,
+                    loadLyrics = uiApp.library::lyrics,
+                    onToggleFavorite = { uiApp.library.toggleFavorite(currentSong.id) },
                     isPlaying = isPlaying,
-                    mode = resolvePlayerMode(loopMode, shuffleEnabled),
+                    mode = playerMode,
                     positionMs = positionMs,
                     durationMs = durationMs,
                     volume = volume,
-                    level = playerLevel,
-                    stage = playerStage,
+                    level = panel.level,
+                    stage = panel.stage,
                     queueEntries = queueEntries,
-                    onLevelChange = { playerLevel = it },
-                    onStageChange = { playerStage = it },
+                    onLevelChange = panel::changeLevel,
+                    onStageChange = panel::showStage,
                     onClose = { playerOpen = false },
-                    onCycleMode = {
-                        val next = nextPlayerMode(resolvePlayerMode(loopMode, shuffleEnabled))
-                        uiApp.playback.setShuffleEnabled(next.isShuffle())
-                        uiApp.playback.setLoopMode(next.toQueueLoopMode())
-                    },
+                    onCycleMode = ::cycleMode,
                     onPrevious = { uiApp.playback.skipToPrevious() },
                     onTogglePlay = { uiApp.playback.togglePlayPause() },
                     onNext = { uiApp.playback.skipToNext() },
                     onSeek = { uiApp.playback.seekTo(it) },
-                    onVolume = {
-                        volume = it
-                        uiApp.playback.setVolume(it)
-                    },
+                    onVolume = uiApp.playback::setVolume,
                     onQueueEntryClick = { entry -> uiApp.playback.playAt(entry.position) },
                     onQueueEntryRemove = { entry ->
                         uiApp.playback.removeQueueItem(entry.position)
                     },
-                    onClearUpNext = { uiApp.playback.clearUpNext() },
+                    onClearUpNext = uiApp.playback::clearUpNext,
+                    onSaveQueue = { playlistAction = PlaylistAction.Create(queue) },
+                    timer = uiApp.playback.sleepTimer,
                 )
-            }
             }
             if (showSettingsPage) {
                 DesktopSettingsPage(
@@ -885,7 +761,8 @@ internal fun DesktopApp(
                     totalDurationMs = songs.sumOf { it.durationMillis },
                     onBack = { showSettingsPage = false },
                     onOpenAppearance = { showSettings = true },
-                    onOpenFolders = { chooseFolder() },
+                    onOpenFolders = { showFolders = true },
+                    onRescan = ::rescan,
                 )
             }
             playlistAction?.let { action ->
@@ -898,6 +775,52 @@ internal fun DesktopApp(
                     onChange = { playlistAction = it },
                     onDeleted = { detail = null },
                 )
+            }
+            if (showFolders) {
+                DesktopFolderDialog(
+                    strings = strings,
+                    initial = libraryRoot,
+                    onOpen = {
+                        showFolders = false
+                        detail = null
+                        showSettingsPage = false
+                        uiApp.session.load(it)
+                    },
+                    onDismiss = { showFolders = false },
+                )
+            }
+            playbackFailure?.let { failure ->
+                val message = when (failure.reason) {
+                    PlaybackFailure.BackendUnavailable -> strings.LibVLCIsNotInstalled
+                    PlaybackFailure.FileNotFound -> strings.FileNotFound
+                    PlaybackFailure.Unreadable -> strings.FileIsNotReadable
+                    PlaybackFailure.UnsupportedFormat -> strings.UnsupportedFormat
+                    PlaybackFailure.PlaybackError -> strings.PlaybackFailed
+                }
+                BentoSheetDialog(
+                    title = message,
+                    onDismissRequest = uiApp.playback::dismissFailure,
+                    actions = {
+                        BentoSheetButton(strings.Done, uiApp.playback::dismissFailure, primary = true)
+                    },
+                ) {
+                    failure.path?.let { Text(it.fileName.toString(), style = BentoTypography.body) }
+                }
+            }
+            unavailable?.let { path ->
+                BentoSheetDialog(
+                    title = strings.FileIsNotReadable,
+                    onDismissRequest = uiApp.session::dismissError,
+                    actions = {
+                        BentoSheetButton(strings.Cancel, uiApp.session::dismissError)
+                        BentoSheetButton(strings.OpenFolder, {
+                            uiApp.session.dismissError()
+                            showFolders = true
+                        }, primary = true)
+                    },
+                ) {
+                    Text(path.toString(), style = BentoTypography.body)
+                }
             }
             if (showSettings) {
                 DesktopSettingsDialog(
@@ -930,6 +853,54 @@ internal fun DesktopApp(
         }
     }
 }
+
+@Composable
+private fun DesktopAppTheme(
+    strings: Strings,
+    themeMode: BentoThemeMode,
+    colorScheme: BentoColorScheme,
+    primaryHue: BentoPrimaryHue,
+    displayScale: DesktopDisplayScale,
+    fontScale: Float,
+    contentScale: Float,
+    content: @Composable () -> Unit,
+) {
+    BentoTheme(
+        mode = themeMode,
+        scheme = colorScheme,
+        hue = primaryHue,
+    ) {
+        val bentoColors = LocalBentoColors.current
+        val baseDensity = LocalDensity.current
+        val scaledDensity = remember(baseDensity, displayScale, fontScale, contentScale) {
+            displayScale.density(baseDensity, contentScale, fontScale)
+        }
+        CompositionLocalProvider(
+            LocalStrings provides strings,
+            LocalContentColor provides bentoColors.fg,
+            LocalDensity provides scaledDensity,
+            LocalWindowInfo provides rememberScaledWindowInfo(scaledDensity),
+            LocalBentoAppDensity provides scaledDensity,
+        ) {
+            // 基础文本和图标也从当前 Bento 配色取值。
+            MaterialTheme(
+                colorScheme = MaterialTheme.colorScheme.copy(
+                    primary = bentoColors.accent,
+                    onPrimary = bentoColors.onAccent,
+                    secondary = bentoColors.tonal,
+                    onSecondary = bentoColors.onTonal,
+                    background = bentoColors.bg,
+                    onBackground = bentoColors.fg,
+                    surface = bentoColors.surface,
+                    onSurface = bentoColors.fg,
+                    surfaceVariant = bentoColors.raised,
+                    onSurfaceVariant = bentoColors.sub,
+                    outline = bentoColors.line,
+                ),
+                content = content,
+            )
+        }
+    }
 }
 
 @Composable
@@ -1030,6 +1001,7 @@ private fun DesktopSettingsPage(
     onBack: () -> Unit,
     onOpenAppearance: () -> Unit,
     onOpenFolders: () -> Unit,
+    onRescan: () -> Unit,
 ) {
     val colors = LocalBentoColors.current
     CompositionLocalProvider(LocalStrings provides strings) {
@@ -1074,7 +1046,7 @@ private fun DesktopSettingsPage(
                         Text(
                             strings.Appearance,
                             style = BentoTypography.secondary,
-                            color = colors.muted,
+                            color = colors.mutedText,
                         )
                     }
                 }
@@ -1087,7 +1059,7 @@ private fun DesktopSettingsPage(
                     songCount = songCount,
                     albumCount = albumCount,
                     strings = strings,
-                    onRescan = onOpenFolders,
+                    onRescan = onRescan,
                 )
             },
             aboutTile = { geometry ->
@@ -1554,337 +1526,15 @@ private fun detailSongsOf(
 }
 
 @Composable
-private fun NowPlayingBar(
-    strings: Strings,
-    song: UiSong,
-    isPlaying: Boolean,
-    mode: PlayerMode,
-    positionMs: Long,
-    durationMs: Long,
-    volume: Int,
-    artwork: @Composable (UiSong, Modifier) -> Unit,
-    onOpen: () -> Unit,
-    onTogglePlay: () -> Unit,
-    onCycleMode: () -> Unit,
-    onPrevious: () -> Unit,
-    onNext: () -> Unit,
-    onVolume: (Int) -> Unit,
-) {
-    BoxWithConstraints(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-    ) {
-        val narrow = maxWidth < 720.dp
-        Box(modifier = Modifier.align(Alignment.Center).widthIn(max = 560.dp)) {
-            BentoMiniPlayerCapsule(
-                song = song,
-                isPlaying = isPlaying,
-                progressRatio = when {
-                    durationMs > 0 -> (positionMs.toFloat() / durationMs).coerceIn(0f, 1f)
-                    else -> 0f
-                },
-                artwork = { modifier -> artwork(song, modifier) },
-                short = false,
-                showPrevious = true,
-                trackControls = true,
-                seekControls = false,
-                textMarquee = true,
-                seekBackSeconds = 15,
-                seekForwardSeconds = 30,
-                labels = MiniPlayerLabels(
-                    play = strings.Play,
-                    pause = strings.Pause,
-                    previous = strings.Previous,
-                    next = strings.Next,
-                    seekBack = strings.BackXSeconds("15"),
-                    seekForward = strings.ForwardXSeconds("30"),
-                ),
-                actions = MiniPlayerActions(
-                    onOpen = onOpen,
-                    onPlayPause = onTogglePlay,
-                    onPrevious = onPrevious,
-                    onNext = onNext,
-                    onSeekBack = {},
-                    onSeekForward = {},
-                ),
-            )
-        }
-        if (!narrow) {
-            Row(
-                modifier = Modifier.align(Alignment.CenterEnd),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                IconButton(onClick = onCycleMode) {
-                Icon(
-                    when (mode) {
-                        PlayerMode.REPEAT_ONE -> Icons.Rounded.RepeatOne
-                        PlayerMode.SHUFFLE -> Icons.Rounded.Shuffle
-                        else -> Icons.Rounded.Repeat
-                    },
-                    contentDescription = playerTransportPlayModeLabel(strings, mode),
-                    tint = LocalBentoColors.current.sub,
-                )
-            }
-            Icon(
-                Icons.Rounded.VolumeUp,
-                null,
-                tint = LocalBentoColors.current.sub,
-                modifier = Modifier.padding(start = 4.dp),
-            )
-                Slider(
-                    value = volume.toFloat(),
-                    onValueChange = { onVolume(it.toInt()) },
-                    valueRange = 0f..100f,
-                    modifier = Modifier.width(120.dp).padding(start = 8.dp),
-                )
-            }
-        }
-    }
-}
-
-private const val DESKTOP_PLAYER_FIXED_CONTENT_DP = 349f
-
-/**
- * The shared player host: a bottom sheet on compact windows and a floating
- * window on wider ones, both from `PhonePlayerSheet`. The stage uses the
- * shared [PlayerStage] and [BentoPlayerQueue].
- */
-@Composable
-private fun DesktopPlayerHost(
-    strings: Strings,
-    song: UiSong,
-    isPlaying: Boolean,
-    mode: PlayerMode,
-    positionMs: Long,
-    durationMs: Long,
-    volume: Int,
-    level: BentoPlayerLevel,
-    stage: BentoPlayerStage,
-    queueEntries: List<QueueEntry>,
-    onLevelChange: (BentoPlayerLevel) -> Unit,
-    onStageChange: (BentoPlayerStage) -> Unit,
-    onClose: () -> Unit,
-    onCycleMode: () -> Unit,
-    onPrevious: () -> Unit,
-    onTogglePlay: () -> Unit,
-    onNext: () -> Unit,
-    onSeek: (Long) -> Unit,
-    onVolume: (Int) -> Unit,
-    onQueueEntryClick: (QueueEntry) -> Unit,
-    onQueueEntryRemove: (QueueEntry) -> Unit,
-    onClearUpNext: () -> Unit,
-) {
-    val colors = LocalBentoColors.current
-    val windowClass = rememberBentoWindowClass()
-    val compact = windowClass == BentoWindowClass.COMPACT
-    val floatingInset = BentoSizes.FLOATING_PLAYER_INSET.dp
-    val position = UiPlaybackPosition(positionMs, durationMs)
-
-    Box(modifier = Modifier.fillMaxSize()) {
-        if (compact) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(colors.scrim)
-                    .clickable(onClick = onClose),
-            )
-        }
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val contentWidth = if (compact) {
-                (maxWidth - 32.dp).coerceAtLeast(0.dp)
-            } else {
-                BentoSizes.FLOATING_PLAYER_WIDTH.dp - 32.dp
-            }
-            val availableHeight = if (compact) {
-                (maxHeight - 24.dp).coerceAtLeast(0.dp)
-            } else {
-                minOf(
-                    (maxHeight - floatingInset * 2).coerceAtLeast(0.dp),
-                    BentoSizes.FLOATING_PLAYER_MEDIUM_MAX_HEIGHT.dp,
-                )
-            }
-            val coverSize = minOf(
-                contentWidth,
-                (availableHeight - DESKTOP_PLAYER_FIXED_CONTENT_DP.dp).coerceAtLeast(160.dp),
-            )
-            val smallHeight = minOf(300.dp, availableHeight)
-            val mediumHeight = minOf(availableHeight, coverSize + DESKTOP_PLAYER_FIXED_CONTENT_DP.dp)
-            val sheetModifier = if (compact) {
-                Modifier.align(Alignment.BottomCenter)
-            } else {
-                Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(floatingInset)
-                    .width(BentoSizes.FLOATING_PLAYER_WIDTH.dp)
-            }
-            PhonePlayerSheet(
-                level = level,
-                containerHeight = if (compact) maxHeight else maxHeight - floatingInset * 2,
-                smallHeight = smallHeight,
-                mediumHeight = mediumHeight,
-                coverSize = coverSize,
-                canResize = compact,
-                navigationBottomInset = 0.dp,
-                onLevelChange = onLevelChange,
-                onClose = onClose,
-                onScrimAlphaChange = {},
-                floating = !compact,
-                modifier = sheetModifier,
-                header = { _, headerModifier ->
-                    Row(
-                        modifier = headerModifier.padding(start = 20.dp, end = 8.dp, top = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        PlayerHeaderInfo(
-                            song = song,
-                            artwork = { artworkModifier ->
-                                DesktopArtwork(Path.of(song.path), artworkModifier)
-                            },
-                            modifier = Modifier.weight(1f),
-                        )
-                        PlayerCloseButton(
-                            contentDescription = strings.ClosePlayer,
-                            onClose = onClose,
-                        )
-                    }
-                },
-                stage = { progress, stageModifier ->
-                    PlayerStage(
-                        stage = stage,
-                        onStageChange = onStageChange,
-                        modifier = stageModifier.growingSquare(coverSize, progress),
-                        cover = { modifier -> DesktopArtwork(Path.of(song.path), modifier) },
-                        lyrics = { modifier ->
-                            Box(
-                                modifier = modifier.background(colors.raised),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    strings.NoLyrics,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = colors.muted,
-                                )
-                            }
-                        },
-                        queue = { modifier ->
-                            BentoPlayerQueue(
-                                entries = queueEntries,
-                                upNextLabel = strings.UpNext,
-                                countLabel = when {
-                                    queueEntries.isEmpty() -> strings.EndOfQueue
-                                    else -> strings.XSongs(queueEntries.size.toString())
-                                },
-                                endOfQueueLabel = strings.EndOfQueue,
-                                saveQueueLabel = strings.SaveQueue,
-                                clearUpNextLabel = strings.ClearUpNext,
-                                durationText = { DurationUtils.formatMs(it.durationMillis) },
-                                removeContentDescription = { strings.RemoveX(it.title) },
-                                artwork = { entrySong, artworkModifier ->
-                                    DesktopArtwork(Path.of(entrySong.path), artworkModifier)
-                                },
-                                onEntryClick = onQueueEntryClick,
-                                onEntryRemove = onQueueEntryRemove,
-                                onClearUpNext = onClearUpNext,
-                                modifier = modifier,
-                            )
-                        },
-                    )
-                },
-                title = { progress ->
-                    Box(
-                        modifier = Modifier
-                            .collapseVertically(progress)
-                            .padding(horizontal = 20.dp),
-                    ) {
-                        Box(modifier = Modifier.padding(top = 14.dp)) {
-                            BentoPlayerTitle(
-                                song = song,
-                                isFavorite = false,
-                                favoriteLabel = "",
-                                unfavoriteLabel = "",
-                                formatLine = null,
-                                onToggleFavorite = {},
-                                showFavorite = false,
-                            )
-                        }
-                    }
-                },
-                controls = {
-                    PlayerControlsContent(
-                        contentPadding = PaddingValues(
-                            start = 20.dp,
-                            end = 20.dp,
-                            top = 12.dp,
-                            bottom = 16.dp,
-                        ),
-                        seek = {
-                            BentoSeekRow(
-                                position = position,
-                                playing = isPlaying,
-                                seekable = durationMs > 0,
-                                timeText = { DurationUtils.formatMs(it) },
-                                onSeek = onSeek,
-                            )
-                        },
-                        transport = {
-                            BentoPlayerTransport(
-                                mode = mode,
-                                isPlaying = isPlaying,
-                                short = compact,
-                                labels = playerTransportLabels(strings, mode, 0, 0, null),
-                                seekControls = false,
-                                seekBackSeconds = 0,
-                                seekForwardSeconds = 0,
-                                sleepTimerBadge = null,
-                                sleepTimerActive = false,
-                                onCycleMode = onCycleMode,
-                                onPrevious = onPrevious,
-                                onSeekBack = {},
-                                onPlayPause = onTogglePlay,
-                                onSeekForward = {},
-                                onNext = onNext,
-                                onSleepTimerClick = {},
-                                onSleepTimerLongClick = {},
-                                showSleepTimer = false,
-                            )
-                        },
-                        extras = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(
-                                onClick = {
-                                    onStageChange(
-                                        if (stage == BentoPlayerStage.QUEUE) {
-                                            BentoPlayerStage.COVER
-                                        } else {
-                                            BentoPlayerStage.QUEUE
-                                        },
-                                    )
-                                },
-                            ) {
-                                Icon(
-                                    Icons.AutoMirrored.Rounded.QueueMusic,
-                                    strings.Queue,
-                                    tint = LocalBentoColors.current.sub,
-                                )
-                            }
-                            Spacer(Modifier.weight(1f))
-                            Icon(
-                                Icons.Rounded.VolumeUp,
-                                null,
-                                tint = LocalBentoColors.current.sub,
-                            )
-                            Slider(
-                                value = volume.toFloat(),
-                                onValueChange = { onVolume(it.toInt()) },
-                                valueRange = 0f..100f,
-                                modifier = Modifier.width(140.dp).padding(start = 8.dp),
-                            )
-                        }
-                        },
-                    )
-                },
-            )
-        }
-    }
+internal fun DesktopHeaderButton(icon: ImageVector, label: String, onClick: () -> Unit) {
+    BentoPlayerIconButton(
+        icon = icon,
+        label = label,
+        size = BentoSizes.ICON_BUTTON.dp,
+        iconSize = BentoSizes.ICON.dp,
+        tint = LocalBentoColors.current.sub,
+        onClick = onClick,
+    )
 }
 
 /**
@@ -1906,6 +1556,7 @@ private fun DesktopSearchResults(
     selectedGenre: String?,
     onGenreChange: (String?) -> Unit,
     allSongs: List<UiSong>,
+    favorites: Set<String>,
     playingSongId: String?,
     isPlaying: Boolean,
     nowMs: Long,
@@ -1915,8 +1566,7 @@ private fun DesktopSearchResults(
     onSongClick: (UiSong, List<UiSong>) -> Unit,
     onHitClick: (SearchHit) -> Unit,
 ) {
-    val favorites = remember { emptyList<String>() }
-    val filterCounts = remember(allSongs, nowMs) {
+    val filterCounts = remember(allSongs, favorites, nowMs) {
         BentoSearchFilter.entries.associateWith { filter ->
             allSongs.count { filter.matches(it, favorites, nowMs) }
         }
@@ -1925,7 +1575,7 @@ private fun DesktopSearchResults(
         allSongs.flatMap { it.genres }.distinct().sortedBy { it.lowercase() }
     }
     val query = terms.trim()
-    val results = remember(allSongs, query, selectedFilter, selectedGenre, sortBy, sortReverse, nowMs) {
+    val results = remember(allSongs, favorites, query, selectedFilter, selectedGenre, sortBy, sortReverse, nowMs) {
         val filtered = allSongs.filter { song ->
             val matchesQuery = query.isEmpty() ||
                 bentoSongMatchesQuery(song.title, song.artists, song.album, query)
@@ -1995,7 +1645,7 @@ private fun DesktopSearchResults(
             if (path != null) {
                 DesktopArtwork(path, modifier)
             } else {
-                Box(modifier.background(LocalBentoColors.current.raised))
+                BentoArtworkPlaceholder(modifier)
             }
         },
         onPlayAll = onPlayAll,
