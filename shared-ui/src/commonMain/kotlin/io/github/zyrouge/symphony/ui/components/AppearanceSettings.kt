@@ -45,6 +45,9 @@ private enum class AppearancePage {
 /** The text and content sizes offered as chips. */
 private val SCALE_STOPS = listOf(0.85f, 1f, 1.15f, 1.3f, 1.5f)
 
+/** 内容和字号共用的可选范围，兼容旧版保存在档位之间的比例。 */
+val BENTO_APPEARANCE_SCALE_RANGE = SCALE_STOPS.first()..SCALE_STOPS.last()
+
 private fun formatScale(value: Float): String =
     when {
         value % 1f == 0f -> "${value.toInt()}×"

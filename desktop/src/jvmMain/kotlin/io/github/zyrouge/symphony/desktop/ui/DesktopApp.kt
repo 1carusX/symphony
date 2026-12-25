@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,7 +50,7 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.zyrouge.symphony.desktop.library.DesktopLibrary
@@ -189,9 +190,10 @@ private sealed interface DesktopDetail {
 }
 
 @Composable
-fun DesktopApp(
+internal fun DesktopApp(
     window: Window,
     initialDirectory: Path? = null,
+    displayScale: DesktopDisplayScale = rememberDesktopScale(),
     systemLocale: Locale = Locale.getDefault(),
     onShortcutsAvailable: (((KeyEvent) -> Boolean)?) -> Unit = {},
 ) {
@@ -378,14 +380,14 @@ fun DesktopApp(
     ) {
         val bentoColors = LocalBentoColors.current
         val baseDensity = LocalDensity.current
-        val scaledDensity = remember(baseDensity, fontScale, contentScale) {
-            Density(
-                density = baseDensity.density * contentScale,
-                fontScale = baseDensity.fontScale * fontScale,
-            )
+        val scaledDensity = remember(baseDensity, displayScale, fontScale, contentScale) {
+            displayScale.density(baseDensity, contentScale, fontScale)
         }
         CompositionLocalProvider(
+            LocalStrings provides strings,
+            LocalContentColor provides bentoColors.fg,
             LocalDensity provides scaledDensity,
+            LocalWindowInfo provides rememberScaledWindowInfo(scaledDensity),
             LocalBentoAppDensity provides scaledDensity,
         ) {
         // Material's own surfaces and controls follow the Bento palette, so dark

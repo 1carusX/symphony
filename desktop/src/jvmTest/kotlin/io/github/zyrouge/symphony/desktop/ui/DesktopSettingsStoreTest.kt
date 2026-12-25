@@ -4,10 +4,27 @@ import io.github.zyrouge.symphony.ui.theme.bento.BentoColorScheme
 import io.github.zyrouge.symphony.ui.theme.bento.BentoPrimaryHue
 import io.github.zyrouge.symphony.ui.theme.bento.BentoThemeMode
 import java.nio.file.Files
+import java.nio.file.Path
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 
 class DesktopSettingsStoreTest {
+    @Test
+    fun `invalid scales fall back independently without losing other settings`(@TempDir root: Path) {
+        val file = root.resolve("settings.properties")
+        val store = DesktopSettingsStore(file)
+        val expected = DesktopSettings(themeMode = BentoThemeMode.DARK, language = "ja")
+        for (bad in listOf("NaN", "Infinity", "-Infinity", "", "invalid", "0", "-1", "0.84", "1.51")) {
+            Files.writeString(file, "themeMode=DARK\nlanguage=ja\nfontScale=$bad\ncontentScale=1.5")
+            assertEquals(expected.copy(contentScale = 1.5f), store.load(), bad)
+            Files.writeString(file, "themeMode=DARK\nlanguage=ja\nfontScale=0.85\ncontentScale=$bad")
+            assertEquals(expected.copy(fontScale = 0.85f), store.load(), bad)
+        }
+        Files.writeString(file, "fontScale=1.12\ncontentScale=1.2")
+        assertEquals(DesktopSettings(fontScale = 1.12f, contentScale = 1.2f), store.load())
+    }
+
     @Test
     fun `settings round trip through the store`() {
         val directory = Files.createTempDirectory("symphony-settings")

@@ -1,6 +1,7 @@
 package io.github.zyrouge.symphony.desktop.ui
 
 import io.github.zyrouge.symphony.desktop.writeFileAtomically
+import io.github.zyrouge.symphony.ui.components.BENTO_APPEARANCE_SCALE_RANGE
 import io.github.zyrouge.symphony.ui.theme.bento.BentoColorScheme
 import io.github.zyrouge.symphony.ui.theme.bento.BentoPrimaryHue
 import io.github.zyrouge.symphony.ui.theme.bento.BentoThemeMode
@@ -42,8 +43,8 @@ class DesktopSettingsStore(
                 BentoPrimaryHue.entries,
                 BentoPrimaryHue.ROSE,
             ),
-            fontScale = properties.getProperty("fontScale")?.toFloatOrNull() ?: 1f,
-            contentScale = properties.getProperty("contentScale")?.toFloatOrNull() ?: 1f,
+            fontScale = properties.scale("fontScale"),
+            contentScale = properties.scale("contentScale"),
             language = properties.getProperty("language")?.takeIf { it.isNotBlank() },
         )
     }.getOrElse { DesktopSettings() }
@@ -72,6 +73,9 @@ class DesktopSettingsStore(
         }
     }
 }
+
+private fun Properties.scale(key: String): Float =
+    getProperty(key)?.toFloatOrNull()?.takeIf { it in BENTO_APPEARANCE_SCALE_RANGE } ?: 1f
 
 private fun <T : Enum<T>> Properties.enumValue(
     key: String,
