@@ -1,9 +1,11 @@
 package io.github.zyrouge.symphony.desktop.library
 
 import io.github.zyrouge.symphony.desktop.player.repoRoot
+import kotlinx.coroutines.CancellationException
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
@@ -26,6 +28,29 @@ class DesktopLibraryTest {
         assertEquals(emptyList<DesktopTrack>(), scan.tracks)
         assertEquals(0, scan.skippedCount)
         assertNull(scan.unavailableReason)
+    }
+
+    @Test
+    fun `a symlink selected as the root scans once without following cycles`() {
+        val real = Files.createDirectory(temp.resolve("real"))
+        val file = Files.copy(fixtures.resolve("audio.mp3"), real.resolve("demo.mp3"))
+        val link = Files.createSymbolicLink(temp.resolve("link"), real)
+        Files.createSymbolicLink(real.resolve("loop"), real)
+        val scan = DesktopLibrary.scan(link)
+        assertEquals(link, scan.root)
+        assertEquals(file, scan.tracks.single().path)
+        assertEquals(DesktopLibrary.scan(real).tracks.single().fields.id, scan.tracks.single().fields.id)
+    }
+
+    @Test
+    fun `superseded scans stop before reading more metadata`() {
+        var checks = 0
+        assertThrows(CancellationException::class.java) {
+            DesktopLibrary.scan(fixtures, checkActive = {
+                if (++checks == 3) throw CancellationException("replaced")
+            })
+        }
+        assertEquals(3, checks)
     }
 
     @Test

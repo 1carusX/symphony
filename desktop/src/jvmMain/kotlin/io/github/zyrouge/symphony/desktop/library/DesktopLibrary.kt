@@ -10,10 +10,12 @@ import io.github.zyrouge.symphony.services.groove.buildSongFields
 import io.github.zyrouge.symphony.services.groove.makeSeparatorsRegex
 import java.nio.file.Files
 import java.nio.file.Path
+import kotlinx.coroutines.CancellationException
 
 data class DesktopTrack(
     val path: Path,
     val fields: SongFields,
+    val embeddedLyrics: String? = null,
 )
 
 data class SkippedTrack(
@@ -38,6 +40,7 @@ object DesktopLibrary {
         root: Path,
         separators: Set<String> = defaultSeparators,
         source: AudioMetadataSource = JaudiotaggerMetadataSource,
+        checkActive: () -> Unit = {},
     ): LibraryScan {
         val normalized = root.toAbsolutePath().normalize()
         val notADirectory = when {
@@ -50,8 +53,11 @@ object DesktopLibrary {
             return LibraryScan(normalized, emptyList(), emptyList(), notADirectory)
         }
 
+        checkActive()
         val files = try {
-            FileSystemScanner.scan(normalized)
+            // Files.walk 默认不进入符号链接。只解析用户选定的根目录，不递归跟随内部链接。
+            val directory = if (Files.isSymbolicLink(normalized)) normalized.toRealPath() else normalized
+            FileSystemScanner.scan(directory)
         } catch (error: Exception) {
             return LibraryScan(
                 normalized,
@@ -68,6 +74,8 @@ object DesktopLibrary {
         val tracks = mutableListOf<DesktopTrack>()
         val skipped = mutableListOf<SkippedTrack>()
         for (file in files) {
+            // 切换目录时尽快结束过期的扫描，不再解析剩余曲目的标签和封面。
+            checkActive()
             if (!Files.isReadable(file.path)) {
                 skipped.add(SkippedTrack(file.path, "not readable"))
                 continue
@@ -91,7 +99,9 @@ object DesktopLibrary {
                     raw = raw,
                     artworkQualityMaxSide = null,
                 )
-                tracks.add(DesktopTrack(file.path, resolution.fields))
+                tracks.add(DesktopTrack(file.path, resolution.fields, resolution.lyricsToStore))
+            } catch (error: CancellationException) {
+                throw error
             } catch (error: Exception) {
                 skipped.add(
                     SkippedTrack(file.path, error.message ?: error.javaClass.simpleName),
