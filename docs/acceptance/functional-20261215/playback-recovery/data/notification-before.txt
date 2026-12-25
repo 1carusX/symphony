@@ -1,0 +1,14 @@
+Android 13 x86_64 · 2026-12-25 · 修正通知服务启动前
+安装包 698aa1560f45d557c11fa13a83af2aee73ad84176b59fe7617ac5efb20369d4b  app/build/outputs/apk/debug/app-x86_64-debug.apk
+北京时间 10:07:38 采样 Bluehour，暂停 8923 ms，进程 2282，系统会话已激活。
+10:08:17.443 主线程异常，以下为关键栈帧。
+FATAL EXCEPTION: main
+Process: io.github.zyrouge.symphony.debug, PID: 2282
+android.app.RemoteServiceException$ForegroundServiceDidNotStartInTimeException: Context.startForegroundService() did not then call Service.startForeground()
+Caused by: android.app.StackTrace: Last startServiceCommon() call for this service was made here
+	at android.app.ContextImpl.startForegroundService(ContextImpl.java:1870)
+	at android.content.ContextWrapper.startForegroundService(ContextWrapper.java:822)
+	at io.github.zyrouge.symphony.services.radio.RadioNotificationManager.createService(RadioNotificationManager.kt:82)
+	at io.github.zyrouge.symphony.services.radio.RadioNotificationManager.notify(RadioNotificationManager.kt:57)
+	at io.github.zyrouge.symphony.services.radio.RadioNotification.update(RadioNotification.kt:86)
+	at io.github.zyrouge.symphony.services.radio.RadioSession.updateAsync(RadioSession.kt:240)

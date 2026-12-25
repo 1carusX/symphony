@@ -1,0 +1,31 @@
+Android 11 · 2026-12-25 北京时间 · 打开 Library folders，尚未导入曲目
+以下为系统 am_anr 事件及 data_app_anr 中的主线程 Java 栈。
+12-25 10:44:40.981   513  3480 I am_anr  : [0,3330,io.github.zyrouge.symphony.debug,550026822,Input dispatching timed out (915a3d4 io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity (server) is not responding. Waited 5004ms for FocusEvent(hasFocus=false))]
+Process: io.github.zyrouge.symphony.debug
+PID: 3330
+Package: io.github.zyrouge.symphony.debug v115 (2024.12.115-debug)
+Subject: Input dispatching timed out (915a3d4 io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity (server) is not responding. Waited 5004ms for FocusEvent(hasFocus=false))
+Build: Android/sdk_phone_x86/generic_x86:11/RSR1.210210.001.A1/7193139:userdebug/dev-keys
+"main" prio=5 tid=1 Native
+  at android.os.MessageQueue.nativePollOnce(Native method)
+  at android.os.MessageQueue.next(MessageQueue.java:335)
+  at android.os.Looper.loop(Looper.java:183)
+  at android.app.ActivityThread.main(ActivityThread.java:7656)
+  at java.lang.reflect.Method.invoke(Native method)
+  at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+  at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+
+同一测试盘重启后，调试包首次启动，尚未点击 Afterglow，系统音频服务均可用。
+12-25 11:03:38.950   519  3018 I am_anr  : [0,2940,io.github.zyrouge.symphony.debug,550026822,Input dispatching timed out (c4a0b64 io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity (server) is not responding. Waited 5003ms for FocusEvent(hasFocus=true))]
+PID: 2940
+Package: io.github.zyrouge.symphony.debug v115 (2024.12.115-debug)
+Subject: Input dispatching timed out (c4a0b64 io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity (server) is not responding. Waited 5003ms for FocusEvent(hasFocus=true))
+Build: Android/sdk_phone_x86/generic_x86:11/RSR1.210210.001.A1/7193139:userdebug/dev-keys
+"main" prio=5 tid=1 Native
+  at android.os.MessageQueue.nativePollOnce(Native method)
+  at android.os.MessageQueue.next(MessageQueue.java:335)
+  at android.os.Looper.loop(Looper.java:183)
+  at android.app.ActivityThread.main(ActivityThread.java:7656)
+  at java.lang.reflect.Method.invoke(Native method)
+  at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+  at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)

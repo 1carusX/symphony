@@ -1,0 +1,18 @@
+profile	截图	元素	取样范围(x,y,w,h)	背景	笔画	笔画像素	对比度	Linux对比度
+last-light-vivid-green	android-green.webp	播放全部	(181, 121, 110, 25)	#197748	#FAFFFC	154	5.5051	5.5051
+last-light-vivid-green	android-green.webp	曲数与时长	(181, 147, 140, 21)	#197748	#EBFDF4	5	5.2705	5.2705
+last-light-vivid-green	android-green.webp	随机播放	(660, 122, 105, 24)	#B6FBD9	#0E4E2E	126	8.2825	8.2825
+last-light-vivid-green	android-green.webp	随机顺序	(660, 147, 105, 18)	#B6FBD9	#2C6F4E	1	5.0961	5.0961
+last-light-vivid-green	android-green.webp	歌曲时长	(948, 285, 44, 25)	#DCF9EB	#506A5D	1	5.2778	5.7157
+last-light-tinted-amber	android-amber.webp	播放全部	(181, 121, 110, 25)	#83622A	#FFFDFA	154	5.5219	5.5219
+last-light-tinted-amber	android-amber.webp	曲数与时长	(181, 147, 140, 21)	#83622A	#FDF8EF	5	5.2996	5.2996
+last-light-tinted-amber	android-amber.webp	随机播放	(660, 122, 105, 24)	#F9EBD2	#433214	126	10.4645	10.4645
+last-light-tinted-amber	android-amber.webp	随机顺序	(660, 147, 105, 18)	#F9EBD2	#73603F	1	5.1360	5.136
+last-light-tinted-amber	android-amber.webp	歌曲时长	(948, 285, 44, 25)	#F7F2E9	#6B645B	1	5.2325	5.6596
+last-light-tinted-rose	android11-settings.webp	Light	(330, 310, 89, 45)	#9B314B	#FFFAFB	137	6.9239	6.9239
+last-light-tinted-rose	android11-settings.webp	Tinted	(61, 560, 81, 28)	#9B314B	#FFFAFB	174	6.9239	6.9239
+last-light-tinted-rose	android11-settings.webp	Re-scan	(392, 839, 79, 35)	#9B314B	#FFFAFB	144	6.9239	6.9239
+last-light-tinted-rose	android11-rose.webp	播放全部	(116, 247, 100, 32)	#9B314B	#FFFAFB	294	6.9239	6.9239
+last-light-tinted-rose	android11-rose.webp	曲数与时长	(116, 281, 98, 31)	#9B314B	#F7D4DD	92	5.2532	5.2532
+last-light-tinted-rose	android11-rose.webp	随机播放	(288, 272, 82, 51)	#F9D2DC	#43141F	275	11.2477	11.2477
+last-light-tinted-rose	android11-rose.webp	歌曲时长	(325, 421, 64, 40)	#F7E9EC	#6B5B5F	70	5.4221	5.9802

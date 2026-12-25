@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="660" viewBox="0 0 1160 660" role="img" aria-labelledby="title desc">
+  <title id="title">Symphony · 本地写入与短窗口</title>
+  <desc id="desc">写盘失败时就地显示错误，保留输入和所选歌曲。短窗口没有导航栏时，播放器利用全部可用宽度。</desc>
+  <style>
+    text { font: 16px "Noto Sans CJK SC", sans-serif; fill: #291d20 }
+    .hint { font-size:14px; fill:#69595f }
+    .head { font-size:21px; font-weight:700 }
+    .accent { fill:#94334c; font-weight:700 }
+    .on { fill:#fff5f7 }
+    .error { fill:#a1201a; font-size:15px }
+    .plate { fill:#f6e8ec }
+    .row { fill:#eedce1 }
+    .button { fill:#94334c }
+  </style>
+  <rect width="1160" height="660" rx="30" fill="#fff5f7"/>
+  <text x="38" y="50" class="head">Symphony   /   本地保存与紧凑窗口</text>
+  <text x="1122" y="48" text-anchor="end" class="hint">BENTO   ·   TINTED / ROSE   ·   交互设计稿</text>
+  <g transform="translate(38 96)">
+    <text class="accent">01   写入失败，保留编辑</text>
+    <rect y="24" width="506" height="252" rx="26" class="plate"/>
+    <text x="24" y="68" class="head">新建播放列表</text>
+    <rect x="24" y="90" width="458" height="58" rx="14" class="row"/>
+    <text x="40" y="126">Safekeep</text>
+    <text x="24" y="182" class="error">无法保存播放列表。请检查存储空间和写入权限。</text>
+    <text x="294" y="238" class="accent">取消</text>
+    <rect x="380" y="210" width="100" height="44" rx="22" class="button"/>
+    <text x="430" y="238" text-anchor="middle" class="on">完成</text>
+    <text y="308" class="hint">命名、导入、管理与删除共用反馈。取消仍可用，原列表保持不变。</text>
+  </g>
+  <g transform="translate(596 96)">
+    <text class="accent">02   重试成功，返回原页面</text>
+    <rect y="24" width="526" height="252" rx="26" class="plate"/>
+    <text x="24" y="68" class="head">播放列表</text>
+    <rect x="24" y="88" width="222" height="110" rx="20" class="row"/>
+    <text x="135" y="160" text-anchor="middle" class="head">♫</text>
+    <text x="24" y="226" class="accent">Safekeep</text>
+    <text x="24" y="250" class="hint">0 首歌曲</text>
+    <text y="308" class="hint">歌曲行直接移除失败时，用同一条提示并留在详情页。</text>
+  </g>
+  <g transform="translate(38 456)">
+    <text class="accent">03   短窗口的浮动播放器</text>
+    <rect y="18" width="526" height="147" rx="19" class="row"/>
+    <rect x="8" y="26" width="510" height="131" rx="17" class="plate"/>
+    <rect x="20" y="38" width="176" height="106" rx="15" class="row"/>
+    <text x="108" y="99" text-anchor="middle" class="head">♫</text>
+    <text x="219" y="69" class="head">Afterglow</text>
+    <text x="219" y="92" class="hint">River Archive</text>
+    <rect x="219" y="113" width="263" height="7" rx="3" class="row"/>
+    <rect x="219" y="113" width="108" height="7" rx="3" class="button"/>
+    <text x="558" y="50">按实际布局预留侧栏空间</text>
+    <text x="558" y="84" class="hint">桌面短窗口没有侧栏，沿用现有两列和两侧边距。</text>
+    <text x="558" y="111" class="hint">有侧栏的平台保留避让，展开宽度至少与小窗一致。</text>
+    <text x="558" y="138" class="hint">拖动与缩放期间，宽高受可用空间约束。</text>
+  </g>
+</svg>

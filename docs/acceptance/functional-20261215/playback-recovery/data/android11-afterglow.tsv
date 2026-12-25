@@ -1,0 +1,8 @@
+北京时间	进程号	曲目总数	下标	存档进度_ms	播放来源	随机	队列顺序_SHA256前16位	系统标题	系统状态	会话基准_ms	媒体键目标
+11:01:55	—	2	0	44000	Search results	false	995928089e086e03	—	无会话	—	否
+11:03:17	2940	2	0	44000	Search results	false	995928089e086e03	—	未激活	—	否
+11:04:04	2940	2	0	44000	Search results	false	995928089e086e03	Drift	暂停	44000	否
+11:04:45	2940	2	0	44000	Search results	false	995928089e086e03	Drift	暂停	44000	否
+11:05:23	2940	6	0	0	All songs	false	5985daa2223aa3e8	Afterglow	播放	0	是
+11:05:42	2940	6	0	0	All songs	false	5985daa2223aa3e8	Afterglow	暂停	0	是
+11:06:27	2940	6	0	30000	All songs	false	5985daa2223aa3e8	Afterglow	暂停	30000	是

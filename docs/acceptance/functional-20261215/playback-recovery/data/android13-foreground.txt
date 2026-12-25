@@ -1,0 +1,36 @@
+Android 13 · 2026-12-25 北京时间 · 同一开机周期
+直接强停前同时检查应用 PID、窗口、活动会话、位置及调试包的队列存档。
+10:19:32  foreground-stop mCurrentFocus=Window{636d326 u0 io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity}
+adb -s emulator-5582 shell am force-stop io.github.zyrouge.symphony.debug
+10:19:34  pidof 已查不到原进程 4926。10:19:35 再次采样，存档保留，会话消失。
+10:19:36  启动调试包 MainActivity。
+
+系统 Activity 和进程事件
+12-25 10:16:44.203   589   625 I am_proc_start: [0,4926,10169,io.github.zyrouge.symphony.debug,next-top-activity,{io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity}]
+12-25 10:16:51.080  4926  4926 I wm_on_resume_called: [147376749,io.github.zyrouge.symphony.MainActivity,RESUME_ACTIVITY]
+12-25 10:16:51.221  4926  4926 I wm_on_top_resumed_gained_called: [147376749,io.github.zyrouge.symphony.MainActivity,topStateChangedWhenResumed]
+12-25 10:19:29.842   589  2322 I am_kill : [0,4926,io.github.zyrouge.symphony.debug,0,stop io.github.zyrouge.symphony.debug due to from pid 5268]
+12-25 10:19:29.905   589  2322 I wm_finish_activity: [0,147376749,23,io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity,proc died without state saved]
+12-25 10:19:37.034   589   625 I am_proc_start: [0,5291,10169,io.github.zyrouge.symphony.debug,next-top-activity,{io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity}]
+12-25 10:19:51.430  5291  5291 I wm_on_resume_called: [10672849,io.github.zyrouge.symphony.MainActivity,RESUME_ACTIVITY]
+12-25 10:19:51.588  5291  5291 I wm_on_top_resumed_gained_called: [10672849,io.github.zyrouge.symphony.MainActivity,topStateChangedWhenResumed]
+
+队列页无损图 RGB 比对，排除顶部 36 px 系统栏，剩余 540 × 1134。
+像素数 612360，差异像素 0，RGB SHA-256 均为 5c98b90bf4957eb6c9365758db8d59b1d70b52570829faebe75a9abb55097959
+
+Fri Dec 25 10:17:50 CST 2026
+system_server=589  Symphony=4926  audioserver=412
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+RadioNotificationService 未运行
+
+Fri Dec 25 10:21:34 CST 2026
+system_server=589  Symphony=5291  audioserver=412
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+RadioNotificationService 未运行
+
+Fri Dec 25 10:22:26 CST 2026
+system_server=589  Symphony=5291  audioserver=412
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  * ServiceRecord{9735738 u0 io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.services.radio.RadioNotificationService}
+    startForegroundCount=1
+    isForeground=true foregroundId=69421 foregroundNoti=Notification(channel=2131820574_media_notification shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 categor

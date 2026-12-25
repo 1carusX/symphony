@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 550" width="1160" height="550" role="img" aria-labelledby="title desc">
+  <title id="title">Android 手动重扫与暂停队列</title>
+  <desc id="desc">手动重扫后，若文档仍存在则恢复同一条目和进度，文件缺失则丢弃失效项，新播放操作优先。</desc>
+  <style>
+    text {font:16px 'Noto Sans CJK SC',sans-serif;fill:#f6e4e9}
+    .title {font-size:25px;font-weight:700}
+    .h {font-weight:700}
+    .muted {fill:#d7c1c7;font-size:14px}
+    .accent {fill:#ffafc4}
+    .surface {fill:#3f3035}
+    .strong {fill:#62464e}
+  </style>
+  <rect width="1160" height="550" rx="24" fill="#21171b"/>
+  <text class="title" x="38" y="53">Android · 手动重扫后仍能继续听</text>
+  <text class="muted" x="38" y="85">复用曲库卡片、忙碌状态与迷你播放器。手机和平板使用相同的恢复规则。</text>
+  <g transform="translate(38 118)">
+    <rect class="surface" width="340" height="252" rx="22"/>
+    <text class="h" x="20" y="36">01　重扫前</text>
+    <text class="muted" x="20" y="71">Afterglow / Drift / Afterglow</text>
+    <text class="accent" x="20" y="97">已暂停 · 第 3 / 3 首</text>
+    <rect class="strong" x="20" y="116" width="300" height="47" rx="14"/>
+    <text x="39" y="146">6 首歌曲</text>
+    <text class="accent" x="215" y="146">重新扫描</text>
+    <g id="mini">
+      <rect class="strong" x="20" y="179" width="300" height="55" rx="27"/>
+      <text class="h" x="42" y="211">Afterglow</text>
+      <text class="muted" x="167" y="211">00:42 / 02:00</text>
+      <circle class="accent" cx="293" cy="206" r="17"/>
+      <path fill="#592638" d="M288 198l12 8-12 8Z"/>
+    </g>
+  </g>
+  <g transform="translate(410 118)">
+    <rect class="surface" width="340" height="252" rx="22"/>
+    <text class="h" x="20" y="36">02　按原有方式扫描</text>
+    <text class="muted" x="20" y="71">暂存队列、来源和进度</text>
+    <text class="muted" x="20" y="97">沿用原来的停止行为，不触发自动播放</text>
+    <rect class="strong" x="20" y="116" width="300" height="47" rx="14"/>
+    <text x="39" y="146">正在扫描曲库…</text>
+    <text class="muted" x="20" y="204">此时另选一首歌，</text>
+    <text class="muted" x="20" y="227">就放弃本次恢复。</text>
+  </g>
+  <g transform="translate(782 118)">
+    <rect class="surface" width="340" height="252" rx="22"/>
+    <text class="h" x="20" y="36">03　原文档仍然可读</text>
+    <text class="muted" x="20" y="71">重新定位到同一文档、同一队列位置</text>
+    <text class="accent" x="20" y="97">保持暂停 · 第 3 / 3 首</text>
+    <rect class="strong" x="20" y="116" width="300" height="47" rx="14"/>
+    <text x="39" y="146">6 首歌曲</text>
+    <text class="accent" x="215" y="146">重新扫描</text>
+    <use href="#mini"/>
+  </g>
+  <text class="h" x="38" y="418">文件不完整时</text>
+  <text class="muted" x="38" y="452">只保留还在原位置的文档。当前曲目消失则下一首从头待播，若已到末尾则回到队首。全部失联时不显示胶囊。</text>
+  <text class="muted" x="38" y="483">设置中移除媒体目录、清理缓存等操作沿用原有清空行为。手动重扫仅限“为你推荐”和设置主页的重扫入口。</text>
+  <text class="accent" x="38" y="517">设计草图 · 不新增弹窗，不持久化临时文档地址</text>
+</svg>

@@ -1,0 +1,26 @@
+2026-12-16 +08:00 · Pixel 10 · Android 17 API 37 · arm64-v8a · 1080 × 2424 · 420 dpi
+io.github.zyrouge.symphony.debug 2024.12.115-debug (115), target 37
+HEAD 8000770128359e05320892d7ea6acaa2d3cca023 + 工作区修改
+./gradlew --offline :app:assembleDebug :app:assembleDebugAndroidTest :metaphony:assembleDebugAndroidTest --console=plain
+> Task :app:packageDebug UP-TO-DATE
+> Task :app:assembleDebug UP-TO-DATE
+> Task :app:assembleDebugAndroidTest UP-TO-DATE
+> Task :metaphony:assembleDebugAndroidTest UP-TO-DATE
+BUILD SUCCESSFUL in 1s
+180 actionable tasks: 12 executed, 168 up-to-date
+
+SHA-256 · 本机调试包和仪器测试包
+efca0b242eaafe419e6089bbf66ed1f6c6b088a616d06cd3c81184c0cad61d02  app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+0f01ede19b3aade3614b23ae8a1c71bebb8b70db9670e229dc6193146c357f79  app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+SHA-256 · Pixel 10 实际安装的 base.apk（主包、测试包，与实测前校验结果相同）
+efca0b242eaafe419e6089bbf66ed1f6c6b088a616d06cd3c81184c0cad61d02
+0f01ede19b3aade3614b23ae8a1c71bebb8b70db9670e229dc6193146c357f79
+真机原始测试曲库文件核对结果
+Dawn/01.flac: OK
+Dawn/02.flac: OK
+Dawn/03.flac: OK
+Dawn/01.lrc: OK
+Dusk/04.flac: OK
+Dusk/05.flac: OK
+Dusk/06.flac: OK
+Evening.m3u: OK

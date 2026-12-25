@@ -1,0 +1,23 @@
+Android 11 · 540 × 1170 · 240 dpi · x86 · API 30
+本机和设备上的 app-x86-debug.apk 分别为
+64dfbf015f6a27e948e2c3062cc36cd766b5283071cd7e2a133d6e9eb3a9db2f
+64dfbf015f6a27e948e2c3062cc36cd766b5283071cd7e2a133d6e9eb3a9db2f
+
+设备端八份测试文件 SHA-256，与 pixel/fixtures.sha256 逐项一致
+20d4824cc132711ed27682f73e0b171d20c45a9d324ea1cfd89cccff80858d81  Dawn/01.flac
+7d5346af5d3e057d0f58d0b9bf34443f4557b7c9fc3cf7bae90a27cc5124c6d6  Dawn/01.lrc
+8be67ce992c1792da01fde457b3a72b8e645cb34da0e648174280f788454fa91  Dawn/02.flac
+95025227ca8097ec8b0a3a57cf13e126cf0ec4f94e530c66af42a3c13d04435e  Dawn/03.flac
+40d24fc95e047c0afd878a4ad6dc57c584478813944e4b99591cc36179006bb0  Dusk/04.flac
+108594ae5a9964772dad2abc9f61f37fd7914d2b1a2e17e7991980ccf22073f9  Dusk/05.flac
+047679b8b96e85f4e8aa305c4be35471f99ee1f9717b5cac23c81b8751b3b998  Dusk/06.flac
+862fb359058fc2deb321d5bc4f37f5f9486cd554f3bf9bf5084281645732de5a  Evening.m3u
+
+首次安装时包管理服务重启，重试成功
+12-25 00:35:53.882   505   527 I boot_progress_enable_screen: 282543
+12-25 00:39:01.328  2690  2690 I boot_progress_system_run: 469989
+Android 11 services ready Fri Dec 25 00:36:57 CST 2026
+cmd: Can't find service: package
+Android 11 services ready Fri Dec 25 00:42:01 CST 2026
+Success
+Starting: Intent { cmp=io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity }

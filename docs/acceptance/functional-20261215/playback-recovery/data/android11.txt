@@ -1,0 +1,21 @@
+Android 11 · x86 · adb shell pm path 和 sha256sum 核验安装包
+app-x86-debug.apk  c62b9c00f8f99d33d3ebb5478c09d3532ddd9f9dbd523c7af6f613d14573289c
+app-debug-androidTest.apk  dd2663e7cab124102f9fe269438ce412419a109f70cc10536ed3e44ae2420b1d
+metaphony-debug-androidTest.apk  5eb2d14568757cc27b53cf912e3244a7c6ed9e04ff978c26a5abba21301a5b8a
+
+io.github.zyrouge.symphony.services.groove.AudioMetadataSourcesInstrumentedTest:........
+io.github.zyrouge.symphony.services.radio.RadioRecoveryInstrumentedTest:.....
+
+Time: 8.661
+
+OK (13 tests)
+
+me.zyrouge.symphony.metaphony.AudioMetadataParserTest:.....
+
+Time: 1.017
+
+OK (5 tests)
+
+测试曲库与 ../pixel/fixtures.sha256 中的 8 项摘要全部一致。
+再次启动该虚拟设备，3 个 APK 和 8 份静音测试库文件摘要与重启前完全一致。
+启用虚拟输出的对照环境中，3 个 APK 和 8 个测试文件的摘要再次核对一致。

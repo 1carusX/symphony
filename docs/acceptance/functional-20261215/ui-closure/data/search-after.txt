@@ -1,0 +1,11 @@
+1024x700 font=1.0 inset=0 columns=2 songGap=0.0 genreGap=0.0 initial=b3d65c71 end=1b45f5b5
+1024x700 font=1.0 inset=96 columns=2 songGap=96.0 genreGap=96.0 initial=b3d65c71 end=bc0520de
+768x600 font=1.0 inset=0 columns=2 songGap=0.0 genreGap=0.0 initial=f4c6623d end=7d8b41a4
+768x600 font=1.0 inset=96 columns=2 songGap=96.0 genreGap=96.0 initial=f4c6623d end=8831e864
+767x600 font=1.0 inset=0 columns=1 songGap=8.0 genreGap=null initial=c331c872 end=e90f8007
+767x600 font=1.0 inset=96 columns=1 songGap=104.0 genreGap=null initial=c331c872 end=da311693
+390x844 font=1.0 inset=0 columns=1 songGap=8.0 genreGap=null initial=5ab3c600 end=e21cf1ac
+390x844 font=1.0 inset=96 columns=1 songGap=104.0 genreGap=null initial=5ab3c600 end=f2d7af35
+844x390 font=1.0 inset=0 columns=1 songGap=8.0 genreGap=null initial=78d6116b end=657bb3ca
+844x390 font=1.0 inset=96 columns=1 songGap=104.0 genreGap=null initial=78d6116b end=b72196c5
+1024x700 font=1.5 inset=120 columns=2 songGap=120.0 genreGap=120.0 initial=fd62ff5d end=58161458

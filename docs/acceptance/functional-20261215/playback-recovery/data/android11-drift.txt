@@ -1,0 +1,53 @@
+Android 11 · 2026-12-25 · Drift · 同一开机周期，未主动终止音频服务。
+主机和虚拟机都使用北京时间，软件模拟导致时钟有偏差。系统日志按设备时间，操作和表格按主机采样起点。
+下列异常出现在真实点播阶段，仪器用例在此之前已经退出。
+
+设备日志，自 10:51:00 起的播放器、调试进程和音频故障记录
+12-25 10:51:43.309   377   813 F TimeCheck: TimeCheck timeout for IAudioFlinger command 22
+12-25 10:51:43.316   377   813 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 813 (TimeCheckThread), pid 377 (audioserver)
+12-25 10:51:47.033  4182  4182 F DEBUG   : pid: 377, tid: 813, name: TimeCheckThread  >>> /system/bin/audioserver <<<
+12-25 10:51:47.034  4182  4182 F DEBUG   : Abort message: 'TimeCheck timeout for IAudioFlinger command 22'
+12-25 10:51:47.109  4182  4182 F DEBUG   :       #05 pc 00019fa9  /system/lib/libmediautils.so (android::TimeCheck::TimeCheckThread::threadLoop()+681) (BuildId: ae5bd432d7e182397e7336ce2242c105)
+12-25 10:51:49.122   395  4157 W NuPlayerRenderer: openAudioSink: non offloaded open failed status: -19
+12-25 10:51:49.128   395  4149 E NuPlayer: received error(0xffffffed) from audio decoder, flushing(0), now shutting down
+12-25 10:51:49.177  3330  3357 E MediaPlayer: Error (1,-19)
+12-25 10:51:49.371  3330  3357 W SymphonyLogger: RadioPlayer: 播放失败 1 / -19
+12-25 10:54:30.197   513  1822 I am_kill : [0,3330,io.github.zyrouge.symphony.debug,0,stop io.github.zyrouge.symphony.debug due to from pid 4572]
+12-25 10:54:50.409   513   540 I am_proc_start: [0,4607,10121,io.github.zyrouge.symphony.debug,pre-top-activity,{io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity}]
+12-25 10:54:50.779   513  1822 I wm_set_resumed_activity: [0,io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity,minimalResumeActivityLocked]
+12-25 10:54:58.875  4607  4607 I wm_on_resume_called: [137365188,io.github.zyrouge.symphony.MainActivity,RESUME_ACTIVITY]
+
+同期系统界面超时事件摘录
+12-25 10:52:19.220   513  4266 I am_anr  : [0,871,com.android.systemui,818462221,Input dispatching timed out (b938e65 NavigationBar0 (server) is not responding. Waited 5006ms …
+
+主机操作和检查
+10:51:15  从 Jazz 的两首结果点播 Drift。
+10:51:44  media.audio_flinger 和 media.audio_policy 均不可用，media.player 仍在。
+10:51:54  打开播放器。
+10:52:37  检测到 System UI 无响应窗口，未向应用发送该次点击。
+10:52:50  选择等待。
+10:52:55  点击进度条，同步记录到 44000 ms。
+10:53:07  打开队列。
+10:53:30  点击当前曲目的播放按钮重试，随后向调试包派发系统暂停键。
+Media button session is io.github.zyrouge.symphony.debug/2131820574_media_session (userId=0)
+      metadata: size=7, description=Drift, Daylight Studio, Northern Lights
+10:54:15  foreground-stop mCurrentFocus=Window{915a3d4 u0 io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity}
+adb -s emulator-5570 shell am force-stop io.github.zyrouge.symphony.debug
+10:54:16  pid-gone 3330
+10:54:32  > start
+10:55:26  同一开机周期，新进程 4607 暂停于 44000 ms。
+10:56:14  打开队列后再次取样，仍为 Drift。
+
+重启应用后的音频服务与窗口核查
+host-start 2026-12-25 10:56:29 CST
+device 2026-12-25 10:56:48 CST
+Service media.audio_flinger: not found
+Service media.audio_policy: not found
+Service media.player: found
+  mCurrentFocus=Window{3d6233e u0 io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity}
+  mFocusedApp=ActivityRecord{83006c4 u0 io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity t9}
+host-end 2026-12-25 10:56:31 CST
+
+两张队列页 RGB 像素对照
+540 × 1170，共 7128 个差异像素，全部在 y=47…67（从零开始）的底层页面露出区域。
+从 y=68 到底部的 595080 个像素全部相同，RGB 的 SHA-256 为 e1e45559d15cbcdf8ab5b9b46dafe3f21f158018760fd1b13dd64c22205d558f。

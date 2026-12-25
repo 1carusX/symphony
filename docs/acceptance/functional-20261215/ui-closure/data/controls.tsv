@@ -1,0 +1,7 @@
+profile	state	label	rect	background	foreground	pixel_count	max_contrast
+spot-en-gold	menu	delete	(734, 224, 850, 262)	#C0EDD6	#A73030	119	5.2519
+spot-en-gold	menu-hover	deleteHover	(734, 224, 850, 262)	#B2DDC7	#A73030	119	4.5231
+spot-en-gold	queue	queueCount	(640, 115, 739, 133)	#CAF2DE	#506A5D	5	4.8492
+spot-en-gold	queue	queueTime	(789, 151, 839, 180)	#CAF2DE	#506A5D	9	4.8492
+spot-en-gold	lyric-seek	inactiveLyric	(634, 126, 879, 154)	#CAF2DE	#506A5D	767	4.8492
+spot-en-gold	lyric-seek	currentLyric	(630, 202, 879, 232)	#CAF2DE	#122B1F	677	12.4128

@@ -1,0 +1,18 @@
+Android 13 · 第一轮模拟器 · 2026-12-25 北京时间 · 首次导入曲库前
+下列为系统事件及 data_app_anr 中的主线程 Java 栈。System UI 行按采样脚本截短。
+12-25 09:25:03.188   844  8398 I am_anr  : [0,7122,com.android.systemui,550026765,Input dispatching timed out ([Gesture Monitor] edge-swipe (serve
+12-25 09:26:31.193   844  8522 I am_anr  : [0,7662,io.github.zyrouge.symphony.debug,550026822,Input dispatching timed out (d450d69 io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity (server) is not responding. Waited 12605ms for FocusEvent(hasFocus=false))]
+Process: io.github.zyrouge.symphony.debug
+PID: 7662
+Package: io.github.zyrouge.symphony.debug v115 (2024.12.115-debug)
+Build: google/sdk_gphone_x86_64/emu64xa:13/TE1A.220922.034/10940250:userdebug/dev-keys
+Subject: Input dispatching timed out (d450d69 io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity (server) is not responding. Waited 12605ms for FocusEvent(hasFocus=false))
+"main" prio=5 tid=1 Native
+  at android.os.MessageQueue.nativePollOnce(Native method)
+  at android.os.MessageQueue.next(MessageQueue.java:335)
+  at android.os.Looper.loopOnce(Looper.java:161)
+  at android.os.Looper.loop(Looper.java:288)
+  at android.app.ActivityThread.main(ActivityThread.java:7872)
+  at java.lang.reflect.Method.invoke(Native method)
+  at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:548)
+  at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:936)

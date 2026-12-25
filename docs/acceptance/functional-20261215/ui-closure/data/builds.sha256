@@ -1,0 +1,11 @@
+4b5cf61b15008d05a14aa1f3f1bebb2c1d2bf323d783dac509fa9bd0b7a84654  app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+8524b50f711ac2fe05a68d3324357332f7a8d31a444bc9b8ac8cbebc389b5436  app/build/outputs/apk/debug/app-armeabi-v7a-debug.apk
+06c3c4ac995f6e5fc607ad6514d7fcbecb25f9dd9b63f3ae05385d25427082f9  app/build/outputs/apk/debug/app-universal-debug.apk
+64dfbf015f6a27e948e2c3062cc36cd766b5283071cd7e2a133d6e9eb3a9db2f  app/build/outputs/apk/debug/app-x86-debug.apk
+eed0eed3a5503e635f8739f3725f4ac0840cebc47c38bf57f9a9cf682d83fd91  app/build/outputs/apk/debug/app-x86_64-debug.apk
+db71a20c020e1d6dd262ccb9da3c69daae357aa0745e81fe667c2141b75bfdf3  app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+5eb2d14568757cc27b53cf912e3244a7c6ed9e04ff978c26a5abba21301a5b8a  metaphony/build/outputs/apk/androidTest/debug/metaphony-debug-androidTest.apk
+8a1262a15087377d028f2a543025bc17d864e912e0198ec1c75d3729171942d7  desktop/build/compose/binaries/main/app/desktop/lib/app/core-jvm-7c447016249386790c25ba0572bfce0.jar
+a9332f178403782ec74eb32208fb1edce55b11720155310e27172f81f49647f7  desktop/build/compose/binaries/main/app/desktop/lib/app/desktop-jvm-a42a03180d97f8a82420438b33d2b.jar
+6beb0eec26f22fb5294bf7009feccf8711742ee7e8a7c5b3affeacba2c5142fe  desktop/build/compose/binaries/main/app/desktop/lib/app/shared-ui-jvm-a5d1586d5c604a7c2df96a8df181ca7.jar
+21e90ddcfcf10706cfac9e79a05d59cc5222249db918a170b42fb2fe660d88de  desktop/build/compose/binaries/main/app/desktop/lib/app/i18n-jvm-35d61b79f739034f963dd8b10718e6.jar

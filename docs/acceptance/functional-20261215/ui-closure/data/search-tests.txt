@@ -1,0 +1,15 @@
+head 1024,700,0,2 FAIL expected: <8.0> but was: <0.0>
+head 768,600,96,2 FAIL expected: <96.0> but was: <0.0>
+head 767,600,96,1 PASS
+head 390,844,96,1 PASS
+head 844,390,96,1 PASS
+spacing-only 1024,700,0,2 PASS
+spacing-only 768,600,96,2 FAIL expected: <96.0> but was: <0.0>
+spacing-only 767,600,96,1 PASS
+spacing-only 390,844,96,1 PASS
+spacing-only 844,390,96,1 PASS
+fixed 1024,700,0,2 PASS
+fixed 768,600,96,2 PASS
+fixed 767,600,96,1 PASS
+fixed 390,844,96,1 PASS
+fixed 844,390,96,1 PASS

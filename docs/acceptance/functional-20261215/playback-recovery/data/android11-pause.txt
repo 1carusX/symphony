@@ -1,0 +1,50 @@
+Android 11 · Bluehour · 北京时间 · 设备进程 2776
+
+旧取样策略在每次派发后等 1.25 秒，再获取一次会话。以下按系统指令、歌名、状态、毫秒排列。
+play Bluehour PLAYING 13697
+play Bluehour PLAYING 13697
+pause Bluehour PAUSED 68119
+pause Bluehour PAUSED 68560
+play-pause Bluehour PLAYING 68560
+play-pause Bluehour PAUSED 98375
+AssertionError: 播放未走时或重复暂停改变了位置 [13697, 13697, 68119, 68560, 68560, 98375]
+最后一次切换为暂停后没有继续发送指令，11:22:40 和 11:23:17 再次读取，均为 98565 ms，更新时间均为 711322。
+
+第一次单独测量。定位到 9500 ms 后单发播放，第一次取样仍为旧状态，断言中止并在 finally 暂停。
+11:24:24 initial PAUSED 9500 775133
+11:24:25 dispatch play
+11:24:30 running PAUSED 9500 775133
+11:24:47 dispatch pause
+11:25:00 和 11:25:04 均停在 30569 ms，进度已经推进。
+
+第二次单独测量。先等待播放状态生效，再发一条暂停指令，采样六次后才发第二条暂停指令。
+各行依次是主机读完的时间、操作或样本编号、状态、位置（毫秒）、系统会话 updated 字段。
+11:25:12 initial PAUSED 30569 850249
+11:25:14 dispatch play
+11:25:20 running-0 PLAYING 30569 876511
+11:25:41 dispatch pause
+11:25:42 pause1-0 PLAYING 30569 876511
+11:25:44 pause1-1 PAUSED 56726 902779
+11:25:45 pause1-2 PAUSED 57136 904396
+11:25:46 pause1-3 PAUSED 57136 904396
+11:25:47 pause1-4 PAUSED 57136 904396
+11:25:48 pause1-5 PAUSED 57136 904396
+11:25:50 dispatch pause
+11:25:51 pause2-0 PAUSED 57136 904396
+11:25:52 pause2-1 PAUSED 57136 904396
+11:25:53 pause2-2 PAUSED 57136 904396
+11:26:48 再采一次仍为 57136 ms，updated 仍为 904396。
+前后两次发暂停之间，位置从 56726 变到 57136。第二次暂停后连续三次采样的位置和更新时间与第一次稳定值相同。
+
+同一调试包，更新取样脚本后重新执行完整 A-01。
+11:26:57 已定位到 Bluehour 9500 ms，命令通过 --media-only 执行。
+首次暂停等三次相同读数，重复暂停从第一份读数开始就必须与上次相同。
+play Bluehour PLAYING 9500
+play Bluehour PLAYING 9500
+pause Bluehour PAUSED 54822
+pause Bluehour PAUSED 54822
+play-pause Bluehour PLAYING 54822
+play-pause Bluehour PAUSED 78344
+A-01 通过
+
+媒体脚本离线自测 5 项通过。界面定位和拦截检查 12 项通过。以上均独立于 Gradle 计数。

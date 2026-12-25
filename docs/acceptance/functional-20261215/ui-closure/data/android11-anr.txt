@@ -1,0 +1,24 @@
+Android 11 模拟器，软件执行，第二次打开媒体目录时有一次输入分发超时。
+系统日志摘录
+12-25 00:54:32.599   516  1067 I am_anr  : [0,714,com.android.systemui,818462221,executing service com.android.systemui/.SystemUIService]
+12-25 00:58:22.400   516  2397 I am_anr  : [0,1650,io.github.zyrouge.symphony.debug,550026822,Input dispatching timed out (a2f99b io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity (server) is not responding. Waited 5007ms for FocusEvent(hasFocus=false))]
+12-25 00:58:53.265   516  2397 E ActivityManager: ANR in io.github.zyrouge.symphony.debug (io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity)
+12-25 00:58:53.265   516  2397 E ActivityManager: Reason: Input dispatching timed out (a2f99b io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity (server) is not responding. Waited 5007ms for FocusEvent(hasFocus=false))
+12-25 00:58:53.265   516  2397 E ActivityManager: Load: 7.92 / 7.95 / 4.0
+12-25 00:58:53.265   516  2397 E ActivityManager:   31% 1650/io.github.zyrouge.symphony.debug: 18% user + 13% kernel / faults: 12128 minor
+12-25 00:58:53.265   516  2397 E ActivityManager:   28% 516/system_server: 12% user + 16% kernel / faults: 9829 minor
+12-25 00:58:53.265   516  2397 E ActivityManager: 99% TOTAL: 44% user + 51% kernel + 2.1% irq + 1.2% softirq
+12-25 00:58:53.265   516  2397 E ActivityManager:   91% 516/system_server: 34% user + 57% kernel / faults: 385 minor
+12-25 00:58:53.265   516  2397 E ActivityManager:   40% 1650/io.github.zyrouge.symphony.debug: 24% user + 16% kernel / faults: 754 minor
+12-25 00:58:53.265   516  2397 E ActivityManager: 100% TOTAL: 43% user + 53% kernel + 2.2% irq + 1% softirq
+
+最近一次无响应的调试包主线程栈摘录
+Cmd line: io.github.zyrouge.symphony.debug
+"main" prio=5 tid=1 Native
+  at android.os.MessageQueue.nativePollOnce(Native method)
+  at android.os.MessageQueue.next(MessageQueue.java:335)
+  at android.os.Looper.loop(Looper.java:183)
+  at android.app.ActivityThread.main(ActivityThread.java:7656)
+  at java.lang.reflect.Method.invoke(Native method)
+  at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+  at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)

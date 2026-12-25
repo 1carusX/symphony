@@ -1,0 +1,19 @@
+2026-12-25 · Android 13 · 应用调试包 · 北京时间
+每次先确认 mFocusedApp 是 Symphony MainActivity。此时系统等待框持有窗口焦点。
+每次核对媒体键目标为 io.github.zyrouge.symphony.debug，静音样本 Bluehour / River Archive / Field Notes。
+只派发 cmd media_session dispatch，随后用 dumpsys media_session 复核曲目和状态。
+播放中的数字是会话基准位置，暂停时用新的位置检查实际推进。
+
+初始 Bluehour PAUSED 48166
+10:28:08 play Bluehour PLAYING 48166
+10:28:19 play Bluehour PLAYING 48166
+10:28:28 pause Bluehour PAUSED 56540
+10:28:33 pause Bluehour PAUSED 56540
+10:28:42 play-pause Bluehour PLAYING 56540
+10:28:53 play-pause Bluehour PAUSED 62310
+
+随后再次核对调试包及 Bluehour，派发 stop。
+10:29:17 进程 5291，队列存档为空，媒体会话 active=false，最后记录仍为 Bluehour 62310 ms。
+10:29:33 dumpsys activity services 中不再有 RadioNotificationService。
+10:29:46 结束进程后，队列和媒体会话均为空。
+10:30:41 冷启动，新进程 6402，媒体会话未激活，队列存档仍为空。

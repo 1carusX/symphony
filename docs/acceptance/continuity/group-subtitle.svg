@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="398" viewBox="0 0 1050 398" role="img" aria-labelledby="title desc">
+  <title id="title">窄卡片如何完整显示可用首数与时长</title>
+  <desc id="desc">同样大小的歌单卡中，左图时间单位被裁掉，右图把整个时长移到下一行。宽度足够时保留一行。</desc>
+  <style>
+    text { fill:#f8e9ed; font:17px "Noto Sans CJK SC",sans-serif }
+    .title { font-weight:700; font-size:26px }
+    .meta { fill:#dbc6cc; font-size:18px }
+    .sub { fill:#d6c1c6; font-size:16px }
+    .pink { fill:#ffb1c5 }
+    .head { font:600 22px "Noto Sans CJK SC",sans-serif }
+  </style>
+  <defs>
+    <g id="card">
+      <rect width="468" height="165" rx="30" fill="#2b2125"/>
+      <rect x="22" y="31" width="96" height="96" rx="15" fill="#553d45"/>
+      <rect x="22" y="31" width="96" height="49" rx="12" fill="#171315"/>
+      <path d="M34 53v7m6-11v15m6-20v25m6-20v15m6-11v7m24-7v7m6-11v15m6-20v25m6-20v15m6-11v7" fill="none" stroke="#bb76ff" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="345" cy="82" r="31" fill="#ffb1c5"/>
+      <path d="m338 70 18 12-18 12z" fill="#531529"/>
+      <g fill="#d7c4cb"><circle cx="419" cy="74" r="2.6"/><circle cx="419" cy="82" r="2.6"/><circle cx="419" cy="90" r="2.6"/></g>
+    </g>
+  </defs>
+  <rect width="1050" height="398" rx="26" fill="#191315"/>
+  <text x="38" y="50" class="title">歌单卡片 · 保持字号，整段换行</text>
+  <text x="38" y="100" class="sub">原布局，副标题固定单行</text>
+  <text x="544" y="100" class="pink">窄卡片，时长移到下一行</text>
+  <g transform="translate(38 119)">
+    <use href="#card"/>
+    <text x="139" y="78" class="head">QAReturn</text>
+    <text x="139" y="107" class="meta">2/3 首歌曲 · 4 …</text>
+  </g>
+  <g transform="translate(544 119)">
+    <use href="#card"/>
+    <text x="139" y="62" class="head">QAReturn</text>
+    <text x="139" y="90" class="meta">2/3 首歌曲</text>
+    <text x="139" y="115" class="meta">4 分钟</text>
+  </g>
+  <text x="38" y="330">宽度足够时仍显示“2/3 首歌曲 · 4 分钟”。换行后省去分隔点。</text>
+  <text x="38" y="364" class="sub">按当前字形、字号和可用宽度判断。封面、播放和更多操作保持位置与触控区域。</text>
+</svg>

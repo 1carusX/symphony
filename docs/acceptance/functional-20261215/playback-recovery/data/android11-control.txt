@@ -1,0 +1,124 @@
+Android 11 · API 30 · x86 · 540 × 1170 · 240 dpi · 2026-12-25 北京时间
+
+使用相同的专用虚拟设备副本、3 个安装包及 8 个静音测试文件，摘要见 android11.txt。
+冷启软件模拟器。保留 hw.audioInput = no，将 hw.audioOutput 从 no 切换到 yes。
+去掉 -no-audio，指定 -audio alsa，ALSA 配置指向隔离的 PulseAudio 空输出 symphony_qa。
+模拟器启动仍提示 Could not init `pa' audio driver
+宿主临时服务的订阅日志没有 sink-input 事件。下文只核实 Android 内部状态。
+本次启动还等待系统负载下降，11:17:41 记录到 /proc/loadavg 的一分钟值为 3.35。
+模拟器及隔离音频服务结束后，将工作副本配置恢复为对照前的内容，并核对字节一致。
+命令没有对实体设备进行安装或操作。
+
+操作顺序，主机时钟，坐标原点为左上角。
+11:18:40  > tap 400 1020  继续 Afterglow
+单发系统暂停前确认目标和专辑，命令执行后已停在第二首 Bluehour。
+Media button session is io.github.zyrouge.symphony.debug/2131820574_media_session (userId=0)
+      metadata: size=7, description=Afterglow, River Archive, Field Notes
+Bluehour 的指令和取样见 android11-pause.txt。
+11:30:03  > tap 482 384  Jazz
+11:30:13  > tap 139 569  Drift
+暂停前校验前台窗口、媒体键目标、状态和测试曲目，再点击迷你播放器暂停键。
+11:31:16
+  mCurrentFocus=Window{c8dfe21 u0 io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity}
+  Media button session is io.github.zyrouge.symphony.debug/2131820574_media_session (userId=0)
+      state=PlaybackState {state=3, position=6584, buffered position=0, speed=1.0, updated=1193649, actions=895, custom actions=[], active item id=-1, error=null}
+      metadata: size=7, description=Drift, Daylight Studio, Northern Lights
+Fri Dec 25 11:31:28 CST 2026
+tapped
+Fri Dec 25 11:31:44 CST 2026
+11:31:44
+11:34:38  > tap 145 1014  展开播放器，仍暂停
+
+android11-control.tsv 的采样起止时间。每条组合查询需要依次读取多个状态，不能用开始时间计算播放速率。
+主机起始  主机返回
+11:16:13  11:16:16
+11:18:19  11:18:21
+11:18:21  11:18:24
+11:18:54  11:19:22
+11:20:24  11:20:25
+11:22:40  11:22:41
+11:23:17  11:23:18
+11:23:38  11:23:39
+11:25:00  11:25:01
+11:25:04  11:25:05
+11:26:48  11:26:49
+11:26:57  11:26:59
+11:29:17  11:29:18
+11:30:25  11:30:47
+11:33:03  11:33:04
+11:34:49  11:34:51
+
+Android AudioFlinger · dumpsys media.audio_flinger · 首个输出线程 AudioOut_D
+下列时段以主机发起与返回时间为界，第二行是设备时间。混音器写入次数和帧数属于整个输出线程。
+三次的 audioserver PID 均为 389，调试包 PID 均为 2776。
+播放中轨道 59 的 Active 为 yes，Client 为 2776，Session 为 49。暂停后同一轨道为 no。
+轨道 Underruns 字段从 0 变为 5744，不能据此宣称输出连续无卡顿。
+
+点播前
+host 2026-12-25 11:29:13 CST
+Fri Dec 25 11:29:13 CST 2026
+Output thread 0xe94e8030, name AudioOut_D, tid 446, type 0 (MIXER):
+  Standby: yes
+  Sample rate: 44100 Hz
+  HAL frame count: 976
+  Total writes: 15543
+  Delayed writes: 0
+  Frames written: 15169968
+  2 Tracks of which 0 are active
+host 2026-12-25 11:29:24 CST
+
+播放中
+host 2026-12-25 11:30:31 CST
+Fri Dec 25 11:30:38 CST 2026
+Output thread 0xe94e8030, name AudioOut_D, tid 446, type 0 (MIXER):
+  Standby: no
+  Sample rate: 44100 Hz
+  HAL frame count: 976
+  Total writes: 17163
+  Delayed writes: 0
+  Frames written: 16751088
+  3 Tracks of which 1 are active
+    Type     Id Active Client Session Port Id S  Flags   Format Chn mask  SRate ST Usg CT  G db  L dB  R dB  VS dB   Server FrmCnt  FrmRdy F Underruns  Flushed   Latency
+             59    yes   2776      49      19 A  0x000 00000001 00000003  44100  3   1  0   -33     0     0     0  0012A170  22448   22448 A         0        0 -6791.19 k
+host 2026-12-25 11:31:42 CST
+
+暂停后
+host 2026-12-25 11:33:18 CST
+Fri Dec 25 11:33:19 CST 2026
+Output thread 0xe94e8030, name AudioOut_D, tid 446, type 0 (MIXER):
+  Standby: yes
+  Sample rate: 44100 Hz
+  HAL frame count: 976
+  Total writes: 19651
+  Delayed writes: 0
+  Frames written: 19179376
+  3 Tracks of which 0 are active
+    Type     Id Active Client Session Port Id S  Flags   Format Chn mask  SRate ST Usg CT  G db  L dB  R dB  VS dB   Server FrmCnt  FrmRdy F Underruns  Flushed   Latency
+             59     no   2776      49      19 P  0x401 00000001 00000003  44100  3   1  0  -inf  -inf  -inf     0  003599A0  22448   22448 A      5744        0 -6837.70 k
+host 2026-12-25 11:34:34 CST
+
+从设备时间 11:17:35 开始筛查调试包事件和系统播放器错误，输出如下。
+12-25 11:17:51.266   533   561 I am_proc_start: [0,2776,10121,io.github.zyrouge.symphony.debug,pre-top-activity,{io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity}]
+12-25 11:17:51.801   533   549 I wm_set_resumed_activity: [0,io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity,minimalResumeActivityLocked]
+12-25 11:17:53.844  2776  2776 I wm_on_resume_called: [127143765,io.github.zyrouge.symphony.MainActivity,RESUME_ACTIVITY]
+
+结束时的服务、焦点、应用事件和系统无响应记录。
+host-start 2026-12-25 11:35:14 CST
+device 2026-12-25 11:35:15 CST
+1475.53 1129.58
+0.80 3.47 4.40 1/1116 4068
+running
+389
+Service media.audio_flinger: found
+Service media.audio_policy: found
+Service media.player: found
+2776
+  mCurrentFocus=Window{c8dfe21 u0 io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity}
+  mFocusedApp=ActivityRecord{7940f55 u0 io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity t12}
+host-end 2026-12-25 11:35:17 CST
+12-25 11:17:51.266   533   561 I am_proc_start: [0,2776,10121,io.github.zyrouge.symphony.debug,pre-top-activity,{io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity}]
+12-25 11:17:53.844  2776  2776 I wm_on_resume_called: [127143765,io.github.zyrouge.symphony.MainActivity,RESUME_ACTIVITY]
+
+退出专用模拟器后，ADB 连接设备数。
+authorized_non_emulator=0 unavailable_non_emulator=0 emulator=0
+2026-12-25 11:35:48 CST

@@ -1,0 +1,17 @@
+北京时间	进程号	曲目总数	下标	存档进度_ms	播放来源	随机	队列顺序_SHA256前16位	系统标题	系统状态	会话基准_ms	媒体键目标
+11:16:13	—	6	0	30000	All songs	false	5985daa2223aa3e8	—	无会话	—	否
+11:18:19	2776	6	0	30000	All songs	false	5985daa2223aa3e8	Afterglow	暂停	30000	否
+11:18:21	2776	6	0	30000	All songs	false	5985daa2223aa3e8	Afterglow	暂停	30000	否
+11:18:54	2776	6	0	60110	All songs	false	5985daa2223aa3e8	Afterglow	播放	30000	是
+11:20:24	2776	6	1	13697	All songs	false	5985daa2223aa3e8	Bluehour	暂停	13697	是
+11:22:40	2776	6	1	98565	All songs	false	5985daa2223aa3e8	Bluehour	暂停	98565	是
+11:23:17	2776	6	1	98565	All songs	false	5985daa2223aa3e8	Bluehour	暂停	98565	是
+11:23:38	2776	6	1	9500	All songs	false	5985daa2223aa3e8	Bluehour	暂停	9500	是
+11:25:00	2776	6	1	30569	All songs	false	5985daa2223aa3e8	Bluehour	暂停	30569	是
+11:25:04	2776	6	1	30569	All songs	false	5985daa2223aa3e8	Bluehour	暂停	30569	是
+11:26:48	2776	6	1	57136	All songs	false	5985daa2223aa3e8	Bluehour	暂停	57136	是
+11:26:57	2776	6	1	9500	All songs	false	5985daa2223aa3e8	Bluehour	暂停	9500	是
+11:29:17	2776	6	1	78344	All songs	false	5985daa2223aa3e8	Bluehour	暂停	78344	是
+11:30:25	2776	2	0	15092	Search results	false	995928089e086e03	Drift	播放	6584	是
+11:33:03	2776	2	0	79630	Search results	false	995928089e086e03	Drift	暂停	79630	是
+11:34:49	2776	2	0	79630	Search results	false	995928089e086e03	Drift	暂停	79630	是

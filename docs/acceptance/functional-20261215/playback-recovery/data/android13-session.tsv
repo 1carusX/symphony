@@ -1,0 +1,17 @@
+北京时间	进程号	曲目总数	下标	存档进度_ms	播放来源	随机	队列顺序_SHA256前16位	系统标题	系统状态	会话基准_ms	媒体键目标
+10:16:42	—	6	1	8923	All songs	false	6cee4cbb8dfb8b4a	—	无会话	—	否
+10:17:12	4926	6	1	8923	All songs	false	6cee4cbb8dfb8b4a	—	未激活	—	否
+10:17:35	4926	6	1	8923	All songs	false	6cee4cbb8dfb8b4a	Bluehour	暂停	8923	否
+10:18:48	4926	6	1	8923	All songs	false	6cee4cbb8dfb8b4a	Bluehour	暂停	8923	否
+10:19:07	4926	6	1	43750	All songs	false	6cee4cbb8dfb8b4a	Bluehour	暂停	43750	否
+10:19:27	4926	6	1	43750	All songs	false	6cee4cbb8dfb8b4a	Bluehour	暂停	43750	否
+10:19:35	—	6	1	43750	All songs	false	6cee4cbb8dfb8b4a	—	无会话	—	否
+10:20:01	5291	6	1	43750	All songs	false	6cee4cbb8dfb8b4a	—	未激活	—	否
+10:20:15	5291	6	1	43750	All songs	false	6cee4cbb8dfb8b4a	—	初始化	—	否
+10:20:28	5291	6	1	43750	All songs	false	6cee4cbb8dfb8b4a	Bluehour	暂停	43750	否
+10:21:11	5291	6	1	43750	All songs	false	6cee4cbb8dfb8b4a	Bluehour	暂停	43750	否
+10:21:59	5291	6	1	43750	All songs	false	6cee4cbb8dfb8b4a	Bluehour	播放	43750	是
+10:22:30	5291	6	1	43750	All songs	false	6cee4cbb8dfb8b4a	Bluehour	播放	43750	是
+10:23:24	5291	6	1	73892	All songs	false	6cee4cbb8dfb8b4a	Bluehour	播放	43750	是
+10:23:48	5291	6	1	79922	All songs	false	6cee4cbb8dfb8b4a	Bluehour	暂停	79922	是
+10:24:25	5291	6	1	14750	All songs	false	6cee4cbb8dfb8b4a	Bluehour	暂停	14750	是

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="490" viewBox="0 0 1140 490" role="img" aria-labelledby="title desc">
+  <title id="title">QAReturn · 歌单里暂时不可用的文件</title>
+  <desc id="desc">同一张歌单全部可用、缺失一项和全部缺失时的三种状态。卡片、详情的统计显示可用数与已保存数量，时长和播放操作只包含可用曲目。</desc>
+  <style>
+    text { font:16px "Noto Sans CJK SC",sans-serif; fill:#f6e7eb }
+    .heading { font-weight:700; font-size:26px }
+    .title { font-weight:700; font-size:22px }
+    .sub { fill:#d7c3c7 }
+    .accent { fill:#ffb1c6 }
+    .tile { fill:#2b2124 }
+    .dot { fill:#543d46 }
+    .strong { fill:#51172a; font-weight:bold; font-size:15px; text-anchor:middle }
+    .muted { fill:#d5bcc4; text-anchor:middle }
+  </style>
+  <rect width="1140" height="490" rx="28" fill="#191114"/>
+  <text x="36" y="52" class="heading">歌单 · 暂时不可用的文件</text>
+  <text x="1104" y="50" class="sub" text-anchor="end">BENTO   /   曲库统计与播放操作</text>
+  <g transform="translate(36 78)">
+    <text y="21" class="sub">全部可用</text>
+    <rect class="tile" y="38" width="344" height="286" rx="25"/>
+    <text x="24" y="83" class="title">QAReturn</text>
+    <text x="24" y="114" class="sub">3 首歌曲 · 6 分钟</text>
+    <circle class="dot" cx="35" cy="152" r="10"/><text x="57" y="158">Afterglow</text>
+    <circle class="dot" cx="35" cy="192" r="10"/><text x="57" y="198">Bluehour</text>
+    <circle class="dot" cx="35" cy="232" r="10"/><text x="57" y="238">Cascade</text>
+    <rect x="24" y="262" width="296" height="42" rx="21" class="accent"/>
+    <text x="172" y="289" class="strong">加入播放队列 · 3 首歌曲</text>
+  </g>
+  <g transform="translate(398 78)">
+    <text y="21" class="accent">缺少 Bluehour</text>
+    <rect class="tile" y="38" width="344" height="286" rx="25"/>
+    <text x="24" y="83" class="title">QAReturn</text>
+    <text x="24" y="114" class="accent">2/3 首歌曲 · 4 分钟</text>
+    <circle class="dot" cx="35" cy="152" r="10"/><text x="57" y="158">Afterglow</text>
+    <circle class="dot" cx="35" cy="192" r="10"/><text x="57" y="198">Cascade</text>
+    <rect x="24" y="262" width="296" height="42" rx="21" class="accent"/>
+    <text x="172" y="289" class="strong">加入播放队列 · 2 首歌曲</text>
+  </g>
+  <g transform="translate(760 78)">
+    <text y="21" class="sub">暂时全部不可用</text>
+    <rect class="tile" y="38" width="344" height="286" rx="25"/>
+    <text x="24" y="83" class="title">QAReturn</text>
+    <text x="24" y="114" class="sub">0/3 首歌曲 · 0 秒</text>
+    <text x="172" y="195" class="muted">没有内容</text>
+    <rect x="24" y="262" width="296" height="42" rx="21" class="dot"/>
+    <text x="172" y="289" class="muted">没有可加入的歌曲</text>
+  </g>
+  <text x="36" y="449" class="sub">左数为当前可播放条目，右数为已保存条目。文件恢复后重扫，回到单一总数。示意中的粉色文字用来标注变化。</text>
+</svg>

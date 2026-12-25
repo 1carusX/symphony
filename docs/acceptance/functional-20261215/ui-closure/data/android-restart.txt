@@ -1,0 +1,42 @@
+一、前台强制停止
+前置播放位置见 android-playback.tsv 的最后一行。
+00:23:28 back, wait 4, stop, wait 2, start, wait 29, check, wait 5, screen ordered-cold
+00:23:42 Starting: Intent { cmp=io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity }
+2026-12-25 00:24:39 CST
+  Media button session is io.github.zyrouge.symphony.debug/2131820574_media_session (userId=0)
+      package=io.github.zyrouge.symphony.debug
+      active=false
+      metadata: null
+      queueTitle=null, size=0
+
+二、正常进入后台后重建
+暂停后的状态
+2026-12-25 00:26:11 CST
+  Media button session is io.github.zyrouge.symphony.debug/2131820574_media_session (userId=0)
+      package=io.github.zyrouge.symphony.debug
+      active=true
+      state=PlaybackState {state=2, position=8920, buffered position=0, speed=1.0, updated=4344200, actions=895, custom actions=[], active item id=-1, error=null}
+      metadata: size=7, description=Bluehour, River Archive, Field Notes
+      queueTitle=null, size=0
+
+  mCurrentFocus=Window{7134a4 u0 io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity}
+前台暂停后按 HOME
+2026-12-25 00:26:36 CST
+原进程 13744
+2026-12-25 00:26:46 CST
+      topResumedActivity=ActivityRecord{11ff6fc u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t6}
+    mLastPausedActivity: ActivityRecord{f334c26 u0 io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity} t30}
+后台进程 13744
+确认原进程结束
+2026-12-25 00:26:53 CST
+Starting: Intent { cmp=io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity }
+新进程 14002
+
+重建后的状态
+2026-12-25 00:27:39 CST
+  Media button session is io.github.zyrouge.symphony.debug/2131820574_media_session (userId=0)
+      package=io.github.zyrouge.symphony.debug
+      active=true
+      state=PlaybackState {state=2, position=8920, buffered position=0, speed=1.0, updated=4425589, actions=895, custom actions=[], active item id=-1, error=null}
+      metadata: size=7, description=Bluehour, River Archive, Field Notes
+      queueTitle=null, size=0

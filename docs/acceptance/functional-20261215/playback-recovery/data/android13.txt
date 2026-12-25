@@ -1,0 +1,19 @@
+Android 13 · x86_64 · adb shell pm path 和 sha256sum 核验安装包
+app-x86_64-debug.apk  f6dcf7913965826d0d749bd6ae3376be519cd38c64816bd06bcf693db6f80791
+app-debug-androidTest.apk  dd2663e7cab124102f9fe269438ce412419a109f70cc10536ed3e44ae2420b1d
+metaphony-debug-androidTest.apk  5eb2d14568757cc27b53cf912e3244a7c6ed9e04ff978c26a5abba21301a5b8a
+
+io.github.zyrouge.symphony.services.groove.AudioMetadataSourcesInstrumentedTest:........
+io.github.zyrouge.symphony.services.radio.RadioRecoveryInstrumentedTest:.....
+
+Time: 8.946
+
+OK (13 tests)
+
+me.zyrouge.symphony.metaphony.AudioMetadataParserTest:.....
+
+Time: 1.092
+
+OK (5 tests)
+
+测试曲库与 ../pixel/fixtures.sha256 中的 8 项摘要全部一致。

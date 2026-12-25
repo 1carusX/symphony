@@ -1,0 +1,6 @@
+profile	state	window	rect	badgeRows	badgeEnd	titleRows	artistRows	thumbRows	playRows	oldTitleYFrom154	newTitleYFrom154	fullTitleGap	sha256
+cover-large-gold	compact	460x800	(16, 137, 443, 400)	[(162, 177)]	187	[(218, 258)]	[(270, 293)]	[(301, 318)]	[(325, 380)]	161	218	30	893f9ca68332bc090a3ea015d7af514f759b77900cfe32baf18ac43ae6e37f99
+cover-large-gold	phone	360x720	(16, 137, 343, 400)	[(162, 177)]	187	[(218, 258)]	[(270, 293)]	[(301, 318)]	[(325, 380)]	161	218	30	d8a5974ba02d4c369a3ea33da777b38b15170529b776187e7e9798157fc9359c
+cover-large-gold	chinese-375	375x812	(16, 137, 358, 400)	[(162, 177)]	187	[(213, 254)]	[(269, 290)]	[(301, 318)]	[(325, 380)]	155	214	25	730bbaa02e7a96732a34567a08e450e5d185d24e7260d0e1f1c9071803a21c56
+cover-large-gold	chinese-600	600x900	(120, 110, 575, 373)	[(135, 150)]	160	[(186, 227)]	[(242, 263)]	[(274, 291)]	[(298, 353)]			25	5c7a315b6e734b2d25446eb1f6a576f5a982a39730811a69ed9fe1e811f84c1f
+cover-amber-gold	chinese-next	750x880	(120, 100, 518, 401)	[(125, 138)]	146	[(174, 209), (225, 259)]	[(274, 292)]	[(302, 319)]	[(326, 381)]			27	cfa6f25742efa2977d237489a0340a569ff6ec3454d8e2882be717ba6fcc80c8

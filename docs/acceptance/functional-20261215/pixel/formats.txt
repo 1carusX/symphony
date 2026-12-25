@@ -1,0 +1,16 @@
+QA16A.mp3
+stream|codec_name=mp3|sample_rate=44100|channels=2|duration=18.000000
+max_volume: -53.9 dB
+QA16B.mp3
+stream|codec_name=mp3|sample_rate=44100|channels=2|duration=18.000000
+max_volume: -53.0 dB
+QA16C.m4a
+stream|codec_name=aac|sample_rate=44100|channels=2|duration=18.000000
+max_volume: -53.4 dB
+QA16D.ogg
+stream|codec_name=vorbis|sample_rate=44100|channels=2|duration=18.000000
+max_volume: -53.0 dB
+b6441940259a169e529bdbed1dc8e6b073f036802ececdb8ce9e7681a2842894  QA16A.mp3
+ab1f56da67e6713371d768f3016a75f55d5526757585bcca7575341ff02f7cb8  QA16B.mp3
+0d3c0fcb939b24e133813d18005e3839fac90d976a1aeb605101ddb274874fa2  QA16C.m4a
+91ce77dacc8c78eae3b9c272c52654766231d066d9d3ea8a514ded5a29ef0016  QA16D.ogg

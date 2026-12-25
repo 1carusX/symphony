@@ -1,0 +1,13 @@
+TINTED/LIGHT/ 36,000 colors and 4 endpoint checks passed
+TINTED/DARK/ 36,000 colors and 4 endpoint checks passed
+TINTED/BLACK/ 36,000 colors and 4 endpoint checks passed
+NEUTRAL/LIGHT/ 36,000 colors and 4 endpoint checks passed
+NEUTRAL/DARK/ 36,000 colors and 4 endpoint checks passed
+NEUTRAL/BLACK/ 36,000 colors and 4 endpoint checks passed
+VIVID/LIGHT/ 36,000 colors and 4 endpoint checks passed
+VIVID/DARK/ 36,000 colors and 4 endpoint checks passed
+VIVID/BLACK/ 36,000 colors and 4 endpoint checks passed
+CONTRAST/LIGHT/ 36,000 colors and 4 endpoint checks passed
+CONTRAST/DARK/ 36,000 colors and 4 endpoint checks passed
+CONTRAST/BLACK/ 36,000 colors and 4 endpoint checks passed
+432000 palettes and 48 endpoint checks passed

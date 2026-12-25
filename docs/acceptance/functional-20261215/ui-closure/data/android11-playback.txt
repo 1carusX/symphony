@@ -1,0 +1,134 @@
+北京时间，Android 11 x86 软件模拟器，调试包。音频输出关闭，测试曲库为静音 FLAC。
+一、系统音频服务和 MediaPlayer 错误
+12-25 01:06:29.616   390   663 F TimeCheck: TimeCheck timeout for IAudioFlinger command 1
+12-25 01:06:29.620   390   663 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 663 (TimeCheckThread), pid 390 (audioserver)
+12-25 01:06:31.594  3162  3162 F DEBUG   : Abort message: 'TimeCheck timeout for IAudioFlinger command 1'
+12-25 01:06:33.773   386  3138 E IAudioFlinger: createTrack transaction error -32
+12-25 01:06:33.774   386  3138 W NuPlayerRenderer: openAudioSink: non offloaded open failed status: -19
+12-25 01:06:33.783   386  3130 E NuPlayer: received error(0xffffffed) from audio decoder, flushing(0), now shutting down
+12-25 01:06:33.825  1650  1650 E MediaPlayer: Error (1,-19)
+
+二、操作和系统无响应记录
+01:06:07 tap 482 384, wait 3, screen eleven-jazz, tap 139 569, wait 6, screen eleven-played
+01:06:53 tap 399 1021, wait 3, tap 145 1014, wait 4, screen eleven-paused
+12-25 01:07:02.916   516  3204 I am_anr  : [0,1650,io.github.zyrouge.symphony.debug,550026822,Input dispatching timed out (a2f99b io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity (server) is not responding. Waited 5002ms for MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00
+12-25 01:07:15.845   516  3204 I am_anr  : [0,714,com.android.systemui,818462221,Input dispatching timed out (c5c214c NavigationBar0 (server) is not responding. Waited 5783ms for MotionEvent(deviceId=-1, source=0x00001002, displayId=0, action=DOWN, actionButton=0x00000000, flags=0x00000000, metaState=0x00000000, buttonState=0x00000000, classification=NONE, edgeFlags=0x00000000, xPrecision=1.0, yPr
+12-25 01:07:15.782   516  3204 E ActivityManager: Load: 2.28 / 3.02 / 3.12
+12-25 01:07:15.782   516  3204 E ActivityManager: 58% TOTAL: 30% user + 25% kernel + 0% iowait + 1.3% irq + 0.7% softirq
+12-25 01:07:15.785   516  3204 E ActivityManager: 45% TOTAL: 22% user + 21% kernel + 0.8% irq + 0.8% softirq
+12-25 01:07:28.795   516  3204 E ActivityManager: Load: 2.13 / 2.95 / 3.1
+12-25 01:07:28.795   516  3204 E ActivityManager: 63% TOTAL: 29% user + 31% kernel + 1.4% irq + 0.8% softirq
+12-25 01:07:28.796   516  3204 E ActivityManager: 93% TOTAL: 35% user + 55% kernel + 2.1% irq + 0.9% softirq
+
+三、应用主线程栈摘录
+2026-12-25 01:07:16 data_app_anr (compressed text, 27811 bytes)
+Cmd line: io.github.zyrouge.symphony.debug
+"main" prio=5 tid=1 Native
+  native: #00 pc 00000b97  [vdso] (__kernel_vsyscall+7)
+  native: #01 pc 000cd46c  /apex/com.android.runtime/lib/bionic/libc.so (__ioctl+28)
+  native: #02 pc 00080e6a  /apex/com.android.runtime/lib/bionic/libc.so (ioctl+58)
+  native: #03 pc 0005113b  /system/lib/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+331)
+  native: #04 pc 0005250f  /system/lib/libbinder.so (android::IPCThreadState::waitForResponse(android::Parcel*, int*)+47)
+  native: #05 pc 00052211  /system/lib/libbinder.so (android::IPCThreadState::transact(int, unsigned int, android::Parcel const&, android::Parcel*, unsigned int)+177)
+  native: #06 pc 00049049  /system/lib/libbinder.so (android::BpBinder::transact(unsigned int, android::Parcel const&, android::Parcel*, unsigned int)+153)
+  native: #07 pc 00052a5a  /system/lib/libmedia.so (android::BpMediaPlayer::getPlaybackSettings(audio_playback_rate*)+378)
+  native: #08 pc 00040f6b  /system/lib/libmedia.so (android::MediaPlayer::getPlaybackSettings(audio_playback_rate*)+139)
+  native: #09 pc 0005f912  /system/lib/libmedia_jni.so (android_media_MediaPlayer_getPlaybackParams(_JNIEnv*, _jobject*)+178)
+  at android.media.MediaPlayer.getPlaybackParams(Native method)
+  at io.github.zyrouge.symphony.services.radio.RadioPlayer.changeSpeed(RadioPlayer.kt:178)
+  at io.github.zyrouge.symphony.services.radio.RadioPlayer.start(RadioPlayer.kt:120)
+  at io.github.zyrouge.symphony.services.radio.Radio.start(Radio.kt:218)
+  at io.github.zyrouge.symphony.services.radio.Radio.play$lambda$2(Radio.kt:130)
+  at io.github.zyrouge.symphony.services.radio.Radio$$ExternalSyntheticLambda7.invoke(D8$$SyntheticClass:0)
+  at io.github.zyrouge.symphony.services.radio.RadioPlayer.prepare(RadioPlayer.kt:99)
+  at io.github.zyrouge.symphony.services.radio.Radio.play(Radio.kt:154)
+  at io.github.zyrouge.symphony.services.radio.RadioQueue.remove(RadioQueue.kt:113)
+  at io.github.zyrouge.symphony.services.radio.RadioQueue.remove(RadioQueue.kt:99)
+  at io.github.zyrouge.symphony.services.radio.Radio.play$lambda$5(Radio.kt:149)
+  at io.github.zyrouge.symphony.services.radio.Radio$$ExternalSyntheticLambda10.invoke(D8$$SyntheticClass:0)
+  at io.github.zyrouge.symphony.services.radio.RadioPlayer.lambda$0$2(RadioPlayer.kt:85)
+  at io.github.zyrouge.symphony.services.radio.RadioPlayer$$ExternalSyntheticLambda4.onError(D8$$SyntheticClass:0)
+  at android.media.MediaPlayer$EventHandler.handleMessage(MediaPlayer.java:3441)
+  at android.os.Handler.dispatchMessage(Handler.java:106)
+  at android.os.Looper.loop(Looper.java:223)
+  at android.app.ActivityThread.main(ActivityThread.java:7656)
+  at java.lang.reflect.Method.invoke(Native method)
+  at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:592)
+  at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:947)
+
+四、调试包系统会话连续采样。播放状态 3 的 position 是更新时的基准值，不能单独证明实际播放进度。
+点击播放
+2026-12-25 01:06:28 CST
+package=io.github.zyrouge.symphony.debug
+state=PlaybackState {state=3, position=0, buffered position=0, speed=1.0, updated=982993, actions=895, custom actions=[], active item id=-1, error=null}
+metadata: size=7, description=Drift, Daylight Studio, Northern Lights
+首次点击暂停期间
+2026-12-25 01:07:09 CST
+package=io.github.zyrouge.symphony.debug
+state=PlaybackState {state=3, position=0, buffered position=0, speed=1.0, updated=982993, actions=895, custom actions=[], active item id=-1, error=null}
+metadata: size=7, description=Drift, Daylight Studio, Northern Lights
+点击暂停后
+2026-12-25 01:07:44 CST
+package=io.github.zyrouge.symphony.debug
+state=PlaybackState {state=3, position=0, buffered position=0, speed=1.0, updated=982993, actions=895, custom actions=[], active item id=-1, error=null}
+metadata: size=7, description=Drift, Daylight Studio, Northern Lights
+向已核对的调试包会话发出系统暂停指令后
+2026-12-25 01:09:31 CST
+package=io.github.zyrouge.symphony.debug
+state=PlaybackState {state=3, position=0, buffered position=0, speed=1.0, updated=982993, actions=895, custom actions=[], active item id=-1, error=null}
+metadata: size=7, description=Drift, Daylight Studio, Northern Lights
+
+五、服务状态
+running
+running
+Service media.audio_flinger: not found
+Service media.audio_policy: not found
+Service media.player: found
+Fri Dec 25 01:10:34 CST 2026
+2026-12-25 01:11:21 CST
+Service media.audio_flinger: not found
+Service media.audio_policy: not found
+Service media.player: found
+state=PlaybackState {state=3, position=0, buffered position=0, speed=1.0, updated=982993, actions=895, custom actions=[], active item id=-1, error=null}
+metadata: size=7, description=Drift, Daylight Studio, Northern Lights
+
+六、重启后换用 Afterglow 对照。以下设备时间与宿主机时间均为北京时间。
+服务恢复情况（末行是新 audioserver 的 PID）
+已确认专用模拟器重启 Fri Dec 25 01:12:48 CST 2026
+应用包已就绪 Fri Dec 25 01:14:40 CST 2026
+520
+Service media.audio_flinger: found
+Service media.audio_policy: found
+Service media.player: found
+402
+设备启动应用后，宿主机记录的时刻
+启动 Fri Dec 25 01:15:45 CST 2026
+选择歌曲的操作和截图记录
+01:20:13 tap 152 443, wait 6, screen eleven-afterglow-start
+01:20:14 mCurrentFocus=Window{1cffca1 u0 io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity}
+01:20:21
+01:20:32 saved eleven-afterglow-start.png
+系统音频服务第二次崩溃
+12-25 01:20:28.228   402   631 F TimeCheck: TimeCheck timeout for IAudioFlinger command 22
+12-25 01:20:28.233   402   631 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 631 (TimeCheckThread), pid 402 (audioserver)
+12-25 01:20:29.450  2387  2387 F DEBUG   : pid: 402, tid: 631, name: TimeCheckThread  >>> /system/bin/audioserver <<<
+12-25 01:20:29.460  2387  2387 F DEBUG   : Abort message: 'TimeCheck timeout for IAudioFlinger command 22'
+两次系统服务与调试包会话采样，播放态的基准时间未变。
+2026-12-25 01:20:32 CST
+Service media.audio_flinger: not found
+Service media.audio_policy: not found
+Service media.player: found
+package=io.github.zyrouge.symphony.debug
+state=PlaybackState {state=3, position=0, buffered position=0, speed=1.0, updated=513170, actions=895, custom actions=[], active item id=-1, error=null}
+metadata: size=7, description=Afterglow, River Archive, Field Notes
+2026-12-25 01:21:13 CST
+Service media.audio_flinger: not found
+Service media.audio_policy: not found
+Service media.player: found
+package=io.github.zyrouge.symphony.debug
+state=PlaybackState {state=3, position=0, buffered position=0, speed=1.0, updated=513170, actions=895, custom actions=[], active item id=-1, error=null}
+metadata: size=7, description=Afterglow, River Archive, Field Notes
+后续系统错误摘录
+12-25 01:21:10.768   520   632 E AS.AudioService: Audioserver died.
+12-25 01:21:18.383   520   632 E AS.AudioService: Audioserver died.
+已结束本次检查，ADB 接受专用模拟器的 emu kill 指令，宿主模拟器随后退出，返回码 138。

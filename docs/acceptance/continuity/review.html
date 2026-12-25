@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Symphony · 验收精选</title>
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #1b1416;
+    --surface: #2b2124;
+    --raised: #392c30;
+    --text: #f6e7eb;
+    --sub: #d5bcc4;
+    --pink: #ffb1c6;
+    --ink: #51172a;
+    --line: #503a42;
+    font: 16px/1.5 system-ui, "Noto Sans CJK SC", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); }
+h1,h2,p,figure { margin: 0; }
+a { color: var(--pink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button {
+    color: inherit; background: var(--raised); border: none; border-radius: 30px;
+    padding: 10px 16px; font: inherit; font-weight: 550; cursor: pointer;
+}
+button:hover { background: var(--line); }
+:focus-visible { outline: 3px solid var(--pink); outline-offset: 2px; }
+button[aria-pressed="true"] { color: var(--ink); background: var(--pink); }
+header, .bar, .actions, .row, figcaption, footer { display: flex; align-items: center; gap: 12px; }
+header, .bar, figcaption, footer { justify-content: space-between; }
+header { padding: 18px 28px; border-bottom: 1px solid var(--line); }
+.brand { font-weight: 720; font-size: 20px; }
+.brand span { font-weight: 450; font-size: 16px; }
+.muted, .brand span, footer { color: var(--sub); }
+header img { width: 36px; height: 36px; border-radius: 12px; }
+#filters { display: flex; gap: 6px; flex-wrap: wrap; }
+#filters button { padding: 8px 18px; }
+main { display: grid; grid-template-columns: 242px minmax(0, 1fr); }
+nav {
+    display: flex; flex-direction: column; gap: 6px; padding: 24px 12px;
+    max-height: calc(100dvh - 80px); overflow: auto; scrollbar-color: var(--line) transparent;
+}
+nav a { display: flex; gap: 12px; color: var(--sub); border-radius: 14px; padding: 13px 14px; }
+nav a:hover { background: var(--surface); text-decoration: none; }
+nav a b { font: 550 14px/24px system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+nav a[aria-current] { background: #603b47; color: #ffe1e9; font-weight: 650; }
+article { min-width: 0; padding: 24px clamp(16px,2vw,36px) 20px 12px; }
+h1 { font-size: clamp(24px,2.1vw,34px); letter-spacing: -.03em; line-height: 1.25; }
+#count { font-variant-numeric: tabular-nums; min-width: 62px; text-align: center; }
+#note { margin: 10px 0 20px; color: var(--sub); max-width: 72ch; }
+.actions button { padding: 5px 15px 7px; font-size: 22px; }
+figure { background: var(--surface); border-radius: 24px; min-width: 0; padding: 14px; }
+figcaption { align-items: flex-start; margin: 0 4px 12px; flex-wrap: wrap; gap: 4px 12px; }
+figcaption strong { display: block; font-size: 17px; }
+figcaption span, figcaption a { font-size: 14px; font-variant-numeric: tabular-nums; }
+figcaption a { padding: 6px 0; white-space: nowrap; }
+.view {
+    background: #120e10; border-radius: 12px; height: clamp(290px,calc(100dvh - 356px),850px);
+    display: flex; overflow: auto; scrollbar-color: #86636f #21181b;
+}
+.view img { margin: auto; display: block; flex-shrink: 0; max-width: 100%; max-height: 100%; height: auto; }
+#preview.loading img { visibility: hidden; }
+#preview.zoom img { max-width: none; max-height: none; }
+#preview.zoom .view { border-radius: 3px; }
+#mode { margin-top: 16px; flex-wrap: wrap; }
+#scale-label { color: var(--sub); font-size: 14px; }
+#zoom { font-size: 15px; padding: 9px 15px; }
+footer { flex-wrap: wrap; margin-top: 16px; font-size: 14px; }
+[hidden] { display: none !important; }
+@media (max-width: 1110px) {
+    header { padding: 12px 16px; flex-wrap: wrap; }
+    header .brand span { display: none; }
+    main { display: block; }
+    nav { flex-direction: row; padding: 10px 14px 6px; white-space: nowrap; }
+    nav a { padding: 8px 12px; font-size: 15px; }
+    article { padding: 14px 16px 24px; }
+    .view { height: clamp(270px,calc(100dvh - 388px),800px); }
+}
+@media (max-width: 700px) {
+    header { gap: 8px; }
+    .brand { font-size: 18px; }
+    #filters { width: 100%; order: 3; }
+    #filters button { flex: 1; }
+    #filters button { padding: 8px 14px; font-size: 15px; }
+    .view { height: clamp(220px,68vw,440px); }
+    #preview.mobile .view { height: 58dvh; }
+    .bar { align-items: flex-start; }
+    #count { display: none; }
+    .actions { gap: 6px; }
+    .actions button { padding: 4px 12px; }
+    .keys { display: none; }
+    figure { border-radius: 18px; padding: 10px; }
+    #mode { align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+<header>
+    <div class="row brand"><img src="../../../media/icon-opaque.png" alt="">Symphony <span>验收精选</span></div>
+    <div id="filters" role="group" aria-label="选择平台"></div>
+    <a href="../functional-20261215/README.md">测试报告 ↗</a>
+</header>
+<main>
+    <nav aria-label="选择验收场景" id="topics"></nav>
+    <article>
+        <div class="bar">
+            <h1 id="title" aria-live="polite">验收精选</h1>
+            <div class="actions">
+                <button id="previous" type="button" aria-label="上一张">←</button>
+                <span class="muted" id="count"></span>
+                <button id="next" type="button" aria-label="下一张">→</button>
+            </div>
+        </div>
+        <p id="note"></p>
+        <figure id="preview">
+            <figcaption>
+                <div><strong id="platform"></strong><span id="resolution" class="muted"></span></div>
+                <a id="original" target="_blank" rel="noopener">打开原图 ↗</a>
+            </figcaption>
+            <div class="view" tabindex="0" aria-label="截图预览"><img id="shot" alt=""></div>
+        </figure>
+        <div class="bar" id="mode">
+            <div class="row"><button id="zoom" type="button" aria-pressed="false">原始像素</button><span id="scale-label"></span></div>
+            <a id="record">查看验证记录 ↗</a>
+        </div>
+        <footer><span>仅保留 UI 收尾和播放恢复验收的关键画面。</span><span class="keys">← → 切换场景</span></footer>
+        <noscript>可从测试报告中的 UI 和播放恢复章节查看图片。</noscript>
+    </article>
+</main>
+<script type="application/json" id="cases">
+[
+  {
+    "id": "phone-home",
+    "group": "手机",
+    "title": "为你推荐",
+    "note": "当前曲目、进度和播放控制集中在顶部播放卡，底部迷你播放器随之隐藏。",
+    "image": "../functional-20261215/ui-closure/phone-home.webp",
+    "doc": "../functional-20261215/ui-closure/README.md"
+  },
+  {
+    "id": "phone-lyrics",
+    "group": "手机",
+    "title": "同步歌词",
+    "note": "暂停时定位到 00:46，歌词高亮更新，播放控制仍可操作。",
+    "image": "../functional-20261215/ui-closure/phone-lyrics.webp",
+    "doc": "../functional-20261215/ui-closure/README.md"
+  },
+  {
+    "id": "android11-rose",
+    "group": "手机",
+    "title": "玫瑰色曲库",
+    "note": "窄屏英文界面使用两行随机播放标题。播放全部按钮的主、副标题对比度分别为 6.92 和 5.25。",
+    "image": "../functional-20261215/ui-closure/android11-rose.webp",
+    "doc": "../functional-20261215/ui-closure/README.md"
+  },
+  {
+    "id": "android11-settings",
+    "group": "手机",
+    "title": "主题设置",
+    "note": "浅色模式、配色和重扫操作使用同一强调色，三处文字的实测对比度为 6.92∶1。",
+    "image": "../functional-20261215/ui-closure/android11-settings.webp",
+    "doc": "../functional-20261215/ui-closure/README.md"
+  },
+  {
+    "id": "android11-after",
+    "group": "手机",
+    "title": "搜索队列恢复",
+    "note": "Android 11 强停后恢复搜索来源和两首歌。Drift 停在手动定位的 44 秒，Echoes 仍在待播列表。",
+    "image": "../functional-20261215/playback-recovery/android11-after.webp",
+    "doc": "../functional-20261215/playback-recovery/README.md"
+  },
+  {
+    "id": "foreground-after",
+    "group": "手机",
+    "title": "全部歌曲恢复",
+    "note": "Android 13 强停后仍选中 Bluehour，暂停点为 43,750 毫秒，四首待播的顺序保持不变。",
+    "image": "../functional-20261215/playback-recovery/foreground-after.webp",
+    "doc": "../functional-20261215/playback-recovery/README.md"
+  },
+  {
+    "id": "android-green",
+    "group": "平板",
+    "title": "绿色曲库",
+    "note": "平板侧边导航与桌面端共用歌曲列表布局，主操作和随机播放按钮同时显示标题与说明。",
+    "image": "../functional-20261215/ui-closure/android-green.webp",
+    "doc": "../functional-20261215/ui-closure/README.md"
+  },
+  {
+    "id": "android-amber",
+    "group": "平板",
+    "title": "琥珀色曲库",
+    "note": "浅色实心按钮的主、副标题对比度分别为 5.52 和 5.30，歌曲时长为 5.23。",
+    "image": "../functional-20261215/ui-closure/android-amber.webp",
+    "doc": "../functional-20261215/ui-closure/README.md"
+  },
+  {
+    "id": "android-favorites",
+    "group": "平板",
+    "title": "收藏歌单",
+    "note": "内置歌单在简体中文下显示“收藏”。加入 Afterglow 后，曲目数和总时长同步更新。",
+    "image": "../functional-20261215/ui-closure/android-favorites.webp",
+    "doc": "../functional-20261215/ui-closure/README.md"
+  },
+  {
+    "id": "android-search",
+    "group": "平板",
+    "title": "曲风标签",
+    "note": "曲风按名称排序。宽屏下两行标签之间有 8 像素空隙，点击空隙不触发筛选。",
+    "image": "../functional-20261215/ui-closure/android-search.webp",
+    "doc": "../functional-20261215/ui-closure/README.md"
+  },
+  {
+    "id": "android-jazz",
+    "group": "平板",
+    "title": "筛选爵士乐",
+    "note": "选择 Jazz 后只显示 Drift 和 Echoes，结果与桌面端一致。",
+    "image": "../functional-20261215/ui-closure/android-jazz.webp",
+    "doc": "../functional-20261215/ui-closure/README.md"
+  },
+  {
+    "id": "android-filter",
+    "group": "平板",
+    "title": "筛选收藏",
+    "note": "清除 Jazz 筛选后，收藏结果仅剩 Afterglow。",
+    "image": "../functional-20261215/ui-closure/android-filter.webp",
+    "doc": "../functional-20261215/ui-closure/README.md"
+  },
+  {
+    "id": "linux-green",
+    "group": "桌面",
+    "title": "桌面曲库",
+    "note": "绿色浅色主题。左侧导航、主操作和歌曲行与 Android 平板的布局对应。",
+    "image": "../functional-20261215/ui-closure/linux-green.webp",
+    "doc": "../functional-20261215/ui-closure/README.md"
+  },
+  {
+    "id": "linux-amber",
+    "group": "桌面",
+    "title": "宽屏搜索",
+    "note": "琥珀色浅色主题。曲风标签换行后，横纵间距均为 8 像素。",
+    "image": "../functional-20261215/ui-closure/linux-amber.webp",
+    "doc": "../functional-20261215/ui-closure/README.md"
+  },
+  {
+    "id": "linux-jazz",
+    "group": "桌面",
+    "title": "深色筛选",
+    "note": "选择 Jazz 后，深色界面保留两首匹配歌曲，激活的曲风标签高亮显示。",
+    "image": "../functional-20261215/ui-closure/linux-jazz.webp",
+    "doc": "../functional-20261215/ui-closure/README.md"
+  },
+  {
+    "id": "linux-lyrics",
+    "group": "桌面",
+    "title": "浮窗歌词",
+    "note": "播放器在曲库上方展开。定位到 00:45 后，歌词高亮与播放进度同步。",
+    "image": "../functional-20261215/ui-closure/linux-lyrics.webp",
+    "doc": "../functional-20261215/ui-closure/README.md"
+  }
+]
+</script>
+<script>
+"use strict"
+const byId = id => document.getElementById(id)
+const cases = JSON.parse(byId("cases").textContent)
+const groups = [...new Set(cases.map(item => item.group))]
+const frame = byId("preview")
+const view = frame.querySelector(".view")
+const image = byId("shot")
+const pad = value => String(value).padStart(2, "0")
+let items = []
+let index = 0
+let version = 0
+
+function fit() {
+    if (!image.naturalWidth || frame.classList.contains("loading")) return
+    const ratio = 100 * image.clientWidth / image.naturalWidth
+    byId("scale-label").textContent = ratio.toFixed(1) + "%"
+}
+
+function setZoom(enabled) {
+    frame.classList.toggle("zoom", enabled)
+    byId("zoom").setAttribute("aria-pressed", String(enabled))
+    view.scrollTo(0, 0)
+    fit()
+}
+
+function navigate(offset) {
+    location.hash = items[(index + offset + items.length) % items.length].id
+}
+
+async function show() {
+    const current = ++version
+    const item = cases.find(entry => entry.id === location.hash.slice(1)) || cases[0]
+    items = cases.filter(entry => entry.group === item.group)
+    index = items.indexOf(item)
+    document.title = item.title + " · Symphony"
+    byId("title").textContent = item.title
+    byId("count").textContent = pad(index + 1) + " / " + pad(items.length)
+    byId("note").textContent = item.note
+    byId("record").href = item.doc
+    for (const button of byId("filters").children) {
+        button.setAttribute("aria-pressed", String(button.textContent === item.group))
+    }
+    const nav = byId("topics")
+    nav.replaceChildren(...items.map((entry, i) => {
+        const link = document.createElement("a")
+        const number = document.createElement("b")
+        number.textContent = pad(i + 1)
+        link.append(number, entry.title)
+        link.href = "#" + entry.id
+        if (i === index) link.setAttribute("aria-current", "page")
+        return link
+    }))
+    const active = nav.querySelector("[aria-current]")
+    nav.scrollLeft = active.offsetLeft - nav.offsetLeft - 12
+    frame.classList.add("loading")
+    frame.classList.toggle("mobile", item.group === "手机")
+    setZoom(false)
+    byId("platform").textContent = item.group === "桌面" ? "Linux 桌面" : "Android " + item.group
+    byId("original").href = item.image
+    byId("resolution").textContent = ""
+    byId("scale-label").textContent = "正在读取…"
+    image.alt = item.group + " · " + item.title
+    image.src = item.image
+    try {
+        await image.decode()
+        if (current !== version) return
+        byId("resolution").textContent = image.naturalWidth + " × " + image.naturalHeight
+        frame.classList.remove("loading")
+        fit()
+    } catch {
+        if (current === version) byId("scale-label").textContent = "未找到原图，请在完整仓库中打开此页。"
+    }
+}
+
+for (const group of groups) {
+    const button = document.createElement("button")
+    button.type = "button"
+    button.textContent = group
+    button.onclick = () => { location.hash = cases.find(entry => entry.group === group).id }
+    byId("filters").append(button)
+}
+byId("zoom").onclick = () => setZoom(!frame.classList.contains("zoom"))
+byId("previous").onclick = () => navigate(-1)
+byId("next").onclick = () => navigate(1)
+addEventListener("keydown", event => {
+    if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return
+    if (frame.classList.contains("zoom") && view.contains(event.target)) return
+    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+        event.preventDefault()
+        navigate(event.key === "ArrowRight" ? 1 : -1)
+    }
+})
+addEventListener("hashchange", show)
+new ResizeObserver(fit).observe(view)
+show()
+</script>
+</body>
+</html>

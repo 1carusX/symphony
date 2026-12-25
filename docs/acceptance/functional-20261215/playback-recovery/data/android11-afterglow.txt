@@ -1,0 +1,36 @@
+Android 11 · 2026-12-25 · 工作副本退出后重新启动，未使用快照。
+应用启动时出现的焦点超时见 android11-focus.txt。以下仅包含等待后再次点播的阶段。
+
+主机操作及服务核查
+11:05:06  > audio
+11:05:08  386
+Service media.audio_flinger: found
+Service media.audio_policy: found
+Service media.player: found
+11:05:08  > tap 152 443
+11:06:01  > tap 145 1014
+11:06:13  > tap 150 824
+
+设备日志，自 11:04:50 起
+12-25 11:05:25.065   386   636 F TimeCheck: TimeCheck timeout for IAudioFlinger command 1
+12-25 11:05:25.068   386   636 F libc    : Fatal signal 6 (SIGABRT), code -1 (SI_QUEUE) in tid 636 (TimeCheckThread), pid 386 (audioserver)
+12-25 11:05:27.422  3233  3233 F DEBUG   : pid: 386, tid: 636, name: TimeCheckThread  >>> /system/bin/audioserver <<<
+12-25 11:05:27.423  3233  3233 F DEBUG   : Abort message: 'TimeCheck timeout for IAudioFlinger command 1'
+12-25 11:05:27.515  3233  3233 F DEBUG   :       #05 pc 00019fa9  /system/lib/libmediautils.so (android::TimeCheck::TimeCheckThread::threadLoop()+681) (BuildId: ae5bd432d7e182397e7336ce2242c105)
+12-25 11:05:29.447   391  3205 E IAudioFlinger: createTrack transaction error -32
+12-25 11:05:29.448   391  3205 E AudioTrack: createTrack_l(0): AudioFlinger could not create track, status: -32 output 0
+12-25 11:05:29.452   391  3205 W NuPlayerRenderer: openAudioSink: non offloaded open failed status: -19
+12-25 11:05:29.459   391  3205 W NuPlayerRenderer: onDrainAudioQueue(): audio sink is not ready
+12-25 11:05:29.461   391  3198 E NuPlayer: received error(0xffffffed) from audio decoder, flushing(0), now shutting down
+12-25 11:05:29.488  2940  2972 E MediaPlayer: Error (1,-19)
+12-25 11:05:29.594  2940  2972 W SymphonyLogger: RadioPlayer: 播放失败 1 / -19
+
+点播和定位后的服务状态
+host-start 2026-12-25 11:06:40 CST
+device 2026-12-25 11:06:39 CST
+Service media.audio_flinger: not found
+Service media.audio_policy: not found
+Service media.player: found
+  mCurrentFocus=Window{c4a0b64 u0 io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity}
+  mFocusedApp=ActivityRecord{19a6e42 u0 io.github.zyrouge.symphony.debug/io.github.zyrouge.symphony.MainActivity t10}
+host-end 2026-12-25 11:06:42 CST

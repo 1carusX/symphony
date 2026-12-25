@@ -1,0 +1,90 @@
+Android · Pixel 10 · UTC+8
+
+2026-12-16T08:35:27 APK efca0b242eaafe419e6089bbf66ed1f6c6b088a616d06cd3c81184c0cad61d02
+2026-12-16T08:36:00 initial Afterglow PAUSED 4623 ms ['paused', 'idle']
+2026-12-16T08:36:02 1:play Afterglow PLAYING 4627 ms ['started', 'idle']
+2026-12-16T08:36:06 2:play Afterglow PAUSED 8853 ms ['paused', 'idle']
+2026-12-16T08:36:11 3:pause Afterglow PLAYING 8858 ms ['started', 'idle']
+2026-12-16T08:36:16 4:pause Afterglow PAUSED 13513 ms ['paused', 'idle']
+2026-12-16T08:36:21 5:play-pause Afterglow PLAYING 13520 ms ['started', 'idle']
+2026-12-16T08:36:26 6:play-pause Afterglow PAUSED 17873 ms ['paused', 'idle']
+2026-12-16T08:36:40 initial pauseAtEnd=false
+2026-12-16T08:36:48 edited pauseAtEnd=true
+旧包点 Cancel 后，先收起搜索软键盘再重开弹窗。恢复关闭状态后再测试系统返回。
+2026-12-16T08:38:44 check pauseAtEnd=true
+2026-12-16T08:38:54 check pauseAtEnd=false
+2026-12-16T08:39:10 check pauseAtEnd=false
+2026-12-16T08:39:27 check pauseAtEnd=true
+
+2026-12-16T08:40:06 APK 4fc8b33d39590faa64fb021874c113d9333133d02cf60b3681f9ab1a7b72bdb8
+2026-12-16T08:40:37 initial Afterglow PAUSED 4438 ms ['paused', 'idle']
+2026-12-16T08:40:39 1:play Afterglow PLAYING 4440 ms ['started', 'idle']
+2026-12-16T08:40:44 2:play Afterglow PLAYING 4440 ms ['started', 'idle']
+2026-12-16T08:40:48 3:pause Afterglow PAUSED 13051 ms ['paused', 'idle']
+2026-12-16T08:40:53 4:pause Afterglow PAUSED 13051 ms ['paused', 'idle']
+2026-12-16T08:40:59 5:play-pause Afterglow PLAYING 13051 ms ['started', 'idle']
+2026-12-16T08:41:03 6:play-pause Afterglow PAUSED 16910 ms ['paused', 'idle']
+2026-12-16T08:41:17 initial pauseAtEnd=false
+2026-12-16T08:41:24 edited pauseAtEnd=true
+2026-12-16T08:41:43 after-cancel pauseAtEnd=false
+2026-12-16T08:42:16 after-back pauseAtEnd=false
+
+Android · 定时器取消后正常连播，确认后测试反向取消与一次性复位
+2026-12-16T08:42:42 seek Afterglow PAUSED 109466 ms ['paused', 'idle']
+2026-12-16T08:42:45 sample Afterglow PLAYING 109466 ms ['started', 'idle']
+2026-12-16T08:43:01 sample Bluehour PLAYING 9 ms ['started', 'idle']
+2026-12-16T08:43:05 sample Bluehour PAUSED 8896 ms ['paused', 'idle']
+2026-12-16T08:43:16 check pauseAtEnd=false
+2026-12-16T08:43:23 check pauseAtEnd=true
+2026-12-16T08:44:00 倒计时已停止
+2026-12-16T08:44:11 check pauseAtEnd=true
+2026-12-16T08:44:21 check pauseAtEnd=false
+2026-12-16T08:44:36 check pauseAtEnd=true
+2026-12-16T08:44:49 seek Bluehour PAUSED 109658 ms ['paused', 'idle']
+2026-12-16T08:44:51 sample Bluehour PLAYING 109658 ms ['started', 'idle']
+2026-12-16T08:45:06 sample Cascade PAUSED 0 ms ['idle', 'idle']
+2026-12-16T08:45:20 check pauseAtEnd=false
+2026-12-16T08:45:27 sample Cascade PAUSED 0 ms ['idle', 'idle']
+
+Android · check-android-player.py
+play Cascade PLAYING 11
+play Cascade PLAYING 11
+pause Cascade PAUSED 3561
+pause Cascade PAUSED 3561
+play-pause Cascade PLAYING 3564
+play-pause Cascade PAUSED 5495
+press Cancel 保留关闭状态
+key BACK 保留关闭状态
+Done 曲终暂停 True
+Done 曲终暂停 False
+A-01、A-02 通过
+
+Android · 连续媒体指令与应用内播放、暂停
+2026-12-16T08:49:13 sample Cascade PAUSED 5495 ms ['paused', 'idle']
+2026-12-16T08:49:16 x4 play Cascade PLAYING 5495 ms ['started', 'idle']
+2026-12-16T08:49:19 x4 pause Cascade PAUSED 7923 ms ['paused', 'idle']
+2026-12-16T08:49:22 x4 pause Cascade PAUSED 7923 ms ['paused', 'idle']
+2026-12-16T08:49:26 sample Cascade PLAYING 7926 ms ['started', 'idle']
+2026-12-16T08:49:30 sample Cascade PAUSED 11917 ms ['paused', 'idle']
+
+桌面 · 19 份样本的实测值，时间单位均为毫秒
+duration 为初次播放总时长，paused 为暂停时总时长，seek 为请求位置，max 为定位后的最大采样位置，elapsed 为定位至结束的采样间隔。
+audio.mp3 duration=1000 paused=1000 seek=650 max=650 final=Ended elapsed=771 PASS
+audio-id3v2.3.mp3 duration=1000 paused=1000 seek=650 max=650 final=Ended elapsed=781 PASS
+audio-id3v2.4.mp3 duration=1000 paused=1000 seek=650 max=650 final=Ended elapsed=751 PASS
+sym-play-remux.mp3 duration=1000 paused=1000 seek=650 max=650 final=Ended elapsed=751 PASS
+sym-play-cbr.mp3 duration=15000 paused=15000 seek=13200 max=14896 final=Ended elapsed=1894 PASS
+sym-play-vbr.mp3 duration=15000 paused=15000 seek=13200 max=14896 final=Ended elapsed=1894 PASS
+long-cbr.MP3 duration=180000 paused=180000 seek=178200 max=179885 final=Ended elapsed=1924 PASS
+long-vbr.mp3 duration=180000 paused=180000 seek=178200 max=179885 final=Ended elapsed=1894 PASS
+no-header.mp3 duration=15024 paused=15024 seek=13224 max=14901 final=Ended elapsed=1894 PASS
+audio.flac duration=1000 paused=1000 seek=650 max=650 final=Ended elapsed=751 PASS
+audio.m4a duration=1000 paused=1000 seek=650 max=650 final=Ended elapsed=721 PASS
+audio.ogg duration=1000 paused=1000 seek=650 max=653 final=Ended elapsed=751 PASS
+test15.ogg duration=15000 paused=15000 seek=13200 max=14891 final=Ended elapsed=1923 PASS
+tone15.ogg duration=15000 paused=15000 seek=13200 max=14891 final=Ended elapsed=1924 PASS
+tone15.OGA duration=15013 paused=15013 seek=13200 max=14891 final=Ended elapsed=1924 PASS
+noise64.ogg duration=64000 paused=64000 seek=62200 max=63894 final=Ended elapsed=1924 PASS
+test180.ogg duration=180000 paused=180000 seek=178200 max=179881 final=Ended elapsed=1893 PASS
+flac15.ogg duration=15000 paused=15000 seek=13200 max=14898 final=Ended elapsed=1924 PASS
+opus15.ogg duration=15007 paused=15007 seek=13200 max=14894 final=Ended elapsed=1924 PASS

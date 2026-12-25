@@ -1,0 +1,13 @@
+#Symphony
+#Tue Dec 15 23:59:00 CST 2026
+favorite.0=/tmp/sym-ui/extended/SymphonyQA/Dawn/01.flac
+index=1
+loop=NONE
+positionMs=16826
+queue.0=/tmp/sym-ui/extended/SymphonyQA/Dawn/01.flac
+queue.1=/tmp/sym-ui/extended/SymphonyQA/Dawn/02.flac
+queue.2=/tmp/sym-ui/extended/SymphonyQA/Dusk/04.flac
+queue.3=/tmp/sym-ui/extended/SymphonyQA/Dusk/05.flac
+queue.4=/tmp/sym-ui/extended/SymphonyQA/Dusk/06.flac
+root=/tmp/sym-ui/extended/SymphonyQA
+volume=80

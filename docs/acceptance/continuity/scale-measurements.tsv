@@ -1,0 +1,77 @@
+phase	scene	scale	window	title	icon	full	crop	cropped
+after	gnome-live	1	980x660	80x42	17x17	-	-	-
+after	gnome-live-start	1	980x660	63x34	17x17	-	-	-
+after	gnome-override	1	980x660	80x42	17x17	-	-	-
+after	gnome-xft	2	1960x1320	159x85	34x34	-	-	-
+after	gnome125	1	980x660	80x42	17x17	-	-	-
+after	gnome200	2	1960x1320	128x68	34x34	-	-	-
+after	gnome250	2	1960x1320	159x85	34x34	-	-	-
+after	kde-live	1.25	980x660	80x42	21x21	-	-	-
+after	kde-live-start	1	980x660	63x34	17x17	-	-	-
+after	kde100	1	980x660	63x34	17x17	-	-	-
+after	kde125	1.25	1225x825	80x42	21x21	-	-	-
+after	kde150	1.5	1470x990	96x51	26x26	-	-	-
+after	kde150-only	1.5	1470x990	96x51	26x26	-	-	-
+after	kde200	2	1960x1320	128x68	34x34	-	-	-
+after	kwin-client-100	1	970x630	63x34	17x17	-	-	-
+after	kwin-client-125	1.25	1215x795	79x42	21x21	-	-	-
+after	kwin-client-150	1.5	1460x960	95x51	26x26	1460 960 fc4d3742484463ab18fe691846f67921c2082dd85c73180116ae3c4c12153b31	North-0x54	1460 906 6b1c2edf7929b58e24fb878306a68d001d6774875670964a6f296eec684ee1e7
+after	kwin-client-200	2	1952x1292	126x68	34x34	-	-	-
+after	kwin-client-live	1.25	1213x787	79x42	21x21	-	-	-
+after	kwin-dual-left	-	-	-	-	1460 960 fc4d3742484463ab18fe691846f67921c2082dd85c73180116ae3c4c12153b31	-	-
+after	kwin-dual-return	-	-	-	-	1460 960 fc4d3742484463ab18fe691846f67921c2082dd85c73180116ae3c4c12153b31	-	-
+after	kwin-dual-right	-	-	-	-	1460 960 fc4d3742484463ab18fe691846f67921c2082dd85c73180116ae3c4c12153b31	-	-
+after	kwin-system-100	1	970x630	63x34	17x17	-	-	-
+after	kwin-system-125	1	970x630	63x34	17x17	-	-	-
+after	kwin-system-150	1	970x630	63x34	17x17	-	-	-
+after	kwin-system-200	1	970x630	63x34	17x17	-	-	-
+after	kwin-system-live	1	970x629	63x34	17x17	-	-	-
+after	mutter-dual-left	-	-	-	-	1960 1284 2fe30ae8497edc3fff4b284435d4bfbadc47453fac0577254781b1767fee3fe0	-	-
+after	mutter-dual-return	-	-	-	-	1960 1284 2fe30ae8497edc3fff4b284435d4bfbadc47453fac0577254781b1767fee3fe0	-	-
+after	mutter-dual-right	-	-	-	-	1960 1284 2fe30ae8497edc3fff4b284435d4bfbadc47453fac0577254781b1767fee3fe0	-	-
+after	mutter100	1	980x623	63x34	17x17	-	-	-
+after	mutter100-a11y	1	980x623	76x40	17x17	-	-	-
+after	mutter100-large	1	980x623	79x42	17x17	-	-	-
+after	mutter125	2	1960x1284	126x68	34x34	-	-	-
+after	mutter150	2	1960x1284	126x68	34x34	-	-	-
+after	mutter150-a11y	2	1960x1284	152x80	34x34	1960 1284 2fe30ae8497edc3fff4b284435d4bfbadc47453fac0577254781b1767fee3fe0	North-0x74	1960 1210 8f0b72c8931df519ead0a624120930b94309fef24ece9ea7fbc7b113897b9833
+after	mutter150-large	2	1960x1284	158x84	34x34	-	-	-
+after	mutter200	2	1960x1284	126x68	34x34	-	-	-
+before	gnome-live	1	980x660	63x34	17x17	-	-	-
+before	gnome-live-start	1	980x660	63x34	17x17	-	-	-
+before	gnome-override	1	980x660	63x34	17x17	-	-	-
+before	gnome-xft	1	980x660	63x34	17x17	-	-	-
+before	gnome125	1	980x660	63x34	17x17	-	-	-
+before	gnome200	1	980x660	63x34	17x17	-	-	-
+before	gnome250	1	980x660	63x34	17x17	-	-	-
+before	kde-live	1	980x660	63x34	17x17	-	-	-
+before	kde-live-start	1	980x660	63x34	17x17	-	-	-
+before	kde100	1	980x660	63x34	17x17	-	-	-
+before	kde125	1	980x660	63x34	17x17	-	-	-
+before	kde150	1	980x660	63x34	17x17	-	-	-
+before	kde150-only	1	980x660	63x34	17x17	-	-	-
+before	kde200	1	980x660	63x34	17x17	-	-	-
+before	kwin-client-100	1	970x630	63x34	17x17	-	-	-
+before	kwin-client-125	1	970x630	63x34	17x17	-	-	-
+before	kwin-client-150	1	970x630	63x34	17x17	-	-	-
+before	kwin-client-200	2	1952x1292	126x68	34x34	-	-	-
+before	kwin-client-live	1	1213x787	63x34	17x17	-	-	-
+before	kwin-dual-left	-	-	-	-	1460 960 fc4d3742484463ab18fe691846f67921c2082dd85c73180116ae3c4c12153b31	-	-
+before	kwin-dual-return	-	-	-	-	-	South-0x54	1460 906 6b1c2edf7929b58e24fb878306a68d001d6774875670964a6f296eec684ee1e7
+before	kwin-dual-right	-	-	-	-	-	South-0x54	1460 906 6b1c2edf7929b58e24fb878306a68d001d6774875670964a6f296eec684ee1e7
+before	kwin-system-100	1	970x630	63x34	17x17	-	-	-
+before	kwin-system-125	1	970x630	63x34	17x17	-	-	-
+before	kwin-system-150	1	970x630	63x34	17x17	-	-	-
+before	kwin-system-200	1	970x630	63x34	17x17	-	-	-
+before	kwin-system-live	1	970x629	63x34	17x17	-	-	-
+before	mutter-dual-left	-	-	-	-	1960 1284 2fe30ae8497edc3fff4b284435d4bfbadc47453fac0577254781b1767fee3fe0	-	-
+before	mutter-dual-return	-	-	-	-	-	South-0x74	1960 1210 8f0b72c8931df519ead0a624120930b94309fef24ece9ea7fbc7b113897b9833
+before	mutter-dual-right	-	-	-	-	-	South-0x74	1960 1210 8f0b72c8931df519ead0a624120930b94309fef24ece9ea7fbc7b113897b9833
+before	mutter100	1	980x623	63x34	17x17	-	-	-
+before	mutter100-a11y	1	980x623	63x34	17x17	-	-	-
+before	mutter100-large	1	980x623	63x34	17x17	-	-	-
+before	mutter125	2	1960x1284	126x68	34x34	-	-	-
+before	mutter150	2	1960x1284	126x68	34x34	-	-	-
+before	mutter150-a11y	2	1960x1284	126x68	34x34	-	-	-
+before	mutter150-large	2	1960x1284	126x68	34x34	-	-	-
+before	mutter200	2	1960x1284	126x68	34x34	-	-	-
