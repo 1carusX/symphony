@@ -48,10 +48,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    testOptions {
-        androidResources {
-            noCompress.addAll(listOf("flac", "ogg", "mp3"))
-        }
+    sourceSets {
+        getByName("androidTest").assets.srcDir(rootProject.file("app/src/test/resources"))
     }
 }
 

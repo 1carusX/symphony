@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import io.github.zyrouge.symphony.utils.DocumentFileX
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -16,10 +17,12 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class AudioMetadataSourcesInstrumentedTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
+    private val fixtureAssets = InstrumentationRegistry.getInstrumentation().context.assets
 
     private fun stage(assetName: String): SafAudioFile {
         val target = File(context.cacheDir, assetName)
-        context.assets.open(assetName).use { input ->
+        // 样本随测试 APK 分发，文件与内容解析器仍属于目标应用。
+        fixtureAssets.open(assetName).use { input ->
             target.outputStream().use { output -> input.copyTo(output) }
         }
         return SafAudioFile(
