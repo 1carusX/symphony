@@ -7,10 +7,12 @@ import io.github.zyrouge.symphony.MainActivity
 import io.github.zyrouge.symphony.R
 import io.github.zyrouge.symphony.Symphony
 import io.github.zyrouge.symphony.utils.Logger
-
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class RadioNotification(private val symphony: Symphony) {
-    private var manager = RadioNotificationManager(symphony)
+    private val manager = RadioNotificationManager(symphony)
 
     fun start() {
         manager.prepare()
@@ -20,7 +22,7 @@ class RadioNotification(private val symphony: Symphony) {
         manager.cancel()
     }
 
-    fun update(req: RadioSession.UpdateRequest) {
+    suspend fun update(req: RadioSession.UpdateRequest) {
         val notification = NotificationCompat.Builder(
             symphony.applicationContext,
             CHANNEL_ID
@@ -51,13 +53,13 @@ class RadioNotification(private val symphony: Symphony) {
                 when {
                     req.isPlaying -> createAction(
                         R.drawable.material_icon_pause,
-                        symphony.t.Play,
+                        symphony.t.Pause,
                         RadioSession.ACTION_PLAY_PAUSE
                     )
 
                     else -> createAction(
                         R.drawable.material_icon_play,
-                        symphony.t.Pause,
+                        symphony.t.Play,
                         RadioSession.ACTION_PLAY_PAUSE
                     )
                 }
@@ -83,9 +85,17 @@ class RadioNotification(private val symphony: Symphony) {
             )
         }
         try {
-            manager.notify(notification.build())
+            val built = notification.build()
+            // 封面和通知在后台构造。启动、取消和服务回调在主线程串行处理。
+            withContext(Dispatchers.Main.immediate) {
+                if (symphony.radio.queue.currentSongId == req.song.id && symphony.radio.isPlaying == req.isPlaying) {
+                    manager.notify(built, req.isPlaying)
+                }
+            }
+        } catch (err: CancellationException) {
+            throw err
         } catch (err: Exception) {
-            Logger.error("RadioNotification", "unable to update notification", err)
+            Logger.error("RadioNotification", "更新媒体通知失败", err)
         }
     }
 

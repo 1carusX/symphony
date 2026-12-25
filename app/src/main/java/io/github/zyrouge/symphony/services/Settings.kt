@@ -2,6 +2,7 @@ package io.github.zyrouge.symphony.services
 
 import android.content.Context
 import android.net.Uri
+import androidx.annotation.WorkerThread
 import androidx.core.content.edit
 import io.github.zyrouge.symphony.Symphony
 import io.github.zyrouge.symphony.services.groove.repositories.AlbumArtistRepository
@@ -219,16 +220,18 @@ class Settings(private val symphony: Symphony) {
     )
     val lastUsedFoldersSortReverse = BooleanEntry("last_used_folders_sort_reverse", false)
     val lastDisabledTreePaths = StringSetEntry("last_disabled_tree_paths", emptySet())
-    val previousSongQueue = object : Entry<RadioQueue.Serialized?>("previous_song_queue") {
-        override fun getValueInternal() = getSharedPreferences().getString(key, null)?.let {
-            RadioQueue.Serialized.parse(it)
-        }
+    // 队列只在冷启动时读取，不走 Entry 每次写入后再解析整张队列的路径。
+    private val queueKey = "previous_song_queue"
+    val previousSongQueue: RadioQueue.Serialized?
+        get() = getSharedPreferences().getString(queueKey, null)?.let(RadioQueue.Serialized::parse)
 
-        override fun setValueInternal(value: RadioQueue.Serialized?) =
-            getSharedPreferences().edit {
-                putString(key, value?.serialize())
-            }
+    @WorkerThread
+    internal fun saveSongQueue(queue: RadioQueue.Serialized?) {
+        getSharedPreferences().edit(commit = true) {
+            putString(queueKey, queue?.serialize())
+        }
     }
+
     // The Browser and Tree sections became the Browse view of Folders; saved names map onto it.
     private val legacyHomePages = mapOf("Browser" to HomePage.Folders, "Tree" to HomePage.Folders)
     val lastHomeTab = EnumEntry(

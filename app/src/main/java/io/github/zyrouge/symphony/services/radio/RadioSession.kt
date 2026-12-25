@@ -17,6 +17,11 @@ import androidx.activity.result.contract.ActivityResultContract
 import io.github.zyrouge.symphony.R
 import io.github.zyrouge.symphony.Symphony
 import io.github.zyrouge.symphony.services.groove.Song
+import io.github.zyrouge.symphony.utils.EventUnsubscribeFn
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 class RadioSession(val symphony: Symphony) {
@@ -32,7 +37,9 @@ class RadioSession(val symphony: Symphony) {
     private val artworkCacher = RadioArtworkCacher(symphony)
     private val notification = RadioNotification(symphony)
 
-    private var currentSongId: String? = null
+    private val updates = Dispatchers.IO.limitedParallelism(1)
+    private var updateJob: Job? = null
+    private var unsubscribe: EventUnsubscribeFn? = null
     private var receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             intent?.action?.let { action ->
@@ -42,6 +49,7 @@ class RadioSession(val symphony: Symphony) {
     }
 
     fun start() {
+        if (unsubscribe != null) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             symphony.applicationContext.registerReceiver(
                 receiver,
@@ -73,13 +81,11 @@ class RadioSession(val symphony: Symphony) {
         mediaSession.setCallback(
             object : MediaSessionCompat.Callback() {
                 override fun onPlay() {
-                    super.onPlay()
-                    handleAction(ACTION_PLAY_PAUSE)
+                    symphony.radio.resume()
                 }
 
                 override fun onPause() {
-                    super.onPause()
-                    handleAction(ACTION_PLAY_PAUSE)
+                    symphony.radio.pause()
                 }
 
                 override fun onSkipToPrevious() {
@@ -154,7 +160,7 @@ class RadioSession(val symphony: Symphony) {
             }
         )
         notification.start()
-        symphony.radio.onUpdate.subscribe {
+        unsubscribe = symphony.radio.onUpdate.subscribe {
             when (it) {
                 Radio.Events.Player.Ended -> cancel()
                 is Radio.Events.Player -> update()
@@ -173,13 +179,19 @@ class RadioSession(val symphony: Symphony) {
     }
 
     fun cancel() {
+        updateJob?.cancel()
         notification.cancel()
         mediaSession.isActive = false
     }
 
     fun destroy() {
-        cancel()
-        symphony.applicationContext.unregisterReceiver(receiver)
+        unsubscribe?.let {
+            it()
+            unsubscribe = null
+            cancel()
+            symphony.applicationContext.unregisterReceiver(receiver)
+        }
+        mediaSession.release()
     }
 
     fun createEqualizerActivityContract() = object : ActivityResultContract<Unit, Unit>() {
@@ -200,7 +212,9 @@ class RadioSession(val symphony: Symphony) {
     }
 
     private fun update() {
-        symphony.groove.coroutineScope.launch {
+        // 同一首歌也可能从播放切换为故障暂停，慢封面不能覆盖更新的会话状态。
+        updateJob?.cancel()
+        updateJob = symphony.groove.coroutineScope.launch(updates) {
             updateAsync()
         }
     }
@@ -208,15 +222,13 @@ class RadioSession(val symphony: Symphony) {
     private suspend fun updateAsync() {
         val song = symphony.radio.queue.currentSongId
             ?.let { symphony.groove.song.get(it) } ?: return
-        currentSongId = song.id
         val artworkUri = symphony.groove.song.getArtworkUri(song.id)
         val artworkBitmap = artworkCacher.getArtwork(song)
         val playbackPosition = symphony.radio.currentPlaybackPosition
             ?: RadioPlayer.PlaybackPosition(played = 0L, total = song.duration)
         val isPlaying = symphony.radio.isPlaying
-        if (currentSongId != song.id) {
-            return
-        }
+        currentCoroutineContext().ensureActive()
+        if (symphony.radio.queue.currentSongId != song.id) return
         val req = UpdateRequest(
             song = song,
             artworkUri = artworkUri,

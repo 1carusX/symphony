@@ -1,89 +1,45 @@
 package io.github.zyrouge.symphony.services.radio
 
-import java.util.Timer
-import kotlin.math.max
-import kotlin.math.min
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 
 object RadioEffects {
+    // 淡入淡出只在主线程调度音量指令，具体的播放器调用在音频线程串行执行。
     class Fader(
-        val options: Options,
-        val onUpdate: (Float) -> Unit,
-        val onFinish: (Boolean) -> Unit,
-    ) {
+        private val options: Options,
+        private val onUpdate: (Float) -> Unit,
+        private val onFinish: () -> Unit,
+    ) : Runnable {
         data class Options(
             val from: Float,
             val to: Float,
             val duration: Int,
-            val interval: Int = DEFAULT_INTERVAL,
-        ) {
-            companion object {
-                private const val DEFAULT_INTERVAL = 50
-            }
-        }
+            val interval: Int = 50,
+        )
 
-        private var timer: Timer? = null
-        private var ended = false
+        private val handler = Handler(Looper.getMainLooper())
+        private var startTime = 0L
 
         fun start() {
-            val increments =
-                (options.to - options.from) * (options.interval.toFloat() / options.duration)
-            var volume = options.from
-            val isReverse = options.to < options.from
-            timer = kotlin.concurrent.timer(period = options.interval.toLong()) {
-                if (volume != options.to) {
-                    onUpdate(volume)
-                    volume = when {
-                        isReverse -> max(options.to, volume + increments)
-                        else -> min(options.to, volume + increments)
-                    }
-                } else {
-                    ended = true
-                    onFinish(true)
-                    destroy()
-                }
+            startTime = SystemClock.uptimeMillis()
+            handler.post(this)
+        }
+
+        override fun run() {
+            val elapsed = SystemClock.uptimeMillis() - startTime
+            if (elapsed >= options.duration) {
+                onUpdate(options.to)
+                onFinish()
+                return
             }
+            val progress = elapsed.toFloat() / options.duration
+            onUpdate(options.from + (options.to - options.from) * progress)
+            handler.postDelayed(this, options.interval.toLong())
         }
 
         fun stop() {
-            if (!ended) onFinish(false)
-            destroy()
-        }
-
-        private fun destroy() {
-            timer?.cancel()
-            timer = null
+            handler.removeCallbacks(this)
         }
     }
-
-//    fun fadeIn(player: RadioPlayer, onEnd: () -> Unit) {
-//        val options = Fader.Options(
-//            when {
-//                player.isPlaying -> player.volume
-//                else -> RadioPlayer.MIN_VOLUME
-//            },
-//            RadioPlayer.MAX_VOLUME,
-//        )
-//        val fader = Fader(
-//            options,
-//            onUpdate = { player.setVolume(it) },
-//            onFinish = { onEnd() }
-//        )
-//        player.setVolume(options.from)
-//        player.start()
-//        fader.start()
-//    }
-//
-//    fun fadeOut(player: RadioPlayer, onEnd: () -> Unit) {
-//        val options = Fader.Options(player.volume, RadioPlayer.MIN_VOLUME)
-//        val fader = Fader(
-//            options,
-//            onUpdate = { player.setVolume(it) },
-//            onFinish = {
-//                player.pause()
-//                onEnd()
-//            }
-//        )
-//        player.setVolume(options.from)
-//        fader.start()
-//    }
 }

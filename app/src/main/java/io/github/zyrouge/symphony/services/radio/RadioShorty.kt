@@ -9,7 +9,7 @@ class RadioShorty(private val symphony: Symphony) {
             return
         }
         when {
-            symphony.radio.isPlaying -> symphony.radio.pause()
+            symphony.radio.playRequested -> symphony.radio.pause()
             else -> symphony.radio.resume()
         }
     }
@@ -27,7 +27,7 @@ class RadioShorty(private val symphony: Symphony) {
     fun previous(): Boolean {
         return when {
             !symphony.radio.hasPlayer -> false
-            symphony.radio.currentPlaybackPosition!!.played <= 3000 && symphony.radio.canJumpToPrevious() -> {
+            (symphony.radio.currentPlaybackPosition?.played ?: 0L) <= 3000 && symphony.radio.canJumpToPrevious() -> {
                 symphony.radio.jumpToPrevious()
                 true
             }
@@ -65,7 +65,7 @@ class RadioShorty(private val symphony: Symphony) {
         shuffle: Boolean = false,
         source: String? = null,
     ) {
-        symphony.radio.stop(ended = false)
+        symphony.radio.stop(ended = songIds.isEmpty())
         if (songIds.isEmpty()) {
             return
         }

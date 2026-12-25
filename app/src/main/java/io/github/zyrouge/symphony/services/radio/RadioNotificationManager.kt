@@ -2,29 +2,15 @@ package io.github.zyrouge.symphony.services.radio
 
 import android.app.Notification
 import android.content.Intent
-import android.content.pm.ServiceInfo
-import android.os.Build
+import androidx.annotation.MainThread
 import androidx.core.app.NotificationChannelCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.app.ServiceCompat
 import io.github.zyrouge.symphony.R
 import io.github.zyrouge.symphony.Symphony
 
-class RadioNotificationManager(val symphony: Symphony) {
-    private var manager = NotificationManagerCompat.from(symphony.applicationContext)
-    private var lastNotification: Notification? = null
-
-    enum class State {
-        PREPARING,
-        READY,
-        DESTROYED,
-    }
-
-    private var state = State.DESTROYED
-    private val service: RadioNotificationService?
-        get() = RadioNotificationService.instance
-    private val hasService: Boolean
-        get() = state == State.READY && service != null
+class RadioNotificationManager(symphony: Symphony) {
+    private val context = symphony.applicationContext
+    private val manager = NotificationManagerCompat.from(context)
 
     fun prepare() {
         manager.createNotificationChannel(
@@ -32,75 +18,36 @@ class RadioNotificationManager(val symphony: Symphony) {
                 RadioNotification.CHANNEL_ID,
                 NotificationManagerCompat.IMPORTANCE_LOW,
             ).run {
-                setName(symphony.applicationContext.getString(R.string.app_name))
+                setName(context.getString(R.string.app_name))
                 setLightsEnabled(false)
                 setVibrationEnabled(false)
                 setShowBadge(false)
                 build()
             }
         )
-        RadioNotificationService.events.subscribe {
-            when (it) {
-                RadioNotificationService.Event.START -> onServiceStart()
-                RadioNotificationService.Event.STOP -> onServiceStop()
-            }
-        }
     }
 
+    @MainThread
     fun cancel() {
-        destroyNotification()
-        RadioNotificationService.destroy()
+        RadioNotificationService.stop()
+        // notify 和 startForeground 使用的都是不带标签的通知。
+        manager.cancel(RadioNotification.NOTIFICATION_ID)
     }
 
-    fun notify(notification: Notification) {
-        if (!hasService) {
-            createService()
-            lastNotification = notification
-            return
+    @MainThread
+    fun notify(notification: Notification, playing: Boolean) {
+        RadioNotificationService.request.update(
+            notification, playing, RadioNotificationService.running, ::publish,
+        ) {
+            context.startForegroundService(Intent(context, RadioNotificationService::class.java))
         }
+    }
+
+    private fun publish(notification: Notification) {
         try {
             manager.notify(RadioNotification.NOTIFICATION_ID, notification)
         } catch (_: SecurityException) {
-            // NOTE: the notification updates even without permission...
+            // 通知权限被拒时，媒体会话仍可独立提供控制。
         }
-    }
-
-    private fun destroyNotification() {
-        if (state == State.DESTROYED) {
-            return
-        }
-        state = State.DESTROYED
-        lastNotification = null
-        manager.cancel(RadioNotification.CHANNEL_ID, RadioNotification.NOTIFICATION_ID)
-    }
-
-    private fun createService() {
-        if (hasService || state == State.PREPARING) {
-            return
-        }
-        val intent = Intent(symphony.applicationContext, RadioNotificationService::class.java)
-        symphony.applicationContext.startForegroundService(intent)
-        state = State.PREPARING
-    }
-
-    private fun onServiceStart() {
-        state = State.READY
-        lastNotification?.let { notification ->
-            lastNotification = null
-            ServiceCompat.startForeground(
-                service!!,
-                RadioNotification.NOTIFICATION_ID,
-                notification,
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
-                } else {
-                    0
-                }
-            )
-        }
-    }
-
-    private fun onServiceStop() {
-        destroyNotification()
     }
 }

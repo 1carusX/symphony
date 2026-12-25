@@ -30,7 +30,7 @@ class RadioFocus(val symphony: Symphony) {
                             restoreVolumeOnFocusGain = false
                             when {
                                 symphony.radio.isPlaying -> symphony.radio.restoreVolume()
-                                else -> symphony.radio.resume()
+                                !symphony.radio.interrupted -> symphony.radio.resume()
                             }
                         }
                     }
