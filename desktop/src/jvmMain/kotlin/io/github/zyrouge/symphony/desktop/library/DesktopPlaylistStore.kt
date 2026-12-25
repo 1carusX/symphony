@@ -6,11 +6,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Properties
 
-/**
- * Stores desktop playlists in the XDG config directory. Track ids are the
- * library's path-based ids, so playlists survive rescans as long as the files
- * keep their paths.
- */
+/** 歌单按曲目路径存储在 XDG 配置目录中，路径不变时重扫仍可关联。 */
 class DesktopPlaylistStore(
     private val file: Path = defaultPlaylistFile(),
 ) {
@@ -25,34 +21,31 @@ class DesktopPlaylistStore(
             .mapNotNull { id ->
                 val title = properties.getProperty("playlist.$id.title")
                     ?: return@mapNotNull null
-                val trackIds = properties.getProperty("playlist.$id.tracks")
-                    ?.split('\n')
-                    ?.filter { it.isNotBlank() }
-                    .orEmpty()
+                val trackIds = properties.getProperty("playlist.$id.paths")?.split('\u0000')
+                    ?: properties.getProperty("playlist.$id.tracks")?.split('\n')
                 UiPlaylist(
                     id = id,
                     title = title,
-                    trackIds = trackIds,
+                    trackIds = trackIds.orEmpty().filter { it.isNotBlank() },
                     isLocal = false,
                 )
             }
     }.getOrElse { emptyList() }
 
-    fun save(playlists: List<UiPlaylist>) {
-        runCatching {
-            val properties = Properties()
-            properties.setProperty("playlist.ids", playlists.joinToString(",") { it.id })
-            playlists.forEach { playlist ->
-                properties.setProperty("playlist.${playlist.id}.title", playlist.title)
-                properties.setProperty(
-                    "playlist.${playlist.id}.tracks",
-                    playlist.trackIds.joinToString("\n"),
-                )
-            }
-            writeFileAtomically(file) { stream ->
-                properties.store(stream, "Symphony desktop playlists")
+    fun save(playlists: List<UiPlaylist>): Boolean = writeFileAtomically(file) { stream ->
+        val properties = Properties()
+        properties.setProperty("playlist.ids", playlists.joinToString(",") { it.id })
+        playlists.forEach { playlist ->
+            val key = "playlist.${playlist.id}"
+            properties.setProperty("$key.title", playlist.title)
+            // 普通路径沿用旧版格式。文件名含换行时改用路径中不允许出现的 NUL。
+            if (playlist.trackIds.any { '\n' in it }) {
+                properties.setProperty("$key.paths", playlist.trackIds.joinToString("\u0000"))
+            } else {
+                properties.setProperty("$key.tracks", playlist.trackIds.joinToString("\n"))
             }
         }
+        properties.store(stream, "Symphony desktop playlists")
     }
 
     companion object {

@@ -5,13 +5,9 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 
-/**
- * Writes [file] through a temporary file in the same directory that then
- * replaces it, so a failed write leaves the previous content intact. A
- * failure is reported on stderr and otherwise ignored.
- */
-internal fun writeFileAtomically(file: Path, write: (OutputStream) -> Unit) {
-    runCatching {
+/** 先写入同目录临时文件，全部完成后才替换旧版本，写入失败时返回 false 以便重试。 */
+internal fun writeFileAtomically(file: Path, write: (OutputStream) -> Unit): Boolean {
+    return try {
         val directory = file.toAbsolutePath().parent
         Files.createDirectories(directory)
         val temp = Files.createTempFile(directory, "${file.fileName}.", ".tmp")
@@ -26,5 +22,9 @@ internal fun writeFileAtomically(file: Path, write: (OutputStream) -> Unit) {
         } finally {
             Files.deleteIfExists(temp)
         }
-    }.onFailure { System.err.println("Symphony: could not save $file: $it") }
+        true
+    } catch (error: Exception) {
+        System.err.println("Symphony: could not save $file: $error")
+        false
+    }
 }
