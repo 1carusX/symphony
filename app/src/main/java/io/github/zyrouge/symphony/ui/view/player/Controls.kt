@@ -1,14 +1,13 @@
 package io.github.zyrouge.symphony.ui.view.player
 
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.unit.dp
 import io.github.zyrouge.symphony.services.groove.Song
 import io.github.zyrouge.symphony.services.radio.RadioQueue
 import io.github.zyrouge.symphony.ui.adapters.toUiSong
@@ -92,20 +91,17 @@ internal fun BentoPlayerTransport(
     val seekControls by context.symphony.settings.nowPlayingSeekControls.flow.collectAsState()
     val seekBack by context.symphony.settings.seekBackDuration.flow.collectAsState()
     val seekForward by context.symphony.settings.seekForwardDuration.flow.collectAsState()
-    val timerMinutes by produceState(
-        initialValue = data.sleepTimer?.let {
-            bentoSleepTimerMinutesLeft(it.endsAt, System.currentTimeMillis())
-        },
-        key1 = data.sleepTimer,
-    ) {
-        val timer = data.sleepTimer
-        if (timer != null) {
-            // Wake exactly when the shown minute changes.
-            while (true) {
-                val now = System.currentTimeMillis()
-                value = bentoSleepTimerMinutesLeft(timer.endsAt, now)
-                delay(bentoSleepTimerNextMinuteDelayMs(timer.endsAt, now) ?: break)
-            }
+    val endsAt = data.sleepTimer?.endsAt
+    // 更换或停止计时器时同步重建角标，避免短暂保留上次的分钟数。
+    var timerMinutes by remember(endsAt) {
+        mutableStateOf(endsAt?.let { bentoSleepTimerMinutesLeft(it, System.currentTimeMillis()) })
+    }
+    LaunchedEffect(endsAt) {
+        if (endsAt == null) return@LaunchedEffect
+        while (true) {
+            val now = System.currentTimeMillis()
+            timerMinutes = bentoSleepTimerMinutesLeft(endsAt, now)
+            delay(bentoSleepTimerNextMinuteDelayMs(endsAt, now) ?: break)
         }
     }
     val t = context.symphony.t
