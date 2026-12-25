@@ -18,6 +18,11 @@ class RadioObservatory(private val symphony: Symphony) {
     val queueIndex = _queueIndex.asStateFlow()
     private val _queue = MutableStateFlow(emptyList<String>())
     val queue = _queue.asStateFlow()
+    // 详情页按来源顺序定位同曲的第几次出现，队列面板仍按实际播放顺序展示。
+    private val _originalQueue = MutableStateFlow(emptyList<String>())
+    val originalQueue = _originalQueue.asStateFlow()
+    private val _originalIndex = MutableStateFlow(-1)
+    val originalIndex = _originalIndex.asStateFlow()
     private val _queueSource = MutableStateFlow<String?>(null)
     val queueSource = _queueSource.asStateFlow()
     private val _loopMode = MutableStateFlow(RadioQueue.LoopMode.None)
@@ -70,8 +75,9 @@ class RadioObservatory(private val symphony: Symphony) {
         symphony.radio.currentPlaybackPosition ?: RadioPlayer.PlaybackPosition.zero
     }
 
-    private fun emitQueueIndex() = _queueIndex.update {
-        symphony.radio.queue.currentSongIndex
+    private fun emitQueueIndex() {
+        _queueIndex.value = symphony.radio.queue.currentSongIndex
+        _originalIndex.value = symphony.radio.queue.currentOriginalIndex
     }
 
     private fun emitLoopMode() = _loopMode.update {
@@ -102,9 +108,11 @@ class RadioObservatory(private val symphony: Symphony) {
     }
 
     private fun emitQueue() {
-        _queue.update {
-            symphony.radio.queue.currentQueue.toList()
-        }
+        val queue = symphony.radio.queue
+        val current = ArrayList(queue.currentQueue)
+        _queue.value = current
+        _originalQueue.value = if (queue.originalQueue == current) current else ArrayList(queue.originalQueue)
+        emitQueueIndex()
         _queueSource.update {
             symphony.radio.queue.currentSource
         }
