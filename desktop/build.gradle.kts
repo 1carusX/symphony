@@ -109,10 +109,14 @@ tasks.register("patchDebDependencies") {
 
         exec("dpkg-deb", "-R", deb.absolutePath, workDir.absolutePath)
         val control = workDir.resolve("DEBIAN/control")
-        val runtimeDeps = "libvlc5 (>= 3.0), vlc-plugin-base (>= 3.0)"
-        val patched = control.readText().replace(Regex("(?m)^Depends:(.*)$")) { match ->
-            "Depends: ${match.groupValues[1].trimEnd()}, $runtimeDeps"
+        val runtimeDeps = listOf("libvlc5 (>= 3.0)", "vlc-plugin-base (>= 3.0)")
+        val original = control.readText()
+        val patched = original.replace(Regex("(?m)^Depends:([^\\n]*)$")) { match ->
+            val existing = match.groupValues[1].split(',').map { it.trim() }.filter { it.isNotEmpty() }
+            "Depends: " + (existing + runtimeDeps).distinct().joinToString(", ")
         }
+        check(patched.lineSequence().any { it.startsWith("Depends:") }) { "deb 缺少 Depends 字段" }
+        if (patched == original) return@doLast
         control.writeText(patched)
         exec("dpkg-deb", "--root-owner-group", "-b", workDir.absolutePath, deb.absolutePath)
         println("patched ${deb.name}")
