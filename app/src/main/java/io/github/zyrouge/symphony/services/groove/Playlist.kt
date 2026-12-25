@@ -7,7 +7,6 @@ import androidx.room.PrimaryKey
 import io.github.zyrouge.symphony.Symphony
 import io.github.zyrouge.symphony.ui.helpers.Assets
 import io.github.zyrouge.symphony.utils.DocumentFileX
-import io.github.zyrouge.symphony.utils.SimplePath
 import kotlin.io.path.Path
 import kotlin.io.path.nameWithoutExtension
 
@@ -30,17 +29,12 @@ data class Playlist(
             ?.let { symphony.groove.song.get(it)?.createArtworkImageRequest(symphony) }
             ?: Assets.createPlaceholderImageRequest(symphony)
 
-    fun getSongIds(symphony: Symphony): List<String> {
-        val parentPath = path?.let { SimplePath(it) }?.parent
-        val primaryPath = SimplePath(PRIMARY_STORAGE)
-        return songPaths.mapNotNull { x ->
-            symphony.groove.song.pathCache[x]
-                ?: x.takeIf { x[0] == '/' }?.let {
-                    symphony.groove.song.pathCache[it.substring(1).replaceFirst("/", ":")]
-                }
-                ?: parentPath?.let { symphony.groove.song.pathCache[it.join(x).pathString] }
-                ?: symphony.groove.song.pathCache[primaryPath.join(x).pathString]
-        }
+    fun getSongIds(symphony: Symphony): List<String> = resolveSongIds(symphony).filterNotNull()
+
+    /** 保留不可用曲目的位置，以免编辑可见歌曲时错删其他路径。 */
+    internal fun resolveSongIds(symphony: Symphony): List<String?> {
+        val paths = AndroidPlaylistPaths(path, symphony.groove.song.pathCache)
+        return songPaths.map(paths::resolve)
     }
 
     fun getSortedSongIds(symphony: Symphony) = symphony.groove.song.sort(
@@ -58,8 +52,6 @@ data class Playlist(
     )
 
     companion object {
-        private const val PRIMARY_STORAGE = "primary:"
-
         fun parse(symphony: Symphony, playlistId: String?, uri: Uri): Playlist {
             val file = DocumentFileX.fromSingleUri(symphony.applicationContext, uri)!!
             val content = symphony.applicationContext.contentResolver.openInputStream(uri)
