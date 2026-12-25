@@ -5,6 +5,7 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -39,9 +40,18 @@ import io.github.zyrouge.symphony.ui.helpers.ScaleTransition
 import io.github.zyrouge.symphony.ui.helpers.SlideTransition
 import io.github.zyrouge.symphony.ui.helpers.ViewContext
 import io.github.zyrouge.symphony.ui.theme.SymphonyTheme
+import io.github.zyrouge.symphony.ui.theme.bento.BentoWindowClass
 import io.github.zyrouge.symphony.ui.theme.bento.LocalBentoColors
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.serializer
+
+/** 手动重扫临时清空队列时只保留滚动区域的底部空间，播放器仍使用真实队列。 */
+internal fun capsuleSpaceTarget(
+    windowClass: BentoWindowClass,
+    queue: List<String>,
+    queueIndex: Int,
+    restoringQueue: Boolean,
+) = if (restoringQueue || queueIndex in queue.indices) bentoCapsuleSpace(windowClass) else 0.dp
 
 @Composable
 fun BaseView(symphony: Symphony, activity: MainActivity) {
@@ -76,16 +86,16 @@ fun BaseView(symphony: Symphony, activity: MainActivity) {
             }
             val queue by context.symphony.radio.observatory.queue.collectAsState()
             val queueIndex by context.symphony.radio.observatory.queueIndex.collectAsState()
-            val hasSong = queue.getOrNull(queueIndex) != null
-            // The space follows "a song is loaded", not the capsule's visibility, so
-            // pages do not jump when the player opens or the For you tile hides it.
+            val restoringQueue by context.symphony.groove.restoringQueue.collectAsState()
+            // 展开播放器或推荐页隐藏胶囊时，页面同样保持原来的滚动范围。
             val capsuleSpace by animateDpAsState(
-                targetValue = if (hasSong) bentoCapsuleSpace(windowClass) else 0.dp,
+                targetValue = capsuleSpaceTarget(windowClass, queue, queueIndex, restoringQueue),
                 animationSpec = spring(dampingRatio = 0.8f, stiffness = 380f),
                 label = "capsule-space",
             )
             val grooveVersion by rememberGrooveVersion(context.symphony)
             CompositionLocalProvider(
+                LocalContentColor provides LocalBentoColors.current.fg,
                 LocalBentoPlayerHost provides playerHost,
                 LocalBentoCapsuleSpace provides capsuleSpace,
                 LocalGrooveVersion provides grooveVersion,
