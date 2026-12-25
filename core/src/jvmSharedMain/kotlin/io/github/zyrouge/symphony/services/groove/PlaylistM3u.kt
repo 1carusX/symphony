@@ -1,6 +1,6 @@
 package io.github.zyrouge.symphony.services.groove
 
-fun parseM3u(content: String): List<String> = content.lineSequence()
+fun parseM3u(content: String): List<String> = content.removePrefix("\uFEFF").lineSequence()
     .map { it.trim() }
     .filter { it.isNotEmpty() && it[0] != '#' }
     .toList()

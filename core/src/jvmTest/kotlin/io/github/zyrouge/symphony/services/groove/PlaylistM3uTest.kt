@@ -5,6 +5,12 @@ import org.junit.jupiter.api.Test
 
 class PlaylistM3uTest {
     @Test
+    fun `utf8 marker before the first header or track is ignored`() {
+        assertEquals(listOf("Dawn/01.flac"), parseM3u("\uFEFF#EXTM3U\r\nDawn/01.flac"))
+        assertEquals(listOf("Dawn/01.flac"), parseM3u("\uFEFFDawn/01.flac"))
+    }
+
+    @Test
     fun `parseM3u keeps song lines in order`() {
         val content = "Music/a.flac\nMusic/b.mp3\n"
 
