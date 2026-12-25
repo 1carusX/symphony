@@ -31,6 +31,7 @@ import io.github.zyrouge.symphony.ui.components.matches
 import io.github.zyrouge.symphony.ui.components.bentoAlbumMatchesQuery
 import io.github.zyrouge.symphony.ui.components.bentoArtistNameMatchesQuery
 import io.github.zyrouge.symphony.ui.components.bentoBottomInset
+import io.github.zyrouge.symphony.ui.components.bentoNamesGroupComparator
 import io.github.zyrouge.symphony.ui.components.bentoSongMatchesQuery
 import io.github.zyrouge.symphony.ui.components.rememberBentoPlayingSong
 import io.github.zyrouge.symphony.ui.helpers.ViewContext
@@ -39,7 +40,6 @@ import io.github.zyrouge.symphony.ui.model.UiSongSort
 import io.github.zyrouge.symphony.ui.adapters.toUiSong
 import io.github.zyrouge.symphony.ui.components.SearchPage
 import io.github.zyrouge.symphony.ui.components.SongDropdownMenu
-import io.github.zyrouge.symphony.ui.theme.bento.LocalBentoColors
 import io.github.zyrouge.symphony.utils.DurationUtils
 import coil3.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
@@ -70,7 +70,14 @@ fun SearchView(context: ViewContext, route: SearchViewRoute) {
     val allSongIds by context.symphony.groove.song.all.collectAsState()
     val allArtistNames by context.symphony.groove.artist.all.collectAsState()
     val allAlbumIds by context.symphony.groove.album.all.collectAsState()
-    val genreNames by context.symphony.groove.genre.all.collectAsState()
+    val allGenreNames by context.symphony.groove.genre.all.collectAsState()
+    val caseSensitive by context.symphony.settings.caseSensitiveSorting.flow.collectAsState()
+    val genreNames = remember(allGenreNames, caseSensitive) {
+        // 同名排序键再按原文比较，避免并发扫描顺序影响筛选项位置。
+        allGenreNames.sortedWith(
+            bentoNamesGroupComparator<String>(nameOf = { it }, caseSensitive = caseSensitive).thenBy { it },
+        )
+    }
     val favorites by context.symphony.groove.playlist.favorites.collectAsState()
     val playingSong = rememberBentoPlayingSong(context)
     // Search keeps its own sort, starting from the Songs tab's, so changing it here

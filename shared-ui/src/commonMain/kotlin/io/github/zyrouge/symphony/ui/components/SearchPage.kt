@@ -190,7 +190,8 @@ fun SearchPage(
                     Column(
                         modifier = Modifier
                             .width(BentoSizes.SIDE_COLUMN.dp)
-                            .verticalScroll(rememberScrollState()),
+                            .verticalScroll(rememberScrollState())
+                            .padding(bottom = bottomInset),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         BentoSearchFilterTiles(
@@ -200,7 +201,10 @@ fun SearchPage(
                             onFilterChange = onFilterChange,
                             sideColumn = true,
                         )
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
                             BentoGenreChips(
                                 genreNames = genreNames,
                                 selectedGenre = selectedGenre,
@@ -229,6 +233,7 @@ fun SearchPage(
                         onSongClick = onSongClick,
                         onHitClick = onHitClick,
                         modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(bottom = bottomInset),
                     )
                 }
             }
