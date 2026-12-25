@@ -43,12 +43,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import io.github.zyrouge.symphony.ui.components.BentoArtworkPlaceholder
 import io.github.zyrouge.symphony.ui.components.BentoTile
 import io.github.zyrouge.symphony.ui.components.BentoTileGeometry
 import io.github.zyrouge.symphony.ui.components.BentoTileSizeClass
 import io.github.zyrouge.symphony.ui.components.BentoTileTone
 import io.github.zyrouge.symphony.ui.components.LocalBentoTileContentColors
 import io.github.zyrouge.symphony.ui.components.darkened
+import io.github.zyrouge.symphony.ui.theme.bento.BentoColorRoles
 import io.github.zyrouge.symphony.ui.theme.bento.BentoColorScheme
 import io.github.zyrouge.symphony.ui.theme.bento.BentoRadii
 import io.github.zyrouge.symphony.ui.theme.bento.BentoSizes
@@ -182,8 +184,10 @@ fun DetailInfoTile(label: String, title: String, meta: String, geometry: BentoTi
 }
 
 
-/** The genre swatch colors; mirrors BentoGenreSwatch so the cover matches the Genres tile. */
-private val detailGenreSwatch = listOf(
+internal val detailGenreLabel = Color.White
+
+/** 流派封面的渐变起止色与列表里的色块同源。 */
+internal val detailGenreGradients = listOf(
     0xFFEF4444,
     0xFFF97316,
     0xFFF59E0B,
@@ -194,14 +198,17 @@ private val detailGenreSwatch = listOf(
     0xFFF43F5E,
     0xFF6366F1,
     0xFFA855F7,
-).map { Color(it) }
+).map {
+    val base = Color(it)
+    listOf(BentoColorRoles.coverGradientStart(base), base.darkened())
+}
 
 /** The genre cover tile: the genre's gradient swatch with its name in large type. */
 @Composable
 fun DetailGenreCoverTile(name: String, geometry: BentoTileGeometry) {
     val appFontFamily = MaterialTheme.typography.titleLarge.fontFamily
-    val size = detailGenreSwatch.size
-    val base = detailGenreSwatch[((name.hashCode() % size) + size) % size]
+    val size = detailGenreGradients.size
+    val gradient = detailGenreGradients[((name.hashCode() % size) + size) % size]
     val fontSize = (geometry.width * 0.18f).coerceIn(18f, 64f)
 
     BentoTile(
@@ -212,7 +219,7 @@ fun DetailGenreCoverTile(name: String, geometry: BentoTileGeometry) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Brush.linearGradient(listOf(base, base.darkened())))
+                .background(Brush.linearGradient(gradient))
                 .padding(16.dp),
             contentAlignment = Alignment.BottomStart,
         ) {
@@ -225,7 +232,7 @@ fun DetailGenreCoverTile(name: String, geometry: BentoTileGeometry) {
                     letterSpacing = (-0.03).em,
                     lineHeight = 0.95.em,
                 ),
-                color = Color.White.copy(alpha = 0.9f),
+                color = detailGenreLabel,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -237,13 +244,8 @@ fun DetailGenreCoverTile(name: String, geometry: BentoTileGeometry) {
 /** A cover tile showing a large icon on `tonal` (folders, favorites, empty playlists). */
 @Composable
 fun DetailIconCoverTile(icon: ImageVector, geometry: BentoTileGeometry) {
-    val colors = LocalBentoColors.current
-    val iconSize = minOf(geometry.width, geometry.height) * 0.38f
-
-    BentoTile(tone = BentoTileTone.TONAL, sizeClass = geometry.sizeClass) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = colors.onTonal, modifier = Modifier.size(iconSize.dp))
-        }
+    BentoTile(tone = BentoTileTone.TONAL, sizeClass = geometry.sizeClass, contentPadding = 0.dp) {
+        BentoArtworkPlaceholder(Modifier.fillMaxSize(), icon)
     }
 }
 

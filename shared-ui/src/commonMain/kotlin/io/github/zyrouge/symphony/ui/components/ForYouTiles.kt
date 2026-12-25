@@ -53,10 +53,8 @@ fun ForYouLibraryStatTile(
                 label = strings.YourLibrary,
                 value = formatBentoDurationMinutes(totalDurationMs, strings),
                 valueStyle = bentoStatValueStyle(geometry.sizeClass, appFontFamily),
-                // Beside the corner pill of a narrow tile, two short lines fit where one long one does not.
-                sub = strings.XSongs(songCount.toString()) +
-                    (if (geometry.width >= 320f) " · " else "\n") +
-                    strings.XAlbums(albumCount.toString()),
+                sub = strings.XSongs(songCount.toString()),
+                secondarySub = strings.XAlbums(albumCount.toString()),
                 geometry = geometry,
                 // A narrow tile has no room for the value beside the pill, so the
                 // icon-only pill sits in the bottom-right corner instead.

@@ -1,5 +1,6 @@
 package io.github.zyrouge.symphony.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -9,11 +10,16 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MusicNote
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -76,5 +82,17 @@ fun BentoMediaCard(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+    }
+}
+
+/** 缺少封面时沿用详情页的色调和图标比例。 */
+@Composable
+fun BentoArtworkPlaceholder(
+    modifier: Modifier = Modifier,
+    icon: ImageVector = Icons.Rounded.MusicNote,
+) {
+    val colors = LocalBentoColors.current
+    Box(modifier.background(colors.tonal), contentAlignment = Alignment.Center) {
+        Icon(icon, null, tint = colors.onTonal, modifier = Modifier.fillMaxSize(0.38f))
     }
 }

@@ -1,13 +1,11 @@
 package io.github.zyrouge.symphony.desktop.ui
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
@@ -15,6 +13,7 @@ import androidx.compose.ui.graphics.asComposeImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Constraints
+import io.github.zyrouge.symphony.ui.components.BentoArtworkPlaceholder
 import java.nio.file.Path
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -99,37 +98,29 @@ fun DesktopArtwork(path: Path, modifier: Modifier) {
         val displayPx = listOf(constraints.maxWidth, constraints.maxHeight)
             .filter { it != Constraints.Infinity }
             .maxOrNull() ?: MAX_ARTWORK_PX
-        val key = DesktopArtworkCache.Key(path, artworkDecodeSize(displayPx))
-        val bitmap by produceState(initialValue = artworkCache.get(key), key) {
-            artworkCache.get(key)?.let {
-                value = it
-                return@produceState
+        val imageKey = DesktopArtworkCache.Key(path, artworkDecodeSize(displayPx))
+        val bitmap by key(imageKey) {
+            produceState(artworkCache.get(imageKey)) {
+                if (value != null || artworkCache.isMissing(path)) return@produceState
+                val loaded = withContext(Dispatchers.IO) { loadArtwork(path, imageKey.sizePx) }
+                if (loaded != null) {
+                    artworkCache.put(imageKey, loaded)
+                } else {
+                    artworkCache.markMissing(path)
+                }
+                value = loaded
             }
-            if (artworkCache.isMissing(path)) {
-                value = null
-                return@produceState
-            }
-            val loaded = withContext(Dispatchers.IO) { loadArtwork(path, key.sizePx) }
-            if (loaded != null) {
-                artworkCache.put(key, loaded)
-            } else {
-                artworkCache.markMissing(path)
-            }
-            value = loaded
         }
-        if (bitmap != null) {
+        val image = bitmap
+        if (image != null) {
             Image(
-                bitmap = bitmap!!,
+                bitmap = image,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
         } else {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.secondaryContainer),
-            )
+            BentoArtworkPlaceholder(Modifier.fillMaxSize())
         }
     }
 }

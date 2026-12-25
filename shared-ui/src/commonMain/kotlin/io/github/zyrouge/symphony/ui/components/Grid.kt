@@ -57,6 +57,7 @@ import io.github.zyrouge.symphony.ui.theme.bento.BentoSpacing
 import io.github.zyrouge.symphony.ui.theme.bento.BentoTypography
 import io.github.zyrouge.symphony.ui.theme.bento.LocalBentoColorScheme
 import io.github.zyrouge.symphony.ui.theme.bento.LocalBentoColors
+import io.github.zyrouge.symphony.ui.theme.bento.bentoTileOverlay
 
 /** Two pi as a Float, for the seek wave phase. */
 
@@ -151,7 +152,7 @@ fun BentoTile(
     )
     val shape = RoundedCornerShape(radius)
     val overlay = when {
-        hovered || pressed -> fg.copy(alpha = 0.07f)
+        hovered || pressed -> fg.bentoTileOverlay()
         else -> Color.Transparent
     }
     val outline = when (colorScheme) {
@@ -416,10 +417,18 @@ private fun BentoTileChip(text: String) {
     }
 }
 
-/**
- * The shared stat tile body (DESIGN.md 4.1, "Stat"): label on top, value,
- * sub-label at the bottom.
- */
+/** 先为标签和主数字留足行高，再决定副标题能显示几行。 */
+internal fun bentoStatSubLines(geometry: BentoTileGeometry, labelHeight: Dp, valueHeight: Dp): Int {
+    if (!showsTileSubLabel(geometry.sizeClass, geometry.height)) return 0
+    val remaining = geometry.height.dp - bentoTilePaddingDp(geometry.sizeClass) * 2 - labelHeight - valueHeight
+    return when {
+        remaining >= labelHeight * 2 -> 2
+        remaining >= labelHeight -> 1
+        else -> 0
+    }
+}
+
+/** 共享统计卡，窄卡可以按完整项目分行，避免数字和单位拆开。 */
 @Composable
 fun BentoStatContent(
     label: String,
@@ -427,18 +436,15 @@ fun BentoStatContent(
     valueStyle: TextStyle,
     sub: String,
     geometry: BentoTileGeometry,
-    // Room kept free at the end of the bottom line, for a pill in the bottom-right corner.
+    // 为右下角按钮预留的宽度。
     bottomEndInset: Dp = 0.dp,
+    secondarySub: String? = null,
 ) {
     val tileColors = LocalBentoTileContentColors.current
-    // A wide one-row tile (4x1 on phones) has room for the label and value
-    // only; drop the sub line there instead of clipping it.
-    val subFits = with(LocalDensity.current) {
-        val available = geometry.height.dp - bentoTilePaddingDp(geometry.sizeClass) * 2
-        val needed = BentoTypography.secondary.lineHeight.toDp() * 2 + valueStyle.lineHeight.toDp()
-        needed <= available
+    val subLines = with(LocalDensity.current) {
+        bentoStatSubLines(geometry, BentoTypography.secondary.lineHeight.toDp(), valueStyle.lineHeight.toDp())
     }
-    val showSub = showsTileSubLabel(geometry.sizeClass, geometry.height) && subFits
+    val showSub = subLines > 0
     Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.SpaceBetween,
@@ -465,10 +471,15 @@ fun BentoStatContent(
             ),
         )
         if (showSub) {
+            val caption = when {
+                secondarySub == null -> sub
+                subLines == 2 && bottomEndInset > 0.dp -> "$sub\n$secondarySub"
+                else -> "$sub · $secondarySub"
+            }
             BasicText(
-                sub,
+                caption,
                 style = BentoTypography.secondary.copy(color = tileColors.sub),
-                maxLines = 2,
+                maxLines = subLines,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(end = bottomEndInset),
                 // Beside a corner pill the lines are short; they may shrink a little to fit.

@@ -159,9 +159,10 @@ fun HomeView(context: ViewContext) {
             playerHost.open = true
         }
     }
-    // BaseView hosts the player; Home reports what changes the capsule and resets it on leave.
+    // 在组合阶段读取可见性，滚动引起的变化才能触发重组并同步给上层播放器。
+    val suppressCapsule = currentTab == HomePage.ForYou && forYouNowPlayingVisible
     SideEffect {
-        playerHost.capsuleSuppressed = currentTab == HomePage.ForYou && forYouNowPlayingVisible
+        playerHost.capsuleSuppressed = suppressCapsule
         playerHost.hasRail = navigation != HomeNavigation.TABS
     }
     DisposableEffect(Unit) {

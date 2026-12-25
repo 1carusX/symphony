@@ -9,11 +9,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -30,6 +32,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -40,6 +45,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import io.github.zyrouge.symphony.ui.model.UiPlaybackPosition
 import io.github.zyrouge.symphony.ui.model.UiSong
 import io.github.zyrouge.symphony.ui.theme.bento.BentoRadii
@@ -178,9 +184,10 @@ fun ForYouNowPlayingTile(
                             maxLines = 1,
                         )
                     }
-                    Spacer(Modifier.weight(1f))
+                    // 先测量歌手、进度和控制键，标题在剩余空间内靠底换行。
                     Text(
                         song?.title ?: labels.nothingPlaying,
+                        modifier = Modifier.weight(1f).wrapContentHeight(Alignment.Bottom),
                         style = BentoTypography.title.copy(fontFamily = appFontFamily),
                         color = LocalBentoTileContentColors.current.fg,
                         maxLines = if (tall) 2 else 1,
@@ -218,6 +225,11 @@ fun ForYouNowPlayingTile(
     }
 }
 
+internal val nowPlayingBadgeScrim = Color.Black.copy(alpha = 0.55f)
+internal val nowPlayingTextScrim = Color.Black.copy(alpha = 0.61f)
+internal val nowPlayingLabelColor = Color.White
+internal val nowPlayingArtistColor = Color.White.copy(alpha = 0.82f)
+
 /**
  * Now playing content for tiles whose art fills the tile: artwork under a
  * dark gradient, white text, a dark eyebrow pill in the top-left corner.
@@ -239,81 +251,89 @@ private fun NowPlayingBackdropContent(
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         artwork(Modifier.matchParentSize())
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .background(
-                    Brush.verticalGradient(
-                        colorStops = arrayOf(
-                            0f to Color.Black.copy(alpha = 0f),
-                            0.15f to Color.Black.copy(alpha = 0f),
-                            0.45f to Color.Black.copy(alpha = 0.3f),
-                            1f to Color.Black.copy(alpha = 0.8f),
-                        ),
-                    ),
-                ),
-        )
-        Row(
-            modifier = Modifier
-                .padding(start = 14.dp, top = 14.dp)
-                .background(Color.Black.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
-                .padding(start = 10.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            BentoEqualizerGlyph(color = Color.White, playing = isPlaying)
-            Text(
-                labels.nowPlaying,
-                style = BentoTypography.label,
-                color = Color.White,
-                maxLines = 1,
-            )
-        }
+        // 按实际徽标高度留出空间，标题可用的行数由底部内容的剩余高度决定。
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp),
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Spacer(Modifier.weight(1f))
-            Text(
-                song?.title ?: labels.nothingPlaying,
-                style = BentoTypography.display.copy(fontFamily = appFontFamily),
-                color = Color.White,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            song?.artists?.takeIf { it.isNotEmpty() }?.let {
+            Row(
+                modifier = Modifier
+                    .zIndex(1f)
+                    .padding(start = 14.dp, top = 14.dp, bottom = 4.dp)
+                    .background(nowPlayingBadgeScrim, RoundedCornerShape(16.dp))
+                    .padding(start = 10.dp, end = 12.dp, top = 6.dp, bottom = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                BentoEqualizerGlyph(color = nowPlayingLabelColor, playing = isPlaying)
                 Text(
-                    it.joinToString(),
-                    style = BentoTypography.rowTitle,
-                    color = Color.White.copy(alpha = 0.82f),
+                    labels.nowPlaying,
+                    style = BentoTypography.label,
+                    color = nowPlayingLabelColor,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
-            BentoSeekWave(
-                position = position,
-                playing = isPlaying,
-                height = 24.dp,
-                seekable = seekable,
-                timeText = timeText,
-                onSeek = onSeek,
-                accent = Color.White,
-                track = Color.White.copy(alpha = 0.32f),
-            )
-            NowPlayingTransportControls(
-                isPlaying = isPlaying,
-                labels = labels,
-                playButtonSize = 56.dp,
-                playIconSize = 24,
-                accent = Color.White,
-                onAccent = Color.Black,
-                overlay = Color.White,
-                onPrevious = onPrevious,
-                onPlayPause = onPlayPause,
-                onNext = onNext,
-            )
+            Column(
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .fillMaxWidth()
+                    .drawWithCache {
+                        // 遮罩随标题换行和字号上移，标题上方的封面逐渐恢复原色。
+                        val fade = 64.dp.toPx()
+                        val gradient = Brush.verticalGradient(
+                            0f to Color.Transparent,
+                            fade / (size.height + fade) to nowPlayingTextScrim,
+                            1f to Color.Black.copy(alpha = 0.8f),
+                            startY = -fade,
+                            endY = size.height,
+                        )
+                        onDrawBehind {
+                            drawRect(gradient, Offset(0f, -fade), Size(size.width, size.height + fade))
+                        }
+                    }
+                    .padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                Text(
+                    song?.title ?: labels.nothingPlaying,
+                    modifier = Modifier.weight(1f, fill = false),
+                    style = BentoTypography.display.copy(fontFamily = appFontFamily),
+                    color = nowPlayingLabelColor,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                song?.artists?.takeIf { it.isNotEmpty() }?.let {
+                    Text(
+                        it.joinToString(),
+                        style = BentoTypography.rowTitle,
+                        color = nowPlayingArtistColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                BentoSeekWave(
+                    position = position,
+                    playing = isPlaying,
+                    height = 24.dp,
+                    seekable = seekable,
+                    timeText = timeText,
+                    onSeek = onSeek,
+                    accent = Color.White,
+                    track = Color.White.copy(alpha = 0.32f),
+                )
+                NowPlayingTransportControls(
+                    isPlaying = isPlaying,
+                    labels = labels,
+                    playButtonSize = 56.dp,
+                    playIconSize = 24,
+                    accent = Color.White,
+                    onAccent = Color.Black,
+                    overlay = Color.White,
+                    onPrevious = onPrevious,
+                    onPlayPause = onPlayPause,
+                    onNext = onNext,
+                )
+            }
         }
     }
 }

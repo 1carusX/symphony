@@ -21,6 +21,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import io.github.zyrouge.symphony.i18n.Strings
@@ -51,7 +52,7 @@ data class ForYouPageData(
     val songsEnabled: Boolean,
 )
 
-private fun forYouPlacements(gridClass: BentoGridClass) = when (gridClass) {
+internal fun forYouPlacements(gridClass: BentoGridClass) = when (gridClass) {
     BentoGridClass.C4 -> listOf(
         BentoTilePlacement("np", 1, 1, 4, 2),
         BentoTilePlacement("shuffle", 1, 3, 2, 1),
@@ -104,8 +105,9 @@ private fun forYouPlacements(gridClass: BentoGridClass) = when (gridClass) {
         BentoTilePlacement("recent", 5, 1, 4, 2),
         BentoTilePlacement("suggested", 1, 3, 2, 2),
         BentoTilePlacement("shuffle", 3, 3, 1, 1),
-        BentoTilePlacement("stat", 4, 3, 1, 1),
-        BentoTilePlacement("genres", 3, 4, 2, 1),
+        BentoTilePlacement("genres", 4, 3, 1, 1),
+        // 八列布局的单格可能仅有 90 dp，时长与重扫按钮需要两列。
+        BentoTilePlacement("stat", 3, 4, 2, 1),
         BentoTilePlacement("upnext", 5, 3, 2, 2),
         BentoTilePlacement("playlists", 7, 3, 1, 1),
         BentoTilePlacement("folders", 8, 3, 1, 1),
@@ -163,6 +165,7 @@ fun ForYouPage(
     onContentAtEndChanged: (Boolean) -> Unit = {},
     onContentAtTopChanged: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
+    bottomInset: Dp = 16.dp,
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val gridClass = rememberBentoGridClass(maxWidth.value.roundToInt())
@@ -312,7 +315,7 @@ fun ForYouPage(
                 )
             }
         }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(bottomInset))
         }
     }
 }

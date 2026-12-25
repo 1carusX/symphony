@@ -11,6 +11,7 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -41,6 +44,7 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -142,21 +146,16 @@ fun BentoGroupTile(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Text(
-                        subtitle,
-                        style = BentoTypography.secondary,
-                        color = colors.sub,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    GroupSubtitle(subtitle)
                 }
             }
             Box(
                 modifier = Modifier
                     .size(44.dp)
+                    .alpha(if (songs.isNotEmpty()) 1f else 0.4f)
                     .clip(CircleShape)
                     .background(colors.accent)
-                    .combinedClickable(onClick = onPlay),
+                    .combinedClickable(enabled = songs.isNotEmpty(), onClick = onPlay),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
@@ -211,7 +210,39 @@ private fun Modifier.onBentoSecondaryClick(onClick: () -> Unit): Modifier =
                 onClick()
             }
         }
+}
+
+/** 只在横向空间不足时拆开最后一组元数据，避免把时长数字和单位分开。 */
+internal fun groupSubtitleLines(subtitle: String, fits: (String) -> Boolean): List<String> {
+    val separator = " · "
+    val index = subtitle.lastIndexOf(separator)
+    if (index <= 0 || index + separator.length == subtitle.length || fits(subtitle)) {
+        return listOf(subtitle)
     }
+    return listOf(subtitle.take(index), subtitle.drop(index + separator.length))
+}
+
+@Composable
+private fun GroupSubtitle(subtitle: String) {
+    val style = LocalTextStyle.current.merge(BentoTypography.secondary)
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints {
+        val lines = groupSubtitleLines(subtitle) {
+            measurer.measure(it, style, maxLines = 1).size.width <= constraints.maxWidth
+        }
+        Column {
+            lines.forEach { line ->
+                Text(
+                    line,
+                    style = style,
+                    color = LocalBentoColors.current.sub,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -277,7 +308,7 @@ private fun BentoGroupTileRow(
                 style = bentoTabularStyle(BentoTypography.secondary),
                 color = when {
                     playing -> colors.accent
-                    else -> colors.muted
+                    else -> colors.mutedText
                 },
                 maxLines = 1,
                 modifier = Modifier.width(22.dp),
@@ -293,7 +324,7 @@ private fun BentoGroupTileRow(
                 Text(
                     durationText,
                     style = bentoTabularStyle(BentoTypography.secondary),
-                    color = colors.muted,
+                    color = colors.mutedText,
                     maxLines = 1,
                 )
             },
@@ -318,7 +349,7 @@ private fun BentoGroupTileRow(
                         Text(
                             it,
                             style = BentoTypography.secondary,
-                            color = colors.muted,
+                            color = colors.mutedText,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(0.55f, fill = false),
