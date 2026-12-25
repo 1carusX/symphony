@@ -66,6 +66,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -86,6 +88,24 @@ import kotlinx.coroutines.launch
 private const val SHEET_MAX_WIDTH_DP = 560
 private const val CARD_MAX_WIDTH_DP = 480
 private const val CARD_TALL_MAX_HEIGHT_DP = 720
+
+/** 失败提示保留在当前表单内，读屏可获知状态变化，键盘焦点仍留在输入控件。 */
+@Composable
+internal fun BentoSheetError(message: String?) {
+    if (message == null) return
+    val colors = LocalBentoColors.current
+    Text(
+        text = message,
+        color = colors.onTonal,
+        style = BentoTypography.body,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .background(colors.tonal, RoundedCornerShape(BentoRadii.ROW.dp))
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+    )
+}
 
 /** A drag on the sheet header further than this closes it. */
 private const val DRAG_DISMISS_DP = 96
@@ -467,7 +487,7 @@ fun BentoSheetTextField(
                             Text(
                                 placeholder,
                                 style = textStyle,
-                                color = colors.muted,
+                                color = colors.mutedText,
                                 maxLines = 1,
                             )
                         }
@@ -501,7 +521,7 @@ fun BentoSheetCheckRow(
     }
 }
 
-/** Row with a trailing switch (prototype `.op` with `.swt`). */
+/** 整行共用一个开关语义，禁用时保留偏好值且不可通过尾部开关单独切换。 */
 @Composable
 fun BentoSheetSwitchRow(
     title: String,
@@ -509,16 +529,27 @@ fun BentoSheetSwitchRow(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    enabled: Boolean = true,
 ) {
     BentoSheetRowLayout(
         title = title,
         subtitle = subtitle,
         leading = null,
+        enabled = enabled,
         modifier = modifier
             .bentoSheetRowShape()
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
+            .toggleable(
+                value = checked,
+                enabled = enabled,
+                role = Role.Switch,
+                onValueChange = onCheckedChange,
+            ),
     ) {
-        BentoSwitch(checked = checked, onCheckedChange = onCheckedChange)
+        BentoSwitch(
+            checked = checked,
+            onCheckedChange = null,
+            modifier = Modifier.alpha(if (enabled) 1f else 0.55f),
+        )
     }
 }
 
@@ -602,6 +633,7 @@ fun BentoSheetRowLayout(
     subtitle: String?,
     leading: (@Composable () -> Unit)?,
     modifier: Modifier,
+    enabled: Boolean = true,
     trailing: (@Composable () -> Unit)?,
 ) {
     val colors = LocalBentoColors.current
@@ -616,7 +648,7 @@ fun BentoSheetRowLayout(
             Text(
                 title,
                 style = BentoTypography.rowTitle,
-                color = colors.fg,
+                color = if (enabled) colors.fg else colors.sub,
             )
             subtitle?.let {
                 Text(

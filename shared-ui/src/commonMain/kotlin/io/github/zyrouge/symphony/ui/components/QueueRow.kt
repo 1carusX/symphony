@@ -75,7 +75,7 @@ fun QueueRow(
         Text(
             durationText,
             style = bentoTabularStyle(BentoTypography.secondary),
-            color = colors.muted,
+            color = colors.mutedText,
             maxLines = 1,
         )
         Box(

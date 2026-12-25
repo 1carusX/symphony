@@ -693,7 +693,7 @@ private fun HomeRailItemWide(
                 ),
                 color = when {
                     selected -> colors.onTonal
-                    else -> colors.muted
+                    else -> colors.mutedText
                 },
             )
         }

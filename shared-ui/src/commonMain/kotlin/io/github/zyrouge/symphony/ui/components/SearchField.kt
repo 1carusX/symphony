@@ -113,7 +113,7 @@ fun SearchField(
                     Text(
                         if (fits) placeholder else compactPlaceholder,
                         style = BentoTypography.rowTitle,
-                        color = colors.muted,
+                        color = colors.mutedText,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )

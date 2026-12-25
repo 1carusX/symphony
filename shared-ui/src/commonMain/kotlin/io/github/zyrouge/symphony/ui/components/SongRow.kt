@@ -141,7 +141,7 @@ fun SongRow(
             Text(
                 durationText,
                 style = durationStyle,
-                color = colors.muted,
+                color = colors.mutedText,
                 maxLines = 1,
                 textAlign = TextAlign.End,
                 modifier = Modifier.width(52.dp),
@@ -160,7 +160,7 @@ fun SongRow(
                         Text(
                             durationText,
                             style = durationStyle,
-                            color = colors.muted,
+                            color = colors.mutedText,
                             maxLines = 1,
                             textAlign = TextAlign.End,
                         )

@@ -1,5 +1,5 @@
 {
- "description": "Design tokens for the Symphony Bento redesign, read from the interactive prototype on 2026-11-18. Sizes are dp (CSS px in the prototype); type sizes are sp. Colors are HSL formulas where \"h\" is the user-selected primary hue; \"hex\" gives the resolved value for each of the five primary hues (8-digit hex includes alpha). A literal hue (e.g. hsl(0 0% 0%)) resolves to one hex for all hues.",
+ "description": "Design tokens for the Symphony Bento redesign, read from the interactive prototype on 2026-11-18. Sizes are dp (CSS px in the prototype); type sizes are sp. Base colors are HSL formulas where \"h\" is the user-selected primary hue; \"hex\" gives the final value after contrast adjustment for each of the five primary hues (8-digit hex includes alpha). A literal hue (e.g. hsl(0 0% 0%)) resolves to one hex for all hues.",
  "primaryHues": {
   "rose": 345,
   "blue": 215,
@@ -152,8 +152,8 @@
      "hex": {
       "rose": "#9b314b",
       "blue": "#315d9b",
-      "green": "#319b66",
-      "amber": "#9b7431",
+      "green": "#26774e",
+      "amber": "#83622a",
       "violet": "#6f319b"
      }
     },
@@ -171,9 +171,9 @@
      "hsl": "hsl(h 70% 90%)",
      "hex": {
       "rose": "#f7d4dd",
-      "blue": "#d4e3f7",
-      "green": "#d4f7e6",
-      "amber": "#f7ead4",
+      "blue": "#dbe8f8",
+      "green": "#f3fdf8",
+      "amber": "#fdf8ef",
       "violet": "#e8d4f7"
      }
     },
@@ -202,8 +202,8 @@
      "hex": {
       "rose": "#76424f",
       "blue": "#425876",
-      "green": "#42765c",
-      "amber": "#766342",
+      "green": "#3c6f55",
+      "amber": "#73603f",
       "violet": "#604276"
      }
     },
@@ -391,8 +391,8 @@
      "hex": {
       "rose": "#7d2c40",
       "blue": "#2c4d7d",
-      "green": "#2c7d54",
-      "amber": "#7d5f2c",
+      "green": "#23724a",
+      "amber": "#795b29",
       "violet": "#5b2c7d"
      }
     },
@@ -604,8 +604,8 @@
      "hex": {
       "rose": "#7d2c40",
       "blue": "#2c4d7d",
-      "green": "#2c7d54",
-      "amber": "#7d5f2c",
+      "green": "#23724a",
+      "amber": "#795b29",
       "violet": "#5b2c7d"
      }
     },
@@ -799,8 +799,8 @@
      "hex": {
       "rose": "#a6304e",
       "blue": "#3061a6",
-      "green": "#30a66b",
-      "amber": "#a67b30",
+      "green": "#22744b",
+      "amber": "#826126",
       "violet": "#7530a6"
      }
     },
@@ -817,10 +817,10 @@
     "on-accent-sub": {
      "hsl": "hsl(h 60% 90%)",
      "hex": {
-      "rose": "#f5d6de",
-      "blue": "#d6e3f5",
-      "green": "#d6f5e6",
-      "amber": "#f5ead6",
+      "rose": "#f7dde3",
+      "blue": "#e6eef9",
+      "green": "#e8faf1",
+      "amber": "#fcf6ed",
       "violet": "#e8d6f5"
      }
     },
@@ -849,8 +849,8 @@
      "hex": {
       "rose": "#6e4953",
       "blue": "#49596e",
-      "green": "#496e5c",
-      "amber": "#6e6149",
+      "green": "#446a58",
+      "amber": "#6c5f46",
       "violet": "#5f496e"
      }
     },
@@ -1038,8 +1038,8 @@
      "hex": {
       "rose": "#6f2a3b",
       "blue": "#2a476f",
-      "green": "#2a6f4d",
-      "amber": "#6f562a",
+      "green": "#286c4b",
+      "amber": "#6e552a",
       "violet": "#522a6f"
      }
     },
@@ -1245,8 +1245,8 @@
      "hex": {
       "rose": "#6f2a3b",
       "blue": "#2a476f",
-      "green": "#2a6f4d",
-      "amber": "#6f562a",
+      "green": "#286c4b",
+      "amber": "#6e552a",
       "violet": "#522a6f"
      }
     },
@@ -1438,10 +1438,10 @@
     "accent": {
      "hsl": "hsl(h 65% 42%)",
      "hex": {
-      "rose": "#b12548",
-      "blue": "#255fb1",
-      "green": "#25b16b",
-      "amber": "#b17e25",
+      "rose": "#ac2446",
+      "blue": "#245dae",
+      "green": "#197748",
+      "amber": "#855f1c",
       "violet": "#7725b1"
      }
     },
@@ -1458,10 +1458,10 @@
     "on-accent-sub": {
      "hsl": "hsl(h 80% 90%)",
      "hex": {
-      "rose": "#fad1db",
-      "blue": "#d1e2fa",
-      "green": "#d1fae6",
-      "amber": "#faebd1",
+      "rose": "#fbd7df",
+      "blue": "#ddeafb",
+      "green": "#ebfdf4",
+      "amber": "#fdf5e7",
       "violet": "#e9d1fa"
      }
     },
@@ -1490,8 +1490,8 @@
      "hex": {
       "rose": "#793445",
       "blue": "#345179",
-      "green": "#347957",
-      "amber": "#796034",
+      "green": "#2c6f4e",
+      "amber": "#735b2f",
       "violet": "#5c3479"
      }
     },
@@ -1677,10 +1677,10 @@
     "on-accent-sub": {
      "hsl": "hsl(h 55% 32%)",
      "hex": {
-      "rose": "#7e253b",
+      "rose": "#7c243a",
       "blue": "#254a7e",
-      "green": "#257e52",
-      "amber": "#7e5e25",
+      "green": "#1b7146",
+      "amber": "#77571f",
       "violet": "#59257e"
      }
     },
@@ -1689,7 +1689,7 @@
      "hex": {
       "rose": "#7b3244",
       "blue": "#32517b",
-      "green": "#327b57",
+      "green": "#2f7452",
       "amber": "#7b6032",
       "violet": "#5d327b"
      }
@@ -1709,8 +1709,8 @@
      "hex": {
       "rose": "#f4c2cf",
       "blue": "#c2d7f4",
-      "green": "#c2f4db",
-      "amber": "#f4e2c2",
+      "green": "#dffff0",
+      "amber": "#fdf1da",
       "violet": "#dfc2f4"
      }
     },
@@ -1884,10 +1884,10 @@
     "on-accent-sub": {
      "hsl": "hsl(h 55% 32%)",
      "hex": {
-      "rose": "#7e253b",
+      "rose": "#7c243a",
       "blue": "#254a7e",
-      "green": "#257e52",
-      "amber": "#7e5e25",
+      "green": "#1b7146",
+      "amber": "#77571f",
       "violet": "#59257e"
      }
     },
@@ -1896,7 +1896,7 @@
      "hex": {
       "rose": "#7b3244",
       "blue": "#32517b",
-      "green": "#327b57",
+      "green": "#2f7452",
       "amber": "#7b6032",
       "violet": "#5d327b"
      }
@@ -1916,8 +1916,8 @@
      "hex": {
       "rose": "#f4c2cf",
       "blue": "#c2d7f4",
-      "green": "#c2f4db",
-      "amber": "#f4e2c2",
+      "green": "#dffff0",
+      "amber": "#fdf1da",
       "violet": "#dfc2f4"
      }
     },
@@ -2039,7 +2039,7 @@
      "hex": {
       "rose": "#8a0f2e",
       "blue": "#0f428a",
-      "green": "#0f8a4d",
+      "green": "#0d7843",
       "amber": "#8a5d0f",
       "violet": "#570f8a"
      }
@@ -2053,8 +2053,8 @@
      "hex": {
       "rose": "#f3ced7",
       "blue": "#ceddf3",
-      "green": "#cef3e0",
-      "amber": "#f3e5ce",
+      "green": "#f1fbf6",
+      "amber": "#faf5eb",
       "violet": "#e3cef3"
      }
     },

@@ -1,14 +1,11 @@
-// Bento design tokens: color roles (docs/design/bento/tokens.json).
-//
-// The palette tables hold the resolved hex values recorded in tokens.json for
-// each scheme, mode and primary hue; hue-independent formulas repeat their single
-// value. The HSL formulas are kept as comments next to each role.
-// BentoColorRolesTest asserts every value against tokens.json.
+// 色表保留原始 HSL 设计值。预设与壁纸色统一校正对比度，最终色值由 bento-tokens.json 校验。
 
 package io.github.zyrouge.symphony.ui.theme.bento
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
 
 /**
  * Theme mode selection (tokens.json modes).
@@ -71,6 +68,8 @@ data class BentoColors(
     val fg: Color,
     val sub: Color,
     val muted: Color,
+    val mutedText: Color,
+    val destructive: Color,
     val line: Color,
     val track: Color,
     val accent: Color,
@@ -136,11 +135,13 @@ private class BentoShadowLayerTable(
     val color: LongArray,
 )
 
-/**
- * Resolves [BentoColors] from the token tables. The values come straight from
- * tokens.json, so resolving is a cheap lookup; call it once per selection change,
- * not per recomposition.
- */
+/** 卡片悬停和按压时的叠层。渲染和对比度校正共用同一透明度。 */
+internal fun Color.bentoTileOverlay() = copy(alpha = 0.07f)
+
+/** 菜单项在悬停、按压和聚焦时的叠层。 */
+internal fun Color.bentoMenuOverlay() = copy(alpha = 0.08f)
+
+/** 主题变化时解析一次，列表和播放器复用同一套颜色。 */
 object BentoColorRoles {
     fun resolve(
         scheme: BentoColorScheme,
@@ -148,12 +149,7 @@ object BentoColorRoles {
         hue: BentoPrimaryHue,
     ): BentoColors = resolve(scheme, mode) { values -> Color(values[hue.ordinal].toInt()) }
 
-    /**
-     * The roles at any hue, for wallpaper colors. Every hue-dependent token is
-     * `hsl(h s l / a)` with the same s, l and a for all primary hues, so each
-     * role keeps those and takes [hueDegrees]; hue-independent roles are
-     * unchanged.
-     */
+    /** 壁纸取色先替换原始色表的色相，再与预设色共用对比度校正。 */
     fun resolve(
         scheme: BentoColorScheme,
         mode: BentoColorMode,
@@ -166,23 +162,45 @@ object BentoColorRoles {
         role: (LongArray) -> Color,
     ): BentoColors {
         val palette = palettes.getValue(scheme).getValue(mode)
+        val raised = role(palette.raised)
+        val high = role(palette.high)
+        val fg = role(palette.fg)
+        val sub = role(palette.sub)
+        val muted = role(palette.muted)
+        val activeMenu = fg.bentoMenuOverlay().compositeOver(high)
+        val foregroundTarget = if (mode == BentoColorMode.LIGHT) Color.Black else Color.White
+        val onAccent = role(palette.onAccent)
+        val onTonal = role(palette.onTonal)
+        // 强调色还用于悬停行的播放中标题。浅色只压暗必要的按钮底色，保留色相。
+        val accent = role(palette.accent).towards(foregroundTarget) {
+            it.readableOn(raised) && onAccent.readableOn(onAccent.bentoTileOverlay().compositeOver(it))
+        }
+        val tonal = role(palette.tonal).towards(Color.Black) {
+            onTonal.readableOn(onTonal.bentoTileOverlay().compositeOver(it))
+        }
+        // 交互态比静止态的对比度更低，只在需要时将副标题向主标题颜色靠拢。
+        val activeAccent = onAccent.bentoTileOverlay().compositeOver(accent)
+        val activeTonal = onTonal.bentoTileOverlay().compositeOver(tonal)
         return BentoColors(
             bg = role(palette.bg),
             surface = role(palette.surface),
-            raised = role(palette.raised),
-            high = role(palette.high),
+            raised = raised,
+            high = high,
             `float` = role(palette.`float`),
-            fg = role(palette.fg),
-            sub = role(palette.sub),
-            muted = role(palette.muted),
+            fg = fg,
+            sub = sub,
+            muted = muted,
+            // 菜单标题所在的 high 对比度最低。仅校正文案，滚动条和禁用态仍用原色。
+            mutedText = muted.towards(sub) { it.readableOn(high) },
+            destructive = Color(0xFFEF4444).towards(foregroundTarget) { it.readableOn(activeMenu) },
             line = role(palette.line),
             track = role(palette.track),
-            accent = role(palette.accent),
-            onAccent = role(palette.onAccent),
-            onAccentSub = role(palette.onAccentSub),
-            tonal = role(palette.tonal),
-            onTonal = role(palette.onTonal),
-            tonalSub = role(palette.tonalSub),
+            accent = accent,
+            onAccent = onAccent,
+            onAccentSub = role(palette.onAccentSub).towards(onAccent) { it.readableOn(activeAccent) },
+            tonal = tonal,
+            onTonal = onTonal,
+            tonalSub = role(palette.tonalSub).towards(onTonal) { it.readableOn(activeTonal) },
             edge = role(palette.edge),
             scrim = role(palette.scrim),
             shadow = BentoShadow(
@@ -204,6 +222,40 @@ object BentoColorRoles {
                 color = role(phoneSheetShadowColor),
             ),
         )
+    }
+
+    /** 保留封面原来的色相，只校正最亮端，使白色标题在整段渐变上均可读。 */
+    internal fun coverGradientStart(base: Color): Color =
+        base.towards(Color.Black) { Color.White.readableOn(it) }
+
+    private fun Color.readableOn(background: Color): Boolean {
+        val a = luminance()
+        val b = background.luminance()
+        // 为 8 位通道的合成舍入留出余量。
+        return (maxOf(a, b) + 0.05f) / (minOf(a, b) + 0.05f) >= 4.55f
+    }
+
+    /** 在 sRGB 通道上二分找满足对比度的最小改动，8 次覆盖单通道精度。 */
+    private inline fun Color.towards(target: Color, readable: (Color) -> Boolean): Color {
+        if (readable(this)) return this
+        var low = 0f
+        var high = 1f
+        var result = target
+        repeat(8) {
+            val t = (low + high) / 2f
+            val candidate = Color(
+                red = red + (target.red - red) * t,
+                green = green + (target.green - green) * t,
+                blue = blue + (target.blue - blue) * t,
+            )
+            if (readable(candidate)) {
+                result = candidate
+                high = t
+            } else {
+                low = t
+            }
+        }
+        return result
     }
 
     /** Bottom sheet shadow (tokens.json elevation.phoneSheet), shared by all schemes. */
@@ -678,6 +730,3 @@ fun bentoHsl(color: Color): FloatArray {
     }
     return floatArrayOf((hue + 360f) % 360f, saturation, lightness)
 }
-
-/** Fixed destructive red used by menus and destructive actions. */
-val BentoDestructiveColor = Color(0xFFEF4444)

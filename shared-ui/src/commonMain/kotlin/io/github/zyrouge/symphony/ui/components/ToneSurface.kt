@@ -19,6 +19,7 @@ import io.github.zyrouge.symphony.ui.theme.bento.BentoColorScheme
 import io.github.zyrouge.symphony.ui.theme.bento.BentoRadii
 import io.github.zyrouge.symphony.ui.theme.bento.LocalBentoColorScheme
 import io.github.zyrouge.symphony.ui.theme.bento.LocalBentoColors
+import io.github.zyrouge.symphony.ui.theme.bento.bentoTileOverlay
 
 /**
  * A tile-shaped surface in one of the bento tones (DESIGN.md 4.1): tone fill,
@@ -75,7 +76,7 @@ fun BentoToneSurface(
             .background(fill)
             .then(
                 when {
-                    hovered || pressed -> Modifier.background(fg.copy(alpha = 0.07f))
+                    hovered || pressed -> Modifier.background(fg.bentoTileOverlay())
                     else -> Modifier
                 },
             ),

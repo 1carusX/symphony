@@ -32,11 +32,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import io.github.zyrouge.symphony.ui.theme.bento.BentoDestructiveColor
 import io.github.zyrouge.symphony.ui.theme.bento.BentoRadii
 import io.github.zyrouge.symphony.ui.theme.bento.BentoSizes
 import io.github.zyrouge.symphony.ui.theme.bento.BentoTypography
 import io.github.zyrouge.symphony.ui.theme.bento.LocalBentoColors
+import io.github.zyrouge.symphony.ui.theme.bento.bentoMenuOverlay
 
 /**
  * A menu item (DESIGN.md 4.5): 48 dp, radius 16, a 22 dp icon in `sub`, the
@@ -61,11 +61,11 @@ fun BentoMenuItem(
     val pressed by interactionSource.collectIsPressedAsState()
     val focused by interactionSource.collectIsFocusedAsState()
     val labelColor = when {
-        destructive -> BentoDestructiveColor
+        destructive -> colors.destructive
         else -> colors.fg
     }
     val iconColor = when {
-        destructive -> BentoDestructiveColor
+        destructive -> colors.destructive
         else -> colors.sub
     }
 
@@ -76,7 +76,7 @@ fun BentoMenuItem(
             .clip(RoundedCornerShape(BentoRadii.ROW.dp))
             .background(
                 when {
-                    hovered || pressed || focused -> colors.fg.copy(alpha = 0.08f)
+                    hovered || pressed || focused -> colors.fg.bentoMenuOverlay()
                     else -> Color.Transparent
                 },
             )
@@ -120,7 +120,7 @@ fun BentoMenuItem(
                         }
                     }
                     trailingIcon?.let {
-                        Icon(it, null, tint = colors.muted, modifier = Modifier.size(20.dp))
+                        Icon(it, null, tint = colors.mutedText, modifier = Modifier.size(20.dp))
                     }
                 }
             }

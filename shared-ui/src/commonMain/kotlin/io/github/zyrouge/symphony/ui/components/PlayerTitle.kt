@@ -73,7 +73,7 @@ fun BentoPlayerTitle(
                             fontFamily = appFontFamily,
                         ),
                     ),
-                    color = colors.muted,
+                    color = colors.mutedText,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = PLAYER_FORMAT_LINE_TOP_PADDING_DP.dp),

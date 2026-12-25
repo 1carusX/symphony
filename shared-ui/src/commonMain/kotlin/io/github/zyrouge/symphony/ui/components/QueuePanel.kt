@@ -80,7 +80,7 @@ fun BentoPlayerQueue(
                 Text(
                     countLabel,
                     style = BentoTypography.secondary,
-                    color = colors.muted,
+                    color = colors.mutedText,
                 )
             }
             if (onSaveQueue != null) {
@@ -107,7 +107,7 @@ fun BentoPlayerQueue(
                 Text(
                     endOfQueueLabel,
                     style = BentoTypography.body,
-                    color = colors.muted,
+                    color = colors.mutedText,
                 )
             }
         } else {

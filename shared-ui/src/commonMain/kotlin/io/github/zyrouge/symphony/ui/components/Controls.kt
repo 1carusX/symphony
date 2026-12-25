@@ -30,10 +30,11 @@ import io.github.zyrouge.symphony.ui.theme.bento.BentoRadii
 import io.github.zyrouge.symphony.ui.theme.bento.BentoTypography
 import io.github.zyrouge.symphony.ui.theme.bento.LocalBentoColors
 
+/** 置于可切换的整行内时传入空回调，只绘制开关，避免出现两个可点击区域。 */
 @Composable
 fun BentoSwitch(
     checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
+    onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalBentoColors.current
@@ -44,7 +45,10 @@ fun BentoSwitch(
             .background(
                 if (checked) colors.accent else colors.muted.copy(alpha = 0.28f),
             )
-            .clickable { onCheckedChange(!checked) }
+            .then(
+                if (onCheckedChange == null) Modifier
+                else Modifier.clickable { onCheckedChange(!checked) },
+            )
             .padding(horizontal = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = if (checked) Arrangement.End else Arrangement.Start,
@@ -101,7 +105,7 @@ fun BentoTextField(
                 Text(
                     label,
                     style = BentoTypography.secondary,
-                    color = colors.muted,
+                    color = colors.mutedText,
                 )
             }
             inner()

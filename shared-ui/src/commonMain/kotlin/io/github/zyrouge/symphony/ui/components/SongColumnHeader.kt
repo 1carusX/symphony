@@ -51,7 +51,7 @@ fun BentoSongColumnHeader(
         Text(
             upperTitle,
             style = style,
-            color = colors.muted,
+            color = colors.mutedText,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(2f),
@@ -59,7 +59,7 @@ fun BentoSongColumnHeader(
         Text(
             upperArtist,
             style = style,
-            color = colors.muted,
+            color = colors.mutedText,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1.3f),
@@ -67,7 +67,7 @@ fun BentoSongColumnHeader(
         Text(
             upperAlbum,
             style = style,
-            color = colors.muted,
+            color = colors.mutedText,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1.5f),
@@ -75,7 +75,7 @@ fun BentoSongColumnHeader(
         Text(
             upperDuration,
             style = style,
-            color = colors.muted,
+            color = colors.mutedText,
             maxLines = 1,
             textAlign = TextAlign.End,
             modifier = Modifier.width(52.dp),

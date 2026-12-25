@@ -70,7 +70,7 @@ fun <T> BentoSortMenu(
                     Text(
                         title,
                         style = BentoTypography.secondary.copy(fontWeight = FontWeight.Bold),
-                        color = colors.muted,
+                        color = colors.mutedText,
                         maxLines = 1,
                         modifier = Modifier.padding(start = 12.dp, top = 6.dp, bottom = 8.dp),
                     )

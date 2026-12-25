@@ -348,7 +348,7 @@ private fun BentoSearchResultsEmpty(t: Strings) {
         Text(
             t.NoSongsMatchSearch,
             style = BentoTypography.rowTitle.copy(fontWeight = FontWeight.Normal),
-            color = colors.muted,
+            color = colors.mutedText,
             textAlign = TextAlign.Center,
         )
     }
