@@ -1,32 +1,27 @@
 package io.github.zyrouge.symphony.ui.view
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
-import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import io.github.zyrouge.symphony.ui.adapters.ResolvedPlaylist
+import io.github.zyrouge.symphony.ui.components.BentoMoreButton
 import io.github.zyrouge.symphony.ui.components.PlaylistDropdownMenu
 import io.github.zyrouge.symphony.ui.components.PlaylistManageSongsDialog
 import io.github.zyrouge.symphony.ui.helpers.LocalGrooveVersion
 import io.github.zyrouge.symphony.ui.helpers.ViewContext
-import io.github.zyrouge.symphony.ui.theme.ThemeColors
 import io.github.zyrouge.symphony.ui.view.detail.DetailAlbumsTile
 import io.github.zyrouge.symphony.ui.view.detail.DetailIconCoverTile
 import io.github.zyrouge.symphony.ui.view.detail.DetailMosaicCoverTile
 import io.github.zyrouge.symphony.ui.view.detail.detailAlbumsOf
 import io.github.zyrouge.symphony.ui.view.detail.detailAlbumsRowSpan
-import io.github.zyrouge.symphony.utils.mutate
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -40,18 +35,11 @@ data class PlaylistViewRoute(val playlistId: String)
  */
 @Composable
 fun PlaylistView(context: ViewContext, route: PlaylistViewRoute) {
-    var updateCounter by remember { mutableStateOf(0) }
+    var updateCounter by remember { mutableIntStateOf(0) }
     val playlists by context.symphony.groove.playlist.all.collectAsState()
     val grooveVersion = LocalGrooveVersion.current
-    val playlist by remember(playlists, updateCounter, grooveVersion) {
-        derivedStateOf { context.symphony.groove.playlist.get(route.playlistId) }
-    }
-    val songIds by remember(playlist, grooveVersion) {
-        derivedStateOf { playlist?.getSongIds(context.symphony) ?: emptyList() }
-    }
-    val albums = remember(songIds, grooveVersion) { detailAlbumsOf(context, songIds) }
-    val isFavoritesPlaylist = remember(playlist) {
-        playlist?.let { context.symphony.groove.playlist.isFavoritesPlaylist(it) } == true
+    val entry = remember(route.playlistId, playlists, updateCounter, grooveVersion) {
+        context.symphony.groove.playlist.get(route.playlistId)?.let { ResolvedPlaylist(it, context.symphony) }
     }
     var showOptionsMenu by remember { mutableStateOf(false) }
     var showSongsPicker by remember { mutableStateOf(false) }
@@ -60,8 +48,7 @@ fun PlaylistView(context: ViewContext, route: PlaylistViewRoute) {
         updateCounter = if (updateCounter > 25) 0 else updateCounter + 1
     }
 
-    val value = playlist
-    if (value == null) {
+    if (entry == null) {
         BentoCollectionUnknownPage(
             label = context.symphony.t.Playlist,
             message = context.symphony.t.UnknownPlaylistX(route.playlistId),
@@ -70,14 +57,19 @@ fun PlaylistView(context: ViewContext, route: PlaylistViewRoute) {
         )
         return
     }
-    // M3U playlists are re-read from their file on every scan, so edits here would be lost.
+    val value = entry.playlist
+    val songIds = entry.songIds
+    val albums = remember(entry) { detailAlbumsOf(context, songIds) }
+    val isFavoritesPlaylist = context.symphony.groove.playlist.isFavoritesPlaylist(value)
+    // 每次重扫都会重新读取文件型歌单，因此只编辑应用内歌单。
     val isEditable = value.isNotLocal
 
     BentoCollectionPage(
         context = context,
         label = context.symphony.t.Playlist,
-        title = value.title,
+        title = entry.title,
         songIds = songIds,
+        savedSongCount = value.numberOfTracks,
         onBack = { context.navController.popBackStack() },
         sortByEntry = context.symphony.settings.lastUsedPlaylistSongsSortBy,
         sortReverseEntry = context.symphony.settings.lastUsedPlaylistSongsSortReverse,
@@ -90,11 +82,11 @@ fun PlaylistView(context: ViewContext, route: PlaylistViewRoute) {
             }
         },
         trailingMenu = {
-            IconButton(onClick = { showOptionsMenu = true }) {
-                Icon(Icons.Filled.MoreVert, null)
+            Box {
+                BentoMoreButton(context.symphony.t.More, onClick = { showOptionsMenu = true })
                 PlaylistDropdownMenu(
                     context,
-                    value,
+                    entry,
                     expanded = showOptionsMenu,
                     onSongsChanged = { incrementUpdateCounter() },
                     onRename = { incrementUpdateCounter() },
@@ -121,39 +113,23 @@ fun PlaylistView(context: ViewContext, route: PlaylistViewRoute) {
 
             else -> null
         },
-        rowMenuExtra = when {
-            !isEditable || isFavoritesPlaylist -> null
-            else -> {
-                { song, dismiss ->
-                    DropdownMenuItem(
-                        leadingIcon = {
-                            Icon(
-                                Icons.Filled.DeleteForever,
-                                null,
-                                tint = ThemeColors.Red,
-                            )
-                        },
-                        text = { Text(context.symphony.t.RemoveFromPlaylist) },
-                        onClick = {
-                            dismiss()
-                            context.symphony.groove.playlist.update(
-                                value.id,
-                                songIds.mutate { remove(song.id) },
-                            )
-                            incrementUpdateCounter()
-                        },
-                    )
-                }
+        onRemoveFromPlaylist = if (isEditable && !isFavoritesPlaylist) {
+            { displayedIds, index, reversed ->
+                context.symphony.groove.playlist.removeSong(value, displayedIds, index, reversed)
+                incrementUpdateCounter()
             }
+        } else {
+            null
         },
     )
 
     if (showSongsPicker) {
         PlaylistManageSongsDialog(
             context,
-            selectedSongIds = value.getSongIds(context.symphony),
+            entry = entry,
+            onDismiss = { showSongsPicker = false },
             onDone = {
-                context.symphony.groove.playlist.update(value.id, it)
+                context.symphony.groove.playlist.update(value, it)
                 incrementUpdateCounter()
                 showSongsPicker = false
             },

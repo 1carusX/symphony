@@ -16,8 +16,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import io.github.zyrouge.symphony.services.groove.repositories.SongRepository
+import io.github.zyrouge.symphony.ui.adapters.ResolvedPlaylist
 import io.github.zyrouge.symphony.ui.adapters.toUiAlbum
 import io.github.zyrouge.symphony.ui.adapters.toUiSong
 import io.github.zyrouge.symphony.ui.components.ForYouMix
@@ -25,6 +27,8 @@ import io.github.zyrouge.symphony.ui.components.ForYouPage
 import io.github.zyrouge.symphony.ui.components.ForYouPageData
 import io.github.zyrouge.symphony.ui.components.ForYouUpNextEntry
 import io.github.zyrouge.symphony.ui.components.IconTextBody
+import io.github.zyrouge.symphony.ui.components.bentoBottomInset
+import io.github.zyrouge.symphony.ui.helpers.LocalGrooveVersion
 import io.github.zyrouge.symphony.ui.helpers.ViewContext
 import io.github.zyrouge.symphony.ui.helpers.libraryRescanAction
 import io.github.zyrouge.symphony.ui.helpers.rememberGrooveFolderCount
@@ -122,10 +126,10 @@ fun ForYouView(
                     songIds.sumOf { context.symphony.groove.song.get(it)?.duration ?: 0L }
                 }
             }
-            val mixPlaylist by remember(playlistIds) {
-                derivedStateOf {
-                    playlistIds.firstOrNull()?.let { context.symphony.groove.playlist.get(it) }
-                }
+            val mixPlaylist = remember(playlistIds, LocalGrooveVersion.current) {
+                playlistIds.firstOrNull()
+                    ?.let { context.symphony.groove.playlist.get(it) }
+                    ?.let { ResolvedPlaylist(it, context.symphony) }
             }
             val upNext by remember(queue, queueIndex) {
                 derivedStateOf {
@@ -158,10 +162,10 @@ fun ForYouView(
                     suggestedAlbums = suggestedAlbums.map { it.toUiAlbum() },
                     suggestedArtists = suggestedArtists,
                     upNext = upNextEntries,
-                    mix = mixPlaylist?.let { playlist ->
+                    mix = mixPlaylist?.let { entry ->
                         ForYouMix(
-                            title = playlist.title,
-                            sub = t.Playlist + " · " + t.XSongs(playlist.numberOfTracks.toString()),
+                            title = entry.title,
+                            sub = t.Playlist + " · " + t.XSongs(entry.countValue),
                         )
                     },
                     songsEnabled = !songsIsUpdating,
@@ -220,11 +224,12 @@ fun ForYouView(
                     context.navController.navigate(ArtistViewRoute(artistName))
                 },
                 onOpenMix = {
-                    mixPlaylist?.let { context.navController.navigate(PlaylistViewRoute(it.id)) }
+                    mixPlaylist?.let { context.navController.navigate(PlaylistViewRoute(it.playlist.id)) }
                 },
                 onJumpQueue = { position -> context.symphony.radio.jumpTo(position) },
                 onContentAtEndChanged = { contentAtEnd.value = it },
                 onContentAtTopChanged = { contentAtTop.value = it },
+                bottomInset = bentoBottomInset(16.dp),
             )
         }
     }

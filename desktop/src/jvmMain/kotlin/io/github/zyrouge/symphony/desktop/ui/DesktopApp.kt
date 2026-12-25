@@ -2,8 +2,10 @@ package io.github.zyrouge.symphony.desktop.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,7 +18,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -24,7 +25,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -57,8 +57,11 @@ import io.github.zyrouge.symphony.desktop.library.DesktopLibrary
 import io.github.zyrouge.symphony.desktop.library.DesktopPlaylistStore
 import io.github.zyrouge.symphony.desktop.ui.adapters.DesktopUiApp
 import io.github.zyrouge.symphony.desktop.ui.DesktopSettingsStore
+import io.github.zyrouge.symphony.desktop.ui.adapters.availableSongs
+import io.github.zyrouge.symphony.desktop.ui.adapters.desktopSummary
 import io.github.zyrouge.symphony.desktop.ui.adapters.toUiAlbums
 import io.github.zyrouge.symphony.i18n.Strings
+import io.github.zyrouge.symphony.services.groove.playlistSourceIndex
 import io.github.zyrouge.symphony.i18n.rememberStrings
 import io.github.zyrouge.symphony.services.locales.localeNativeName
 import io.github.zyrouge.symphony.services.locales.localeTag
@@ -85,19 +88,18 @@ import io.github.zyrouge.symphony.ui.components.ForYouPageData
 import io.github.zyrouge.symphony.ui.components.ForYouUpNextEntry
 import io.github.zyrouge.symphony.ui.model.UiPlaybackPosition
 import io.github.zyrouge.symphony.ui.components.BentoGroupedTileColumns
+import io.github.zyrouge.symphony.ui.components.BentoArtworkPlaceholder
 import io.github.zyrouge.symphony.ui.components.BentoMediaCard
 import io.github.zyrouge.symphony.ui.components.BentoMenu
-import io.github.zyrouge.symphony.ui.components.BentoNewPlaylistDialog
 import io.github.zyrouge.symphony.ui.components.BentoTile
 import io.github.zyrouge.symphony.ui.components.BentoTilePlacement
 import io.github.zyrouge.symphony.ui.components.BentoTileTone
 import io.github.zyrouge.symphony.ui.components.ForYouLibraryStatTile
 import io.github.zyrouge.symphony.ui.components.SettingsRootPage
 import io.github.zyrouge.symphony.ui.components.SettingsShortcut
+import io.github.zyrouge.symphony.ui.components.BentoRemoveFromPlaylistMenuItem
 import io.github.zyrouge.symphony.ui.components.BentoSheetButton
-import io.github.zyrouge.symphony.ui.components.BentoSheetCheckRow
 import io.github.zyrouge.symphony.ui.components.BentoSheetDialog
-import io.github.zyrouge.symphony.ui.components.BentoMenuItem
 import io.github.zyrouge.symphony.ui.components.BentoSongsPage
 import io.github.zyrouge.symphony.ui.components.PlayerMode
 import io.github.zyrouge.symphony.ui.components.QueueEntry
@@ -135,6 +137,7 @@ import io.github.zyrouge.symphony.ui.view.player.PlayerStage
 import io.github.zyrouge.symphony.ui.view.DetailSideTile
 import io.github.zyrouge.symphony.ui.view.detail.DetailChip
 import io.github.zyrouge.symphony.ui.view.detail.DetailChipsTile
+import io.github.zyrouge.symphony.ui.view.detail.DetailIconCoverTile
 import io.github.zyrouge.symphony.ui.view.detail.DetailImageCoverTile
 import io.github.zyrouge.symphony.ui.view.detail.DetailMosaicCoverTile
 import io.github.zyrouge.symphony.ui.view.detail.DetailPerson
@@ -237,6 +240,7 @@ internal fun DesktopApp(
     val loopMode by uiApp.playback.loopMode.collectAsState()
     val shuffleEnabled by uiApp.playback.shuffleEnabled.collectAsState()
 
+    val libraryRoot by uiApp.session.root.collectAsState()
     val status = remember { mutableStateOf("Choose a folder to load your music") }
     var sortBy by remember { mutableStateOf(UiSongSort.TITLE) }
     var sortReverse by remember { mutableStateOf(false) }
@@ -246,9 +250,7 @@ internal fun DesktopApp(
     var browseTab by remember { mutableStateOf(DesktopTab.SONGS) }
     var detail by remember { mutableStateOf<DesktopDetail?>(null) }
     var volume by remember { mutableStateOf(80) }
-    var showNewPlaylist by remember { mutableStateOf(false) }
-    var songPickerPlaylistId by remember { mutableStateOf<String?>(null) }
-    var songPickerSelection by remember { mutableStateOf<Set<String>>(emptySet()) }
+    var playlistAction by remember { mutableStateOf<PlaylistAction?>(null) }
     var showSettings by remember { mutableStateOf(false) }
     var playerOpen by remember { mutableStateOf(false) }
     var playerStage by remember { mutableStateOf(BentoPlayerStage.COVER) }
@@ -265,12 +267,13 @@ internal fun DesktopApp(
             value = System.currentTimeMillis()
         }
     }
-    val currentSong = queue.getOrNull(queueIndex)?.let { id -> songs.firstOrNull { it.id == id } }
+    val songsById = remember(songs) { songs.associateBy { it.id } }
+    val currentSong = queue.getOrNull(queueIndex)?.let(songsById::get)
     val playingSongId = currentSong?.id
     val queueEntries = remember(queue, queueIndex, songs) {
         queue.mapIndexedNotNull { index, id ->
             if (index > queueIndex) {
-                songs.firstOrNull { it.id == id }?.let { QueueEntry(index, it) }
+                songsById[id]?.let { QueueEntry(index, it) }
             } else {
                 null
             }
@@ -332,6 +335,8 @@ internal fun DesktopApp(
     }
 
     fun playQueue(entries: List<UiSong>, startIndex: Int = 0, shuffle: Boolean = false) {
+        // 空歌单或全部失联时保留原队列，底层收到空列表会停止播放。
+        if (entries.isEmpty()) return
         uiApp.playback.playQueue(entries.map { it.id }, startIndex = startIndex, shuffle = shuffle)
     }
 
@@ -521,37 +526,28 @@ internal fun DesktopApp(
                         when {
                             detail != null -> DesktopCollectionDetail(
                                 detail = detail!!,
-                                allSongs = songs,
+                                songsById = songsById,
                                 playlists = playlists,
                                 strings = strings,
-                                playingSongId = playingSongId,
+                                playingQueue = uiApp.playback.originalQueue.collectAsState().value,
+                                playingIndex = uiApp.playback.originalIndex.collectAsState().value,
                                 isPlaying = isPlaying,
                                 onBack = { detail = null },
                                 onPlayAll = { entries -> playQueue(entries) },
                                 onShuffleAll = { entries -> playQueue(entries, shuffle = true) },
                                 onQueue = { entries -> uiApp.playback.enqueue(entries.map { it.id }) },
-                                onSongClick = { song, entries ->
-                                    playQueue(
-                                        entries,
-                                        startIndex = entries.indexOfFirst { it.id == song.id }
-                                            .coerceAtLeast(0),
-                                    )
-                                },
+                                onSongClick = { index, entries -> playQueue(entries, startIndex = index) },
                                 onArtistClick = { name -> detail = DesktopDetail.Artist(name) },
                                 onGenreClick = { name -> detail = DesktopDetail.Genre(name) },
-                                onEditSongs = { playlist ->
-                                    songPickerPlaylistId = playlist.id
-                                    songPickerSelection = playlist.trackIds.toSet()
-                                },
-                                onDeletePlaylist = { playlistId ->
-                                    uiApp.library.deletePlaylist(playlistId)
-                                    detail = null
-                                },
-                                onRemoveSong = { playlist, song ->
-                                    uiApp.library.updatePlaylistSongs(
-                                        playlist.id,
-                                        playlist.trackIds.filterNot { it == song.id },
-                                    )
+                                onPlaylistAction = { playlistAction = it },
+                                onRemoveSong = { playlist, index ->
+                                    val updated = playlist.trackIds.toMutableList().apply { removeAt(index) }
+                                    if (!uiApp.library.updatePlaylistSongs(playlist.id, updated)) {
+                                        playlistAction = PlaylistAction.Result(
+                                            title = playlist.title,
+                                            detail = strings.PlaylistSaveFailed,
+                                        )
+                                    }
                                 },
                             )
 
@@ -627,11 +623,10 @@ internal fun DesktopApp(
                                                 }
                                             },
                                         mix = playlists.firstOrNull()?.let { playlist ->
+                                            val summary = playlist.rememberSummary(songsById)
                                             ForYouMix(
                                                 title = playlist.title,
-                                                sub = strings.Playlist + " · " + strings.XSongs(
-                                                    playlist.trackCount.toString(),
-                                                ),
+                                                sub = strings.Playlist + " · " + strings.XSongs(summary.countValue),
                                             )
                                         },
                                         songsEnabled = true,
@@ -793,9 +788,10 @@ internal fun DesktopApp(
 
                                 DesktopTab.PLAYLISTS -> DesktopPlaylistsGrid(
                                     playlists = playlists,
-                                    songs = songs,
+                                    songsById = songsById,
                                     strings = strings,
-                                    onCreate = { showNewPlaylist = true },
+                                    onCreate = { playlistAction = PlaylistAction.Create(emptyList()) },
+                                    onImport = { playlistAction = PlaylistAction.Import },
                                     onOpen = {
                                         detail = DesktopDetail.Playlist(it.id, it.title)
                                     },
@@ -892,25 +888,17 @@ internal fun DesktopApp(
                     onOpenFolders = { chooseFolder() },
                 )
             }
-            DesktopPlaylistDialogs(
-                strings = strings,
-                songs = songs,
-                showNewPlaylist = showNewPlaylist,
-                onCreatePlaylist = { title ->
-                    uiApp.library.createPlaylist(title, emptyList())
-                    showNewPlaylist = false
-                },
-                onDismissNewPlaylist = { showNewPlaylist = false },
-                playlist = songPickerPlaylistId?.let { id ->
-                    playlists.firstOrNull { it.id == id }
-                },
-                selection = songPickerSelection,
-                onSelectionChange = { songPickerSelection = it },
-                onApplySelection = { id, ids ->
-                    uiApp.library.updatePlaylistSongs(id, ids)
-                    songPickerPlaylistId = null
-                },
-            )
+            playlistAction?.let { action ->
+                DesktopPlaylistDialogs(
+                    action = action,
+                    strings = strings,
+                    library = uiApp.library,
+                    root = libraryRoot,
+                    songs = songsById,
+                    onChange = { playlistAction = it },
+                    onDeleted = { detail = null },
+                )
+            }
             if (showSettings) {
                 DesktopSettingsDialog(
                     strings = strings,
@@ -1266,16 +1254,26 @@ private fun DesktopGenresGrid(
 }
 
 @Composable
+private fun UiPlaylist.rememberSummary(songsById: Map<String, UiSong>) =
+    remember(trackIds, songsById) { desktopSummary(songsById) }
+
+@Composable
 private fun DesktopPlaylistsGrid(
     playlists: List<UiPlaylist>,
-    songs: List<UiSong>,
+    songsById: Map<String, UiSong>,
     strings: Strings,
     onCreate: () -> Unit,
+    onImport: () -> Unit,
     onOpen: (UiPlaylist) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        Row(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             BentoSheetButton(label = strings.NewPlaylist, onClick = onCreate)
+            BentoSheetButton(label = strings.ImportPlaylist, onClick = onImport)
         }
         val sorted = remember(playlists) { playlists.sortedBy { it.title.lowercase() } }
         BentoGroupedTileColumns(
@@ -1283,66 +1281,15 @@ private fun DesktopPlaylistsGrid(
             entryHeightDp = { 180f },
             modifier = Modifier.fillMaxSize(),
         ) { playlist, _ ->
-            val firstTrack = playlist.trackIds.firstOrNull()
+            val summary = playlist.rememberSummary(songsById)
             DesktopBrowseCard(
                 title = playlist.title,
-                subtitle = strings.XSongs(playlist.trackCount.toString()),
+                subtitle = strings.XSongs(summary.countValue),
                 round = false,
                 height = 180.dp,
-                artPath = remember(firstTrack, songs) {
-                    songs.firstOrNull { it.id == firstTrack }?.path?.let(Path::of)
-                },
+                artPath = summary.coverPath,
                 onClick = { onOpen(playlist) },
             )
-        }
-    }
-}
-
-@Composable
-private fun DesktopPlaylistDialogs(
-    strings: Strings,
-    songs: List<UiSong>,
-    showNewPlaylist: Boolean,
-    onCreatePlaylist: (String) -> Unit,
-    onDismissNewPlaylist: () -> Unit,
-    playlist: UiPlaylist?,
-    selection: Set<String>,
-    onSelectionChange: (Set<String>) -> Unit,
-    onApplySelection: (String, List<String>) -> Unit,
-) {
-    CompositionLocalProvider(LocalStrings provides strings) {
-        if (showNewPlaylist) {
-            BentoNewPlaylistDialog(
-                strings = strings,
-                onCreate = onCreatePlaylist,
-                onDismissRequest = onDismissNewPlaylist,
-            )
-        }
-        if (playlist != null) {
-            BentoSheetDialog(
-                title = strings.AddSongs,
-                onDismissRequest = {
-                    onApplySelection(playlist.id, selection.toList())
-                },
-            ) {
-                LazyColumn(modifier = Modifier.height(420.dp)) {
-                    items(songs, key = { it.id }) { song ->
-                        BentoSheetCheckRow(
-                            title = song.title,
-                            subtitle = song.artists.joinToString(),
-                            checked = song.id in selection,
-                            onCheckedChange = { checked ->
-                                onSelectionChange(
-                                    when {
-                                        checked -> selection + song.id
-                                        else -> selection - song.id
-                                    },
-                                )
-                            },
-                        )
-                    }
-                }
-            }
         }
     }
 }
@@ -1384,7 +1331,6 @@ private fun DesktopBrowseCard(
     onClick: () -> Unit,
     height: Dp = 240.dp,
 ) {
-    val colors = LocalBentoColors.current
     BentoMediaCard(
         title = title,
         subtitle = subtitle,
@@ -1392,7 +1338,7 @@ private fun DesktopBrowseCard(
             if (artPath != null) {
                 DesktopArtwork(artPath, modifier)
             } else {
-                Box(modifier.background(colors.raised))
+                BentoArtworkPlaceholder(modifier)
             }
         },
         onClick = onClick,
@@ -1404,27 +1350,30 @@ private fun DesktopBrowseCard(
 @Composable
 private fun DesktopCollectionDetail(
     detail: DesktopDetail,
-    allSongs: List<UiSong>,
+    songsById: Map<String, UiSong>,
     playlists: List<UiPlaylist>,
     strings: Strings,
-    playingSongId: String?,
+    playingQueue: List<String>,
+    playingIndex: Int,
     isPlaying: Boolean,
     onBack: () -> Unit,
     onPlayAll: (List<UiSong>) -> Unit,
     onShuffleAll: (List<UiSong>) -> Unit,
     onQueue: (List<UiSong>) -> Unit,
-    onSongClick: (UiSong, List<UiSong>) -> Unit,
+    onSongClick: (Int, List<UiSong>) -> Unit,
     onArtistClick: (String) -> Unit,
     onGenreClick: (String) -> Unit,
-    onEditSongs: (UiPlaylist) -> Unit,
-    onDeletePlaylist: (String) -> Unit,
-    onRemoveSong: (UiPlaylist, UiSong) -> Unit,
+    onPlaylistAction: (PlaylistAction) -> Unit,
+    onRemoveSong: (UiPlaylist, Int) -> Unit,
 ) {
-    val playlist = (detail as? DesktopDetail.Playlist)?.let { value ->
-        playlists.firstOrNull { it.id == value.id }
+    val playlist = remember(detail, playlists) {
+        if (detail is DesktopDetail.Playlist) playlists.firstOrNull { it.id == detail.id } else null
     }
-    val songs = remember(detail, allSongs, playlists) {
-        detailSongsOf(detail, allSongs, playlists)
+    val songs = remember(detail, songsById, playlist?.trackIds) {
+        detailSongsOf(detail, songsById, playlist)
+    }
+    val displayedIds = remember(playlist, songs) {
+        if (playlist == null) emptyList() else songs.map { it.id }
     }
     val coverPath = remember(detail, songs) {
         songs.firstOrNull()?.path?.let(Path::of)
@@ -1434,7 +1383,7 @@ private fun DesktopCollectionDetail(
         is DesktopDetail.Artist -> detail.name
         is DesktopDetail.Genre -> detail.name
         is DesktopDetail.Folder -> detail.name
-        is DesktopDetail.Playlist -> detail.title
+        is DesktopDetail.Playlist -> playlist?.title ?: detail.title
     }
     val label = when (detail) {
         is DesktopDetail.Album -> strings.Album
@@ -1483,19 +1432,14 @@ private fun DesktopCollectionDetail(
                                     DetailPerson(
                                         name = name,
                                         artwork = { modifier ->
-                                            val path = allSongs
+                                            val path = songsById.values
                                                 .firstOrNull { it.artists.contains(name) }
                                                 ?.path
                                                 ?.let(Path::of)
                                             if (path != null) {
                                                 DesktopArtwork(path, modifier)
                                             } else {
-                                                Box(
-                                                    modifier.background(
-                                                        MaterialTheme.colorScheme
-                                                            .secondaryContainer,
-                                                    ),
-                                                )
+                                                BentoArtworkPlaceholder(modifier)
                                             }
                                         },
                                         onClick = { onArtistClick(name) },
@@ -1514,23 +1458,24 @@ private fun DesktopCollectionDetail(
         label = label,
         title = title,
         songs = songs,
+        savedSongCount = playlist?.trackCount ?: songs.size,
         t = strings,
         onBack = onBack,
         emptyMessage = strings.DamnThisIsSoEmpty,
         cover = { geometry ->
             when {
-                detail is DesktopDetail.Playlist && songs.isNotEmpty() -> {
+                detail is DesktopDetail.Playlist && songs.isEmpty() -> {
+                    DetailIconCoverTile(Icons.AutoMirrored.Rounded.QueueMusic, geometry)
+                }
+
+                detail is DesktopDetail.Playlist -> {
                     val artworks = List<@Composable (Modifier) -> Unit>(4) { index ->
                         val song = songs.getOrNull(index)
                         val slot: @Composable (Modifier) -> Unit = { modifier ->
                             if (song != null) {
                                 DesktopArtwork(Path.of(song.path), modifier)
                             } else {
-                                Box(
-                                    modifier.background(
-                                        MaterialTheme.colorScheme.secondaryContainer,
-                                    ),
-                                )
+                                BentoArtworkPlaceholder(modifier)
                             }
                         }
                         slot
@@ -1542,53 +1487,42 @@ private fun DesktopCollectionDetail(
                     if (coverPath != null) {
                         DesktopArtwork(coverPath, modifier)
                     } else {
-                        Box(
-                            modifier.background(MaterialTheme.colorScheme.secondaryContainer),
-                        )
+                        BentoArtworkPlaceholder(modifier)
                     }
                 }
             }
         },
-        playingSongId = playingSongId,
+        playingQueue = playingQueue,
+        playingIndex = playingIndex,
         isPlaying = isPlaying,
         onPlayAll = { onPlayAll(songs) },
         onShuffle = { onShuffleAll(songs) },
         onQueue = { onQueue(songs) },
-        onSongClick = { song -> onSongClick(song, songs) },
+        onSongClick = { index -> onSongClick(index, songs) },
         rowDurationText = { DurationUtils.formatMs(it.durationMillis) },
         rowArtwork = { song, modifier -> DesktopArtwork(Path.of(song.path), modifier) },
         rowMenu = playlist?.let { value ->
-            { song, expanded, dismiss ->
+            { index, expanded, dismiss ->
                 BentoMenu(expanded = expanded, onDismissRequest = dismiss) {
-                    BentoMenuItem(
-                        label = strings.RemoveFromPlaylist,
-                        icon = null,
-                        onClick = {
-                            onRemoveSong(value, song)
-                            dismiss()
-                        },
-                    )
+                    BentoRemoveFromPlaylistMenuItem(strings) {
+                        dismiss()
+                        playlistSourceIndex(value.trackIds, displayedIds, index)?.let { onRemoveSong(value, it) }
+                    }
                 }
             }
         },
         sideTiles = sideTiles,
-        onEditSongs = playlist?.let { value -> { onEditSongs(value) } },
-        trailingMenu = playlist?.let { value ->
-            {
-                TextButton(onClick = { onDeletePlaylist(value.id) }) {
-                    Text(strings.DeletePlaylist)
-                }
-            }
-        },
+        onEditSongs = playlist?.let { value -> { onPlaylistAction(PlaylistAction.Manage(value)) } },
+        trailingMenu = playlist?.let { value -> { DesktopPlaylistMenu(strings, value, onPlaylistAction) } },
     )
 }
 
 private fun detailSongsOf(
     detail: DesktopDetail,
-    songs: List<UiSong>,
-    playlists: List<UiPlaylist>,
+    songsById: Map<String, UiSong>,
+    playlist: UiPlaylist?,
 ): List<UiSong> = when (detail) {
-    is DesktopDetail.Album -> songs
+    is DesktopDetail.Album -> songsById.values
         .filter { it.album == detail.name }
         .sortedWith(
             compareBy(
@@ -1598,7 +1532,7 @@ private fun detailSongsOf(
             ),
         )
 
-    is DesktopDetail.Artist -> songs
+    is DesktopDetail.Artist -> songsById.values
         .filter { it.artists.contains(detail.name) }
         .sortedWith(
             compareBy(
@@ -1608,21 +1542,15 @@ private fun detailSongsOf(
             ),
         )
 
-    is DesktopDetail.Genre -> songs
+    is DesktopDetail.Genre -> songsById.values
         .filter { it.genres.contains(detail.name) }
         .sortedBy { it.title.lowercase() }
 
-    is DesktopDetail.Folder -> songs
+    is DesktopDetail.Folder -> songsById.values
         .filter { it.path.startsWith(detail.path.trimEnd('/') + "/") }
         .sortedBy { it.title.lowercase() }
 
-    is DesktopDetail.Playlist -> {
-        val byId = songs.associateBy { it.id }
-        playlists.firstOrNull { it.id == detail.id }
-            ?.trackIds
-            .orEmpty()
-            .mapNotNull { byId[it] }
-    }
+    is DesktopDetail.Playlist -> playlist?.availableSongs(songsById)?.toList().orEmpty()
 }
 
 @Composable

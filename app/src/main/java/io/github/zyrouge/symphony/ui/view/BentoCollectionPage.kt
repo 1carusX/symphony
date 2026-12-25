@@ -1,6 +1,5 @@
 package io.github.zyrouge.symphony.ui.view
 
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -15,12 +14,12 @@ import io.github.zyrouge.symphony.services.groove.Song
 import io.github.zyrouge.symphony.services.groove.repositories.SongRepository
 import io.github.zyrouge.symphony.services.radio.Radio
 import io.github.zyrouge.symphony.ui.adapters.toUiSong
+import io.github.zyrouge.symphony.ui.components.BentoRemoveFromPlaylistMenuItem
+import io.github.zyrouge.symphony.ui.components.BentoTileGeometry
 import io.github.zyrouge.symphony.ui.components.SongDropdownMenu
 import io.github.zyrouge.symphony.ui.components.bentoBottomInset
-import io.github.zyrouge.symphony.ui.components.rememberBentoPlayingSong
 import io.github.zyrouge.symphony.ui.helpers.LocalGrooveVersion
 import io.github.zyrouge.symphony.ui.helpers.ViewContext
-import io.github.zyrouge.symphony.ui.components.BentoTileGeometry
 import io.github.zyrouge.symphony.utils.DurationUtils
 
 /**
@@ -43,7 +42,7 @@ fun BentoCollectionPage(
     sideTiles: List<DetailSideTile> = emptyList(),
     onEditSongs: (() -> Unit)? = null,
     rowSecondary: (Song) -> String = ::defaultDetailRowSecondary,
-    rowMenuExtra: (@Composable ColumnScope.(Song, () -> Unit) -> Unit)? = null,
+    onRemoveFromPlaylist: ((displayedIds: List<String>, index: Int, reversed: Boolean) -> Unit)? = null,
     sortByEntry: Settings.EnumEntry<SongRepository.SortBy> = context.symphony.settings.lastUsedSongsSortBy,
     sortReverseEntry: Settings.BooleanEntry = context.symphony.settings.lastUsedSongsSortReverse,
     sortByOverride: SongRepository.SortBy? = null,
@@ -51,6 +50,7 @@ fun BentoCollectionPage(
     info: (@Composable (BentoTileGeometry) -> Unit)? = null,
     rowLeading: (@Composable (Song, Boolean, Boolean) -> Unit)? = null,
     tracksLabel: String? = null,
+    savedSongCount: Int? = null,
 ) {
     val grooveVersion = LocalGrooveVersion.current
     val sortBy by sortByEntry.flow.collectAsState()
@@ -67,7 +67,10 @@ fun BentoCollectionPage(
     val uiSongs = remember(songs) { songs.map { it.toUiSong() } }
     val songsById = remember(songs) { songs.associateBy { it.id } }
     val queueIds = remember(songs) { songs.map { it.id } }
-    val playingSong = rememberBentoPlayingSong(context)
+    val observatory = context.symphony.radio.observatory
+    val playingQueue by observatory.originalQueue.collectAsState()
+    val playingIndex by observatory.originalIndex.collectAsState()
+    val isPlaying by observatory.isPlaying.collectAsState()
     val favorites by context.symphony.groove.playlist.favorites.collectAsState()
     val favoriteIds = remember(favorites) { favorites.toSet() }
 
@@ -75,12 +78,14 @@ fun BentoCollectionPage(
         label = label,
         title = title,
         songs = uiSongs,
+        savedSongCount = savedSongCount ?: uiSongs.size,
         t = context.symphony.t,
         onBack = onBack,
         emptyMessage = emptyMessage,
         cover = cover,
-        playingSongId = playingSong.songId,
-        isPlaying = playingSong.isPlaying,
+        playingQueue = playingQueue,
+        playingIndex = playingIndex,
+        isPlaying = isPlaying,
         onPlayAll = {
             if (queueIds.isNotEmpty()) {
                 context.symphony.radio.shorty.playQueue(queueIds, source = title)
@@ -91,12 +96,16 @@ fun BentoCollectionPage(
                 context.symphony.radio.shorty.playQueue(queueIds, shuffle = true, source = title)
             }
         },
-        onQueue = { context.symphony.radio.queue.add(queueIds) },
-        onSongClick = { song ->
+        onQueue = {
+            if (queueIds.isNotEmpty()) {
+                context.symphony.radio.queue.add(queueIds)
+            }
+        },
+        onSongClick = { index ->
             context.symphony.radio.shorty.playQueue(
                 queueIds,
                 options = Radio.PlayOptions(
-                    index = songs.indexOfFirst { it.id == song.id }.coerceAtLeast(0),
+                    index = index,
                 ),
                 source = title,
             )
@@ -118,14 +127,19 @@ fun BentoCollectionPage(
                 )
             }
         },
-        rowMenu = { song, expanded, onDismissRequest ->
-            songsById[song.id]?.let { original ->
+        rowMenu = { index, expanded, onDismissRequest ->
+            songs[index].let { original ->
                 SongDropdownMenu(
                     context,
                     original,
                     isFavorite = favoriteIds.contains(original.id),
-                    trailingContent = rowMenuExtra?.let { extra ->
-                        { onDismiss -> extra(original, onDismiss) }
+                    trailingContent = onRemoveFromPlaylist?.let { remove ->
+                        { onDismiss ->
+                            BentoRemoveFromPlaylistMenuItem(context.symphony.t) {
+                                onDismiss()
+                                remove(queueIds, index, activeSortReverse)
+                            }
+                        }
                     },
                     expanded = expanded,
                     onDismissRequest = onDismissRequest,

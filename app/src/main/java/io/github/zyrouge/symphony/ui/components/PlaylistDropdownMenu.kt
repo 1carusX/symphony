@@ -4,11 +4,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.rounded.Title
-import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,20 +12,21 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import io.github.zyrouge.symphony.services.groove.MediaExposer
-import io.github.zyrouge.symphony.services.groove.Playlist
+import io.github.zyrouge.symphony.ui.adapters.ResolvedPlaylist
 import io.github.zyrouge.symphony.ui.helpers.ViewContext
 import io.github.zyrouge.symphony.utils.Logger
 
 @Composable
-fun PlaylistDropdownMenu(
+internal fun PlaylistDropdownMenu(
     context: ViewContext,
-    playlist: Playlist,
+    entry: ResolvedPlaylist,
     expanded: Boolean,
     onSongsChanged: (() -> Unit) = {},
     onRename: (() -> Unit) = {},
     onDelete: (() -> Unit) = {},
     onDismissRequest: () -> Unit,
 ) {
+    val playlist = entry.playlist
     val savePlaylistLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument(MediaExposer.MIMETYPE_M3U)
     ) { uri ->
@@ -38,7 +35,7 @@ fun PlaylistDropdownMenu(
                 context.symphony.groove.playlist.savePlaylistToUri(playlist, uri)
                 Toast.makeText(
                     context.activity,
-                    context.symphony.t.ExportedX(playlist.title),
+                    context.symphony.t.ExportedX(entry.title),
                     Toast.LENGTH_SHORT,
                 ).show()
             } catch (err: Exception) {
@@ -65,48 +62,40 @@ fun PlaylistDropdownMenu(
         onDismissRequest = onDismissRequest,
         header = {
             BentoMenuHeader(
-                title = playlist.title,
+                title = entry.title,
                 subtitle = context.symphony.t.Playlist + " · " +
-                    context.symphony.t.XSongs(playlist.numberOfTracks.toString()),
-                art = {
-                    BentoMenuArt(playlist.createArtworkImageRequest(context.symphony).build())
-                },
+                    context.symphony.t.XSongs(entry.countValue),
+                art = { BentoMenuArt(entry.artwork) },
             )
         },
     ) {
-        BentoQueueMenuItems(
-            context = context,
-            orderedSongIds = { playlist.getSortedSongIds(context.symphony) },
-            queueSongIds = { playlist.getSongIds(context.symphony) },
-            source = playlist.title,
-            onDismissRequest = onDismissRequest,
-            onAddToPlaylist = { showAddToPlaylistDialog = true },
-        )
-        BentoMenuDivider()
+        // 空列表不能替换当前播放队列。管理、重命名等操作仍然可用。
+        if (entry.songIds.isNotEmpty()) {
+            BentoQueueMenuItems(
+                context = context,
+                orderedSongIds = {
+                    context.symphony.groove.song.sort(
+                        entry.songIds,
+                        context.symphony.settings.lastUsedPlaylistSongsSortBy.value,
+                        context.symphony.settings.lastUsedPlaylistSongsSortReverse.value,
+                    )
+                },
+                queueSongIds = { entry.songIds },
+                source = entry.title,
+                onDismissRequest = onDismissRequest,
+                onAddToPlaylist = { showAddToPlaylistDialog = true },
+            )
+            BentoMenuDivider()
+        }
         if (playlist.isNotLocal) {
-            BentoMenuItem(
-                label = context.symphony.t.ManageSongs,
-                icon = Icons.Outlined.Edit,
-                onClick = {
-                    onDismissRequest()
-                    showSongsPicker = true
-                }
-            )
-            BentoMenuItem(
-                label = context.symphony.t.Rename,
-                icon = Icons.Rounded.Title,
-                onClick = {
-                    onDismissRequest()
-                    showRenameDialog = true
-                }
-            )
-            BentoMenuItem(
-                label = context.symphony.t.Export,
-                icon = Icons.Rounded.Upload,
-                onClick = {
-                    onDismissRequest()
+            BentoPlaylistEditMenuItems(
+                strings = context.symphony.t,
+                onDismiss = onDismissRequest,
+                onManageSongs = { showSongsPicker = true },
+                onRename = { showRenameDialog = true },
+                onExport = {
                     try {
-                        savePlaylistLauncher.launch("${playlist.title}.m3u")
+                        savePlaylistLauncher.launch("${entry.title}.m3u")
                     } catch (err: Exception) {
                         Logger.error("PlaylistTile", "export failed", err)
                         Toast.makeText(
@@ -129,23 +118,17 @@ fun PlaylistDropdownMenu(
             }
         )
         if (!context.symphony.groove.playlist.isBuiltInPlaylist(playlist)) {
-            BentoMenuDivider()
-            BentoMenuItem(
-                label = context.symphony.t.DeletePlaylist,
-                icon = Icons.Outlined.Delete,
-                destructive = true,
-                onClick = {
-                    onDismissRequest()
-                    showDeleteDialog = true
-                }
-            )
+            BentoDeletePlaylistMenuItem(context.symphony.t) {
+                onDismissRequest()
+                showDeleteDialog = true
+            }
         }
     }
 
     if (showInfoDialog) {
         PlaylistInformationDialog(
             context,
-            playlist = playlist,
+            entry = entry,
             onDismissRequest = {
                 showInfoDialog = false
             }
@@ -155,9 +138,10 @@ fun PlaylistDropdownMenu(
     if (showSongsPicker) {
         PlaylistManageSongsDialog(
             context,
-            selectedSongIds = playlist.getSongIds(context.symphony),
+            entry = entry,
+            onDismiss = { showSongsPicker = false },
             onDone = {
-                context.symphony.groove.playlist.update(playlist.id, it)
+                context.symphony.groove.playlist.update(playlist, it)
                 onSongsChanged()
                 showSongsPicker = false
             }
@@ -171,7 +155,7 @@ fun PlaylistDropdownMenu(
                 Text(context.symphony.t.DeletePlaylist)
             },
             description = {
-                Text(context.symphony.t.DeletePlaylistNoteX(playlist.title))
+                Text(context.symphony.t.DeletePlaylistNoteX(entry.title))
             },
             confirmLabel = context.symphony.t.Delete,
             cancelLabel = context.symphony.t.Cancel,
@@ -188,7 +172,7 @@ fun PlaylistDropdownMenu(
     if (showAddToPlaylistDialog) {
         AddToPlaylistDialog(
             context,
-            songIds = playlist.getSongIds(context.symphony),
+            songIds = entry.songIds,
             onDismissRequest = {
                 showAddToPlaylistDialog = false
             }

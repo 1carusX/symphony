@@ -2,8 +2,10 @@ package io.github.zyrouge.symphony.services.groove.repositories
 
 import android.net.Uri
 import io.github.zyrouge.symphony.Symphony
+import io.github.zyrouge.symphony.services.groove.AndroidPlaylistPaths
 import io.github.zyrouge.symphony.services.groove.Playlist
 import io.github.zyrouge.symphony.services.groove.buildM3u
+import io.github.zyrouge.symphony.services.groove.playlistSourceIndex
 import io.github.zyrouge.symphony.utils.ActivityUtils
 import io.github.zyrouge.symphony.utils.FuzzySearchOption
 import io.github.zyrouge.symphony.utils.FuzzySearcher
@@ -131,7 +133,7 @@ class PlaylistRepository(private val symphony: Symphony) {
     fun get(ids: List<String>) = ids.mapNotNull { get(it) }
 
     fun getFavorites() = cache[FAVORITE_PLAYLIST]
-        ?: create(FAVORITE_PLAYLIST, "Favorites", emptyList())
+        ?: create(FAVORITE_PLAYLIST, DEFAULT_FAVORITES_TITLE, emptyList())
 
     fun create(title: String, songIds: List<String>) = create(idGenerator.next(), title, songIds)
     private fun create(id: String, title: String, songIds: List<String>) = Playlist(
@@ -174,22 +176,34 @@ class PlaylistRepository(private val symphony: Symphony) {
         }
     }
 
-    fun update(id: String, songIds: List<String>) {
-        val playlist = get(id) ?: return
-        val updated = Playlist(
-            id = id,
-            title = playlist.title,
-            songPaths = songIds.mapNotNull { symphony.groove.song.get(it)?.path },
-            uri = playlist.uri,
-            path = playlist.path,
-        )
-        cache[id] = updated
+    fun removeSong(
+        playlist: Playlist,
+        displayedIds: List<String>,
+        index: Int,
+        reversed: Boolean,
+    ) {
+        if (playlist.isLocal || isBuiltInPlaylist(playlist)) return
+        val position = playlistSourceIndex(playlist.resolveSongIds(symphony), displayedIds, index, reversed)
+            ?: return
+        updatePaths(playlist, playlist.songPaths.mutate { removeAt(position) })
+    }
+
+    fun update(playlist: Playlist, songIds: List<String>) {
+        if (playlist.isLocal) return
+        val songs = symphony.groove.song
+        val resolver = AndroidPlaylistPaths(playlist.path, songs.pathCache)
+        val paths = resolver.applySelection(playlist.songPaths, songIds) { songs.get(it)?.path } ?: return
+        updatePaths(playlist, paths)
+    }
+
+    private fun updatePaths(playlist: Playlist, paths: List<String>) {
+        if (playlist.songPaths == paths) return
+        val updated = playlist.copy(songPaths = paths)
+        // 若菜单打开后歌单已经变化，避免用过期内容覆盖新的歌单。
+        if (!cache.replace(playlist.id, playlist, updated)) return
         emitUpdateId()
-        emitCount()
-        if (id == FAVORITE_PLAYLIST) {
-            _favorites.update {
-                songIds
-            }
+        if (isFavoritesPlaylist(updated)) {
+            _favorites.value = updated.getSongIds(symphony)
         }
         symphony.groove.coroutineScope.launch {
             symphony.database.playlists.update(updated)
@@ -203,7 +217,7 @@ class PlaylistRepository(private val symphony: Symphony) {
         if (songIds.contains(songId)) {
             return
         }
-        update(favorites.id, songIds.mutate { add(songId) })
+        update(favorites, songIds.mutate { add(songId) })
     }
 
     fun unfavorite(songId: String) {
@@ -212,7 +226,7 @@ class PlaylistRepository(private val symphony: Symphony) {
         if (!songIds.contains(songId)) {
             return
         }
-        update(favorites.id, songIds.mutate { remove(songId) })
+        update(favorites, songIds.mutate { remove(songId) })
     }
 
     fun isFavoritesPlaylist(playlist: Playlist) = playlist.id == FAVORITE_PLAYLIST
@@ -244,5 +258,9 @@ class PlaylistRepository(private val symphony: Symphony) {
 
     companion object {
         private const val FAVORITE_PLAYLIST = "favorites"
+        private const val DEFAULT_FAVORITES_TITLE = "Favorites"
+
+        internal fun hasDefaultFavoritesTitle(playlist: Playlist) =
+            playlist.id == FAVORITE_PLAYLIST && playlist.title == DEFAULT_FAVORITES_TITLE
     }
 }

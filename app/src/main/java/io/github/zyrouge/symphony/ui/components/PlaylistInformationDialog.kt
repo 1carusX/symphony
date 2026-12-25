@@ -1,21 +1,23 @@
 package io.github.zyrouge.symphony.ui.components
 
 import androidx.compose.runtime.Composable
-import io.github.zyrouge.symphony.services.groove.Playlist
+import io.github.zyrouge.symphony.ui.adapters.ResolvedPlaylist
 import io.github.zyrouge.symphony.ui.helpers.ViewContext
 
 @Composable
-fun PlaylistInformationDialog(
+internal fun PlaylistInformationDialog(
     context: ViewContext,
-    playlist: Playlist,
+    entry: ResolvedPlaylist,
     onDismissRequest: () -> Unit,
 ) {
+    // 信息页展示的是歌单中实际保存的条目数，包含暂时失联的文件。
+    val playlist = entry.playlist
     InformationDialog(
         context,
         header = {
             InformationHeader(
-                image = playlist.createArtworkImageRequest(context.symphony).build(),
-                title = { LongPressCopyableText(context, playlist.title) },
+                image = entry.artwork,
+                title = { LongPressCopyableText(context, entry.title) },
                 subtitle = context.symphony.t.XSongs(playlist.numberOfTracks.toString()),
             )
         },

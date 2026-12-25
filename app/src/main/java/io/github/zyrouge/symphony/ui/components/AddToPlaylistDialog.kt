@@ -9,6 +9,8 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import io.github.zyrouge.symphony.ui.adapters.ResolvedPlaylist
+import io.github.zyrouge.symphony.ui.helpers.LocalGrooveVersion
 import io.github.zyrouge.symphony.ui.helpers.ViewContext
 
 /**
@@ -27,28 +29,30 @@ fun AddToPlaylistDialog(
     val allPlaylistsIds by playlistRepository.all.collectAsState()
     val playlistsUpdateId by playlistRepository.updateId.collectAsState()
     val addedSongIds = remember(songIds) { songIds.distinct() }
-    val playlists = remember(allPlaylistsIds, playlistsUpdateId) {
+    val playlists = remember(allPlaylistsIds, playlistsUpdateId, LocalGrooveVersion.current) {
         allPlaylistsIds
-            .mapNotNull { playlistRepository.get(it) }
-            .filter { it.isNotLocal }
+            .mapNotNull { id ->
+                playlistRepository.get(id)?.takeIf { it.isNotLocal }
+                    ?.let { ResolvedPlaylist(it, context.symphony) }
+            }
     }
-    // Whether each playlist holds every song right now.
+    // 仅判断勾选时按 ID 去重，展示和提交仍保留原歌单中的重复项。
     val holdsAll = remember(playlists, addedSongIds) {
-        playlists.associate { playlist ->
-            playlist.id to (addedSongIds.isNotEmpty() &&
-                playlist.getSongIds(context.symphony).toHashSet().containsAll(addedSongIds))
+        playlists.associate { entry ->
+            entry.playlist.id to (addedSongIds.isNotEmpty() && entry.songIds.toHashSet().containsAll(addedSongIds))
         }
     }
     // The ticks the user changed, by playlist id.
     val picked = remember { mutableStateMapOf<String, Boolean>() }
 
     fun applyPicked() {
-        playlists.forEach { playlist ->
+        playlists.forEach { entry ->
+            val playlist = entry.playlist
             val add = picked[playlist.id] ?: return@forEach
             if (add == holdsAll[playlist.id]) return@forEach
             playlistRepository.update(
-                playlist.id,
-                togglePlaylistSongs(playlist.getSongIds(context.symphony), addedSongIds, add),
+                playlist,
+                togglePlaylistSongs(entry.songIds, addedSongIds, add),
             )
         }
     }
@@ -81,17 +85,14 @@ fun AddToPlaylistDialog(
                 leading = { BentoSheetIconWell(Icons.Rounded.Add) },
                 onClick = { showNewPlaylistDialog = true },
             )
-            playlists.forEach { playlist ->
+            playlists.forEach { entry ->
+                val playlist = entry.playlist
                 BentoSheetCheckRow(
-                    title = playlist.title,
-                    subtitle = context.symphony.t.XSongs(playlist.numberOfTracks.toString()),
+                    title = entry.title,
+                    subtitle = context.symphony.t.XSongs(entry.countValue),
                     checked = picked[playlist.id] ?: holdsAll[playlist.id] ?: false,
                     onCheckedChange = { picked[playlist.id] = it },
-                    leading = {
-                        BentoSheetArt(
-                            playlist.createArtworkImageRequest(context.symphony).build(),
-                        )
-                    },
+                    leading = { BentoSheetArt(entry.artwork) },
                 )
             }
         }

@@ -18,9 +18,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,6 +51,7 @@ fun BentoActionTile(
     main: Boolean = false,
     narrow: Boolean = false,
     fillHeight: Boolean = false,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     val colors = LocalBentoColors.current
@@ -61,6 +65,7 @@ fun BentoActionTile(
     BentoToneSurface(
         modifier = Modifier
             .fillMaxWidth()
+            .then(if (enabled) Modifier else Modifier.alpha(0.4f).semantics { disabled() })
             .then(
                 // In a grid cell the tile fills the row, so it lines up with its neighbours.
                 // Elsewhere it grows with the font scale, like the grid's rows.
@@ -72,7 +77,7 @@ fun BentoActionTile(
                 },
             ),
         tone = tone,
-        onClick = onClick,
+        onClick = if (enabled) onClick else null,
     ) {
         if (stacked) {
             Column(

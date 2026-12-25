@@ -33,6 +33,7 @@ import io.github.zyrouge.symphony.i18n.Strings
 import io.github.zyrouge.symphony.ui.components.BentoStatContent
 import io.github.zyrouge.symphony.ui.components.bentoStatValueStyle
 import io.github.zyrouge.symphony.ui.components.formatBentoDurationMinutes
+import io.github.zyrouge.symphony.ui.components.playlistCountValue
 import io.github.zyrouge.symphony.ui.model.UiSong
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -99,12 +100,13 @@ fun BentoCollectionPage(
     onBack: () -> Unit,
     emptyMessage: String,
     cover: @Composable (BentoTileGeometry) -> Unit,
-    playingSongId: String?,
+    playingQueue: List<String>,
+    playingIndex: Int,
     isPlaying: Boolean,
     onPlayAll: () -> Unit,
     onShuffle: () -> Unit,
     onQueue: () -> Unit,
-    onSongClick: (UiSong) -> Unit,
+    onSongClick: (index: Int) -> Unit,
     modifier: Modifier = Modifier,
     metaPrefix: String? = null,
     trailingMenu: (@Composable () -> Unit)? = null,
@@ -113,17 +115,22 @@ fun BentoCollectionPage(
     rowSecondary: (UiSong) -> String = ::defaultDetailRowSecondary,
     rowDurationText: (UiSong) -> String,
     rowArtwork: @Composable (UiSong, Modifier) -> Unit,
-    rowMenu: (@Composable (UiSong, Boolean, () -> Unit) -> Unit)? = null,
+    rowMenu: (@Composable (Int, Boolean, () -> Unit) -> Unit)? = null,
     bottomInset: Dp = 0.dp,
     info: (@Composable (BentoTileGeometry) -> Unit)? = null,
     rowLeading: (@Composable (UiSong, Boolean, Boolean) -> Unit)? = null,
     tracksLabel: String = t.Songs,
+    savedSongCount: Int = songs.size,
 ) {
     val appFontFamily = MaterialTheme.typography.titleLarge.fontFamily
-    val queueIds = remember(songs) { songs.map { it.id } }
+    val songIds = remember(songs) { songs.map { it.id } }
+    val activeIndex = remember(songIds, playingQueue, playingIndex) {
+        playingCollectionIndex(songIds, playingQueue, playingIndex)
+    }
     val totalMs = remember(songs) { songs.sumOf { it.durationMillis } }
     val songCountLabel = t.XSongs(songs.size.toString())
-    val meta = listOfNotNull(metaPrefix, songCountLabel, formatBentoDurationMinutes(totalMs, t))
+    val titleCount = t.XSongs(playlistCountValue(songs.size, savedSongCount))
+    val meta = listOfNotNull(metaPrefix, titleCount, formatBentoDurationMinutes(totalMs, t))
         .joinToString(" · ")
     val actionA = when (onEditSongs) {
         null -> DetailTileIds.QUEUE
@@ -139,18 +146,18 @@ fun BentoCollectionPage(
         DetailSongRow(
             song = song,
             secondary = rowSecondary(song),
-            playing = song.id == playingSongId,
+            playing = index == activeIndex,
             isPlaying = isPlaying,
             durationText = rowDurationText(song),
             moreContentDescription = t.More,
             artwork = { modifier -> rowArtwork(song, modifier) },
             menu = rowMenu?.let { slot ->
-                { expanded, dismiss -> slot(song, expanded, dismiss) }
+                { expanded, dismiss -> slot(index, expanded, dismiss) }
             },
             leading = rowLeading?.let { slot ->
-                { slot(song, song.id == playingSongId, isPlaying) }
+                { slot(song, index == activeIndex, isPlaying) }
             },
-            onClick = { onSongClick(song) },
+            onClick = { onSongClick(index) },
         )
     }
 
@@ -174,6 +181,7 @@ fun BentoCollectionPage(
                 label = t.Play,
                 sub = formatBentoDurationMinutes(totalMs, t),
                 tone = BentoTileTone.ACCENT,
+                enabled = songs.isNotEmpty(),
                 onClick = onPlayAll,
             )
 
@@ -184,6 +192,7 @@ fun BentoCollectionPage(
                 sub = null,
                 tone = BentoTileTone.TONAL,
                 narrow = geometry.width < 200f,
+                enabled = songs.isNotEmpty(),
                 onClick = onShuffle,
             )
 
@@ -193,6 +202,7 @@ fun BentoCollectionPage(
                 label = t.Queue,
                 sub = t.AddX(songCountLabel),
                 narrow = geometry.width < 200f,
+                enabled = songs.isNotEmpty(),
                 onClick = onQueue,
             )
 
@@ -490,4 +500,27 @@ private fun DetailLengthStatTile(
             geometry = geometry,
         )
     }
+}
+
+/** 两端都传入随机前的队列和下标，追加或清空待播项不影响当前行。 */
+internal fun playingCollectionIndex(songIds: List<String>, queue: List<String>, index: Int): Int {
+    val songId = queue.getOrNull(index) ?: return -1
+    if (index in songIds.indices && (0..index).all { songIds[it] == queue[it] }) return index
+
+    val first = songIds.indexOf(songId)
+    if (first < 0 || queue.size >= songIds.size) return first
+
+    // 随机播放时清空待播，可能从原顺序中删去中间项。只在剩余项仍按序且
+    // 当前曲目的每次出现都保留时按位置匹配，否则无法区分重复项，沿用首个匹配。
+    var next = 0
+    var active = first
+    for ((row, id) in songIds.withIndex()) {
+        if (queue.getOrNull(next) == id) {
+            if (next == index) active = row
+            next++
+        } else if (id == songId) {
+            return first
+        }
+    }
+    return if (next == queue.size) active else first
 }

@@ -28,7 +28,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import io.github.zyrouge.symphony.services.groove.MediaExposer
 import io.github.zyrouge.symphony.services.groove.Playlist
 import io.github.zyrouge.symphony.services.radio.Radio
+import io.github.zyrouge.symphony.ui.adapters.ResolvedPlaylist
 import io.github.zyrouge.symphony.ui.components.BentoGroupPlaylistCover
 import io.github.zyrouge.symphony.ui.components.BentoGroupTile
 import io.github.zyrouge.symphony.ui.components.BentoGroupedTileColumns
@@ -89,11 +89,11 @@ fun PlaylistsView(context: ViewContext) {
         }
     }
 
-    // Renames and edits replace playlists in place, so the version is a key too.
+    // 重命名、增删歌曲和重扫都可能保留歌单 ID。
     val grooveVersion = LocalGrooveVersion.current
-    val playlists by remember(playlistIds, grooveVersion) {
-        derivedStateOf {
-            playlistIds.mapNotNull { context.symphony.groove.playlist.get(it) }
+    val playlists = remember(playlistIds, grooveVersion) {
+        playlistIds.mapNotNull { id ->
+            context.symphony.groove.playlist.get(id)?.let { ResolvedPlaylist(it, context.symphony) }
         }
     }
 
@@ -122,15 +122,15 @@ fun PlaylistsView(context: ViewContext) {
                 )
                 BentoGroupedTileColumns(
                     entries = playlists,
-                    entryHeightDp = { bentoGroupTileHeightDp(it.numberOfTracks) },
+                    entryHeightDp = { bentoGroupTileHeightDp(it.songIds.size) },
                     modifier = Modifier.weight(1f),
                     bottomInset = bentoBottomInset(),
                     contentAtEnd = LocalHomeContentAtEnd.current,
                     contentAtTop = LocalHomeContentAtTop.current,
-                ) { playlist, tileWidth ->
+                ) { entry, tileWidth ->
                     PlaylistGroupTile(
                         context = context,
-                        playlist = playlist,
+                        entry = entry,
                         playingSongId = playingSong.songId,
                         playing = playingSong.isPlaying,
                         narrow = tileWidth < 340f,
@@ -157,64 +157,50 @@ fun PlaylistsView(context: ViewContext) {
 @Composable
 private fun PlaylistGroupTile(
     context: ViewContext,
-    playlist: Playlist,
+    entry: ResolvedPlaylist,
     playingSongId: String?,
     playing: Boolean,
     narrow: Boolean,
 ) {
-    // A playlist keeps its own order (custom by default), not the Songs tab's sort.
+    val playlist = entry.playlist
     val sortBy by context.symphony.settings.lastUsedPlaylistSongsSortBy.flow.collectAsState()
     val sortReverse by context.symphony.settings.lastUsedPlaylistSongsSortReverse.flow.collectAsState()
-    val grooveVersion = LocalGrooveVersion.current
-    val songIds by remember(playlist, sortBy, sortReverse, grooveVersion) {
-        derivedStateOf {
-            context.symphony.groove.song.sort(
-                playlist.getSongIds(context.symphony),
-                sortBy,
-                sortReverse,
-            )
-        }
+    val songIds = remember(entry, sortBy, sortReverse) {
+        context.symphony.groove.song.sort(entry.songIds, sortBy, sortReverse)
     }
-    val songs by remember(songIds) {
-        derivedStateOf {
-            songIds.mapNotNull { context.symphony.groove.song.get(it) }
-        }
-    }
+    val songs = remember(entry, songIds) { context.symphony.groove.song.get(songIds) }
 
     BentoGroupTile(
         context = context,
-        title = playlist.title,
-        subtitle = context.symphony.t.XSongs(playlist.numberOfTracks.toString()) +
+        title = entry.title,
+        subtitle = context.symphony.t.XSongs(entry.countValue) +
             " · " +
             formatBentoDurationMinutes(songs.sumOf { it.duration }, context.symphony.t),
         songs = songs,
-        cover = {
-            BentoGroupPlaylistCover(
-                context,
-                playlist.getSongIds(context.symphony),
-            )
-        },
+        cover = { BentoGroupPlaylistCover(context, entry.songIds) },
         onOpen = { context.navController.navigate(PlaylistViewRoute(playlist.id)) },
         onPlay = {
-            context.symphony.radio.shorty.playQueue(songIds, source = playlist.title)
+            if (songIds.isNotEmpty()) {
+                context.symphony.radio.shorty.playQueue(songIds, source = entry.title)
+            }
         },
         onPlayAt = { index ->
             context.symphony.radio.shorty.playQueue(
                 songIds,
                 Radio.PlayOptions(index = index),
-                source = playlist.title,
+                source = entry.title,
             )
         },
         rowSecondaryOf = { it.artists.joinToString() },
         playingSongId = playingSongId,
         playing = playing,
         narrow = narrow,
-        showAllLabel = context.symphony.t.ShowAllX(context.symphony.t.XSongs(playlist.numberOfTracks.toString())),
+        showAllLabel = context.symphony.t.ShowAllX(context.symphony.t.XSongs(songs.size.toString())),
         onShowAll = { context.navController.navigate(PlaylistViewRoute(playlist.id)) },
         menu = { expanded, onDismissRequest ->
             PlaylistDropdownMenu(
                 context,
-                playlist,
+                entry,
                 expanded = expanded,
                 onDismissRequest = onDismissRequest,
             )
