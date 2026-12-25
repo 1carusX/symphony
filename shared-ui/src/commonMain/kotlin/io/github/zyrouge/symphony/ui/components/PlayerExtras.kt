@@ -82,14 +82,14 @@ fun BentoPlayerExtras(
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PlayerExtraButton(
+            BentoPlayerExtraButton(
                 icon = { Icon(Icons.AutoMirrored.Outlined.Article, null) },
                 label = lyricsLabel,
                 selected = lyricsSelected,
                 showLabel = showLabels,
                 onClick = onLyricsClick,
             )
-            PlayerExtraButton(
+            BentoPlayerExtraButton(
                 icon = { Icon(Icons.AutoMirrored.Rounded.QueueMusic, null) },
                 label = queueLabel,
                 selected = queueSelected,
@@ -97,7 +97,7 @@ fun BentoPlayerExtras(
                 onClick = onQueueClick,
             )
             Box {
-                PlayerExtraButton(
+                BentoPlayerExtraButton(
                     icon = { Icon(Icons.Outlined.MoreHoriz, null) },
                     label = moreLabel,
                     selected = null,
@@ -111,7 +111,7 @@ fun BentoPlayerExtras(
 }
 
 @Composable
-private fun PlayerExtraButton(
+fun BentoPlayerExtraButton(
     icon: @Composable () -> Unit,
     label: String,
     selected: Boolean?,

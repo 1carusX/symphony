@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -34,16 +35,52 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.github.zyrouge.symphony.ui.components.bentoFloatingSurface
 import io.github.zyrouge.symphony.ui.theme.bento.BentoRadii
 import io.github.zyrouge.symphony.ui.theme.bento.BentoSizes
 import io.github.zyrouge.symphony.ui.theme.bento.LocalBentoColors
 import kotlinx.coroutines.launch
-import kotlin.math.min
 import kotlin.math.roundToInt
 
 private val LandscapeLevelSpring = spring<Float>(dampingRatio = 0.86f, stiffness = Spring.StiffnessMediumLow)
+
+/** 按布局实际占用的像素分别取整，避免非整数密度下边距与浮窗相差一个像素。 */
+internal fun Density.floatingPlayerBounds(container: Constraints, sideInset: Dp): FloatingPlayerBounds {
+    val margins = 2 * BentoSizes.FLOATING_PLAYER_LANDSCAPE_INSET.dp.roundToPx()
+    val innerWidth = (container.maxWidth - margins).coerceAtLeast(0)
+    val availableWidth = (innerWidth - sideInset.roundToPx().coerceAtLeast(0)).coerceAtLeast(0)
+    val mediumWidth = minOf(availableWidth, BentoSizes.FLOATING_PLAYER_LANDSCAPE_MEDIUM_WIDTH.dp.roundToPx())
+    return FloatingPlayerBounds(
+        smallWidth = minOf(mediumWidth, BentoSizes.FLOATING_PLAYER_WIDTH.dp.roundToPx()),
+        mediumWidth = mediumWidth,
+        mediumHeight = (container.maxHeight - margins).coerceAtLeast(0),
+    )
+}
+
+internal data class FloatingPlayerBounds(
+    val smallWidth: Int,
+    val mediumWidth: Int,
+    val mediumHeight: Int,
+) {
+    // 首帧尚未测量小窗，缩放窗口时上一帧测得的高度也可能已经过大。
+    fun smallHeight(measured: Int): Int = when {
+        measured > 0 -> minOf(measured, mediumHeight)
+        else -> (mediumHeight + 1) / 2
+    }
+
+    fun sizeAt(progress: Float, measuredSmallHeight: Int): IntSize {
+        val fraction = progress.coerceIn(0f, 1f)
+        val height = smallHeight(measuredSmallHeight)
+        return IntSize(
+            width = smallWidth + ((mediumWidth - smallWidth) * fraction).roundToInt(),
+            height = height + ((mediumHeight - height) * fraction).roundToInt(),
+        )
+    }
+}
 
 /** Drag callbacks handed to the platform header of the floating player window. */
 data class FloatingPlayerDrag(
@@ -65,6 +102,7 @@ data class FloatingPlayerDrag(
 fun BoxWithConstraintsScope.FloatingPlayerWindow(
     level: BentoPlayerLevel,
     canResize: Boolean,
+    sideInset: Dp,
     onLevelChange: (BentoPlayerLevel) -> Unit,
     onClose: () -> Unit,
     header: @Composable (
@@ -77,16 +115,17 @@ fun BoxWithConstraintsScope.FloatingPlayerWindow(
 ) {
     val colors = LocalBentoColors.current
     val density = LocalDensity.current
+    if (!constraints.hasBoundedHeight) return
+    val bounds = density.floatingPlayerBounds(constraints, sideInset)
+    if (bounds.mediumWidth == 0 || bounds.mediumHeight == 0) return
     val coroutineScope = rememberCoroutineScope()
     val latestLevel by rememberUpdatedState(level)
+    val latestBounds by rememberUpdatedState(bounds)
 
     val floatingInset = BentoSizes.FLOATING_PLAYER_LANDSCAPE_INSET.dp
-    val smallWidth = BentoSizes.FLOATING_PLAYER_WIDTH.dp
-    val mediumWidth = min(
-        BentoSizes.FLOATING_PLAYER_LANDSCAPE_MEDIUM_WIDTH.dp.value,
-        (maxWidth - BentoSizes.RAIL_SHORT.dp - floatingInset * 2).value,
-    ).dp
-    val mediumHeight = maxHeight - floatingInset * 2
+    val smallWidth = with(density) { bounds.smallWidth.toDp() }
+    val mediumWidth = with(density) { bounds.mediumWidth.toDp() }
+    val mediumHeight = with(density) { bounds.mediumHeight.toDp() }
     // The small window is as tall as its content, measured as it is laid out.
     var smallHeightPx by remember { mutableIntStateOf(0) }
 
@@ -109,9 +148,9 @@ fun BoxWithConstraintsScope.FloatingPlayerWindow(
     val velocityTracker = remember { VelocityTracker() }
     var dragTotalPx by remember { mutableFloatStateOf(0f) }
     var dragStartProgress by remember { mutableFloatStateOf(0f) }
-    fun rangePx() = with(density) {
-        val small = if (smallHeightPx > 0) smallHeightPx.toFloat() else mediumHeight.toPx() / 2f
-        (mediumHeight.toPx() - small).coerceAtLeast(1f)
+    fun rangePx(): Float {
+        val current = latestBounds
+        return (current.mediumHeight - current.smallHeight(smallHeightPx)).coerceAtLeast(1).toFloat()
     }
 
     fun release(velocityPxPerSecond: Float) {
@@ -147,7 +186,7 @@ fun BoxWithConstraintsScope.FloatingPlayerWindow(
         onDragStart = {
             dragging = true
             dragTotalPx = 0f
-            dragStartProgress = progress.value
+            dragStartProgress = progress.value.coerceIn(0f, 1f)
             velocityTracker.resetTracking()
         },
         onDrag = { uptimeMillis, amountPx ->
@@ -180,16 +219,13 @@ fun BoxWithConstraintsScope.FloatingPlayerWindow(
             .align(Alignment.BottomEnd)
             .padding(floatingInset)
             .graphicsLayer { translationY = closeOffset.value }
-            .layout { measurable, _ ->
-                val p = progress.value
-                val smallHeight = when {
-                    smallHeightPx > 0 -> smallHeightPx.toFloat()
-                    else -> mediumHeight.toPx() / 2f
-                }
-                val width = smallWidth.toPx() + (mediumWidth.toPx() - smallWidth.toPx()) * p
-                val height = smallHeight + (mediumHeight.toPx() - smallHeight) * p
+            .layout { measurable, limits ->
+                val size = bounds.sizeAt(progress.value, smallHeightPx)
                 val placeable = measurable.measure(
-                    Constraints.fixed(width.roundToInt(), height.roundToInt()),
+                    Constraints.fixed(
+                        width = size.width.coerceIn(limits.minWidth, limits.maxWidth),
+                        height = size.height.coerceIn(limits.minHeight, limits.maxHeight),
+                    ),
                 )
                 layout(placeable.width, placeable.height) { placeable.place(0, 0) }
             }
@@ -207,6 +243,7 @@ fun BoxWithConstraintsScope.FloatingPlayerWindow(
                 modifier = Modifier
                     .wrapContentSize(Alignment.BottomEnd, unbounded = true)
                     .width(smallWidth)
+                    .heightIn(max = mediumHeight)
                     .onSizeChanged { smallHeightPx = it.height }
                     .graphicsLayer { alpha = (1f - progress.value * 2f).coerceIn(0f, 1f) },
             ) {

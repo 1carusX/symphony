@@ -234,13 +234,6 @@ fun BentoSheetSliderRow(
     stops: List<Float>? = null,
 ) {
     val colors = LocalBentoColors.current
-    val lastStop = (stops?.size ?: 1) - 1
-    val stopIndex = stops?.let { bentoNearestStop(it, value) }
-    val shown = stopIndex?.toFloat() ?: value.coerceIn(range)
-    val fraction = when (stopIndex) {
-        null -> (shown - range.start) / (range.endInclusive - range.start)
-        else -> stopIndex.toFloat() / lastStop
-    }
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -278,78 +271,109 @@ fun BentoSheetSliderRow(
             }
             BentoSheetValuePill(label(value))
         }
-        Slider(
-            value = shown,
-            onValueChange = { raw ->
-                when (stops) {
-                    null -> {
-                        val stepped = range.start + ((raw - range.start) / step).roundToInt() * step
-                        onChange(stepped.coerceIn(range))
-                    }
+        BentoSlider(
+            title = title,
+            value = value,
+            range = range,
+            step = step,
+            label = label,
+            onChange = onChange,
+            stops = stops,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (stops != null) {
+            BentoStopLabels(stops.map(label), current = bentoNearestStop(stops, value))
+        }
+    }
+}
 
-                    else -> onChange(stops[raw.roundToInt().coerceIn(0, lastStop)])
+/** 共享的连续或分档 Bento 滑块，两端的音量和设置使用同一套绘制与无障碍语义。 */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BentoSlider(
+    title: String,
+    value: Float,
+    range: ClosedFloatingPointRange<Float>,
+    step: Float,
+    label: (Float) -> String,
+    onChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    stops: List<Float>? = null,
+) {
+    val colors = LocalBentoColors.current
+    val lastStop = (stops?.size ?: 1) - 1
+    val stopIndex = stops?.let { bentoNearestStop(it, value) }
+    val shown = stopIndex?.toFloat() ?: value.coerceIn(range)
+    val fraction = when (stopIndex) {
+        null -> (shown - range.start) / (range.endInclusive - range.start)
+        else -> stopIndex.toFloat() / lastStop
+    }
+    Slider(
+        value = shown,
+        onValueChange = { raw ->
+            when (stops) {
+                null -> {
+                    val stepped = range.start + ((raw - range.start) / step).roundToInt() * step
+                    onChange(stepped.coerceIn(range))
                 }
-            },
-            valueRange = if (stops == null) range else 0f..lastStop.toFloat(),
-            steps = if (stops == null) 0 else lastStop - 1,
-            modifier = Modifier
-                .fillMaxWidth()
-                .semantics {
-                    contentDescription = title
-                    stateDescription = label(value)
-                },
-            thumb = {
-                // The Speed & Pitch handle: a 6 x 28 bar ringed in the sheet color.
+
+                else -> onChange(stops[raw.roundToInt().coerceIn(0, lastStop)])
+            }
+        },
+        valueRange = if (stops == null) range else 0f..lastStop.toFloat(),
+        steps = if (stops == null) 0 else lastStop - 1,
+        modifier = modifier.semantics {
+            contentDescription = title
+            stateDescription = label(value)
+        },
+        thumb = {
+            // 复用播放器的窄条形滑块与外圈。
+            Box(
+                modifier = Modifier
+                    .size(width = 14.dp, height = 36.dp)
+                    .clip(RoundedCornerShape(7.dp))
+                    .background(colors.`float`),
+                contentAlignment = Alignment.Center,
+            ) {
                 Box(
                     modifier = Modifier
-                        .size(width = 14.dp, height = 36.dp)
-                        .clip(RoundedCornerShape(7.dp))
-                        .background(colors.`float`),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(width = 6.dp, height = 28.dp)
-                            .clip(RoundedCornerShape(3.dp))
-                            .background(colors.accent),
-                    )
-                }
-            },
-            track = {
+                        .size(width = 6.dp, height = 28.dp)
+                        .clip(RoundedCornerShape(3.dp))
+                        .background(colors.accent),
+                )
+            }
+        },
+        track = {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(8.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(colors.track),
+            ) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(colors.track),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth(fraction.coerceIn(0f, 1f))
-                            .fillMaxHeight()
-                            .background(colors.accent),
-                    )
-                    if (stops != null) {
-                        // One dot per stop, so the track reads as notched rather than smooth.
-                        Canvas(modifier = Modifier.matchParentSize()) {
-                            val inset = size.height / 2f
-                            for (stop in 0..lastStop) {
-                                val x = inset + (size.width - inset * 2f) * stop / lastStop
-                                drawCircle(
-                                    color = if (stop <= (stopIndex ?: -1)) colors.onAccent else colors.sub,
-                                    radius = 2.dp.toPx(),
-                                    center = Offset(x, size.height / 2f),
-                                )
-                            }
+                        .fillMaxWidth(fraction.coerceIn(0f, 1f))
+                        .fillMaxHeight()
+                        .background(colors.accent),
+                )
+                if (stops != null) {
+                    // 有离散档位时标出每个位置。
+                    Canvas(modifier = Modifier.matchParentSize()) {
+                        val inset = size.height / 2f
+                        for (stop in 0..lastStop) {
+                            val x = inset + (size.width - inset * 2f) * stop / lastStop
+                            drawCircle(
+                                color = if (stop <= (stopIndex ?: -1)) colors.onAccent else colors.sub,
+                                radius = 2.dp.toPx(),
+                                center = Offset(x, size.height / 2f),
+                            )
                         }
                     }
                 }
-            },
-        )
-        if (stops != null) {
-            BentoStopLabels(stops.map(label), current = stopIndex ?: -1)
-        }
-    }
+            }
+        },
+    )
 }
 
 /** Index of the stop closest to [value], for values set before a slider snapped. */

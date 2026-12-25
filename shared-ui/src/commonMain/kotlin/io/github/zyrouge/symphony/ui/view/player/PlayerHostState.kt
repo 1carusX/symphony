@@ -55,3 +55,27 @@ fun bentoCapsuleSpace(windowClass: BentoWindowClass): Dp = when (windowClass) {
     BentoWindowClass.COMPACT -> BentoSizes.CAPSULE_BOTTOM_INSET_PHONE + BentoSizes.CAPSULE_HEIGHT
     else -> BentoSizes.CAPSULE_BOTTOM_INSET_OTHER + BentoSizes.CAPSULE_HEIGHT
 }.plus(12).dp
+
+/** 两端共享舞台和面板的联动，收起时卸载歌词或队列，再次点击可直接展开。 */
+@Stable
+class BentoPlayerPanelState(initialLevel: BentoPlayerLevel) {
+    var level by mutableStateOf(initialLevel)
+        private set
+    var stage by mutableStateOf(BentoPlayerStage.COVER)
+        private set
+
+    fun changeLevel(target: BentoPlayerLevel) {
+        level = target
+        if (target == BentoPlayerLevel.SMALL) stage = BentoPlayerStage.COVER
+    }
+
+    fun showStage(target: BentoPlayerStage) {
+        stage = target
+        if (target != BentoPlayerStage.COVER) level = BentoPlayerLevel.MEDIUM
+    }
+
+    fun open(initialLevel: BentoPlayerLevel, target: BentoPlayerStage = BentoPlayerStage.COVER) {
+        changeLevel(initialLevel)
+        showStage(target)
+    }
+}

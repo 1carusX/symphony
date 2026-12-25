@@ -145,16 +145,14 @@ fun BentoPlayerHost(
             !compact && !touch -> BentoPlayerLevel.MEDIUM
             else -> BentoPlayerLevel.SMALL
         }
-        var level by remember(compact, touch) { mutableStateOf(initialLevel) }
-        var stage by remember { mutableStateOf(BentoPlayerStage.COVER) }
+        val panel = remember(compact, touch) { BentoPlayerPanelState(initialLevel) }
         var dragScrimAlpha by remember { mutableFloatStateOf(1f) }
         // Reset when the player opens, not when it closes, so the exit animation
         // keeps showing the level and stage the person closed it from.
         var wasOpen by remember { mutableStateOf(open) }
         if (open != wasOpen) {
             if (open) {
-                level = initialLevel
-                stage = BentoPlayerStage.COVER
+                panel.open(initialLevel)
                 dragScrimAlpha = 1f
             }
             wasOpen = open
@@ -245,18 +243,13 @@ fun BentoPlayerHost(
                     BentoPlayerPanel(
                         context = context,
                         data = it,
-                        level = level,
-                        stage = stage,
+                        level = panel.level,
+                        stage = panel.stage,
                         compact = compact,
                         short = short,
                         canResize = canResize,
-                        onLevelChange = { target -> level = target },
-                        onStageChange = { target ->
-                            stage = target
-                            if (target != BentoPlayerStage.COVER && level == BentoPlayerLevel.SMALL) {
-                                level = BentoPlayerLevel.MEDIUM
-                            }
-                        },
+                        onLevelChange = panel::changeLevel,
+                        onStageChange = panel::showStage,
                         onClose = { onOpenChange(false) },
                         onScrimAlphaChange = { alpha -> dragScrimAlpha = alpha },
                     )
