@@ -83,9 +83,10 @@ interface UiLibraryController {
     fun playlistArtwork(playlistId: String): UiArtwork
     fun genreArtwork(name: String): UiArtwork
 
-    fun createPlaylist(title: String, songIds: List<String> = emptyList())
-    fun deletePlaylist(playlistId: String)
-    fun updatePlaylistSongs(playlistId: String, songIds: List<String>)
+    /** 写入成功后才发布歌单变更，失败时保留原列表并返回 false。 */
+    fun createPlaylist(title: String, songIds: List<String> = emptyList()): Boolean
+    fun deletePlaylist(playlistId: String): Boolean
+    fun updatePlaylistSongs(playlistId: String, songIds: List<String>): Boolean
 }
 
 interface UiPlaybackController {

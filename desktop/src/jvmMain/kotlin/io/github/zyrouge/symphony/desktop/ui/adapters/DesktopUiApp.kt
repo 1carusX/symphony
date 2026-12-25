@@ -1,5 +1,6 @@
 package io.github.zyrouge.symphony.desktop.ui.adapters
 
+import io.github.zyrouge.symphony.desktop.library.DesktopSessionStore
 import io.github.zyrouge.symphony.desktop.ui.DesktopSettings
 import io.github.zyrouge.symphony.i18n.Strings
 import io.github.zyrouge.symphony.ui.contracts.UiApp
@@ -128,15 +129,21 @@ class DesktopUiApp(
     scope: CoroutineScope,
     initialStrings: Strings,
     initialPlaylists: List<io.github.zyrouge.symphony.ui.model.UiPlaylist> = emptyList(),
-    onPlaylistsChanged: (List<io.github.zyrouge.symphony.ui.model.UiPlaylist>) -> Unit = {},
+    onPlaylistsChanged: (List<io.github.zyrouge.symphony.ui.model.UiPlaylist>) -> Boolean = { true },
     initialSettings: DesktopSettings = DesktopSettings(),
     onSettingsChanged: (DesktopSettings) -> Unit = {},
+    sessionStore: DesktopSessionStore = DesktopSessionStore(),
+    onExit: () -> Unit = {},
 ) : UiApp {
     private val _strings = MutableStateFlow(initialStrings)
     override val strings: StateFlow<Strings> = _strings.asStateFlow()
 
-    override val library = DesktopUiLibraryController(scope, initialPlaylists, onPlaylistsChanged)
-    override val playback: DesktopUiPlaybackController = DesktopUiPlaybackController(library, scope)
+    private val saved = sessionStore.load()
+    override val library = DesktopUiLibraryController(
+        scope, initialPlaylists, onPlaylistsChanged, saved.favorites,
+    )
+    override val playback = DesktopUiPlaybackController(library, scope, onExit = onExit)
+    internal val session = DesktopSessionController(scope, library, playback, sessionStore, saved)
     override val settings: DesktopUiSettingsController = DesktopUiSettingsController(
         initial = initialSettings,
         onChanged = onSettingsChanged,
@@ -149,6 +156,7 @@ class DesktopUiApp(
     }
 
     fun close() {
+        session.close()
         playback.close()
     }
 }

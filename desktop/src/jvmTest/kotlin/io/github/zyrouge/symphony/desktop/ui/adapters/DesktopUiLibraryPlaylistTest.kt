@@ -7,10 +7,61 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class DesktopUiLibraryPlaylistTest {
+    @Test
+    fun `failed edits never publish uncommitted playlists and can be retried`() {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val old = UiPlaylist("local-0", "Saved", listOf("a", "b", "a"), isLocal = false)
+            var committed = listOf(old)
+            var writable = false
+            lateinit var library: DesktopUiLibraryController
+            library = DesktopUiLibraryController(
+                scope = scope,
+                initialPlaylists = committed,
+                onPlaylistsChanged = { candidate ->
+                    // 写入回调尚未返回时，公开的状态必须还是上一次成功保存的内容。
+                    assertEquals(committed, library.playlists.value)
+                    if (writable) committed = candidate
+                    writable
+                },
+            )
+            assertFalse(library.createPlaylist("Retry", old.trackIds))
+            assertFalse(library.renamePlaylist(old.id, "Renamed"))
+            assertFalse(library.updatePlaylistSongs(old.id, listOf("a")))
+            assertFalse(library.deletePlaylist(old.id))
+            assertEquals(listOf(old), library.playlists.value)
+            writable = true
+            assertTrue(library.createPlaylist("Retry", old.trackIds))
+            assertEquals("local-1", library.playlists.value.last().id)
+            assertTrue(library.renamePlaylist(old.id, "Renamed"))
+            assertTrue(library.updatePlaylistSongs(old.id, listOf("a")))
+            assertEquals(old.copy(title = "Renamed", trackIds = listOf("a")), library.playlists.value.first())
+            assertTrue(library.deletePlaylist(old.id))
+            assertEquals(committed, library.playlists.value)
+            assertEquals("Retry", committed.single().title)
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun `stale playlist actions cannot report a successful save`() {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
+        try {
+            val library = DesktopUiLibraryController(scope, onPlaylistsChanged = { error("不应写入已删除的歌单") })
+            assertFalse(library.renamePlaylist("missing", "old"))
+            assertFalse(library.updatePlaylistSongs("missing", listOf("a")))
+            assertFalse(library.deletePlaylist("missing"))
+        } finally {
+            scope.cancel()
+        }
+    }
+
     @Test
     fun `playlists are loaded and every change is persisted`() {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
@@ -21,7 +72,7 @@ class DesktopUiLibraryPlaylistTest {
                 initialPlaylists = listOf(
                     UiPlaylist("local-0", "Saved", listOf("old"), isLocal = false),
                 ),
-                onPlaylistsChanged = { persisted += it },
+                onPlaylistsChanged = persisted::add,
             )
             assertEquals("Saved", library.playlists.value.single().title)
 
