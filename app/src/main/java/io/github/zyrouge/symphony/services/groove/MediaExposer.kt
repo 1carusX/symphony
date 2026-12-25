@@ -22,6 +22,27 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
+/** 每次扫描独立记录。父目录和子目录的授权树 URI 不同，但同一提供方的文档 ID 不变。 */
+internal class ScannedSongs {
+    private val documents = concurrentSetOf<Pair<String?, String>>()
+    private val published = mutableSetOf<String>()
+
+    inline fun readOnce(authority: String?, documentId: String, read: () -> Unit) {
+        val document = authority to documentId
+        if (!documents.add(document)) return
+        try {
+            read()
+        } catch (error: Exception) {
+            // 第一条授权路径不可读时，允许从另一个授权目录重试。
+            documents.remove(document)
+            throw error
+        }
+    }
+
+    // 所有仓库在主线程一起更新，避免重复 ID 让专辑与流派的计数累加。
+    fun firstPublication(songId: String) = published.add(songId)
+}
+
 class MediaExposer(private val symphony: Symphony) {
     internal val uris = ConcurrentHashMap<String, Uri>()
     var explorer = SimpleFileSystem.Folder()
@@ -40,6 +61,8 @@ class MediaExposer(private val symphony: Symphony) {
         val filter: MediaFilter,
         val songParseOptions: Song.ParseOptions,
     ) {
+        val songs = ScannedSongs()
+
         companion object {
             suspend fun create(symphony: Symphony): ScanCycle {
                 val songCache = ConcurrentHashMap(symphony.database.songCache.entriesPathMapped())
@@ -113,7 +136,9 @@ class MediaExposer(private val symphony: Symphony) {
             when {
                 path.extension == "lrc" -> scanLrcFile(cycle, path, file)
                 file.mimeType == MIMETYPE_M3U -> scanM3UFile(cycle, path, file)
-                file.mimeType.startsWith("audio/") -> scanAudioFile(cycle, path, file)
+                file.mimeType.startsWith("audio/") -> cycle.songs.readOnce(file.uri.authority, file.id) {
+                    scanAudioFile(cycle, path, file)
+                }
             }
         } catch (err: Exception) {
             Logger.error("MediaExposer", "scan media file failed", err)
@@ -124,12 +149,16 @@ class MediaExposer(private val symphony: Symphony) {
         val pathString = path.pathString
         uris[pathString] = file.uri
         val lastModified = file.lastModified
-        val cached = cycle.songCache[pathString]
+        // 不同文档可能有相同的显示路径和修改时间，不能复用另一份文件的 ID。
+        val cached = cycle.songCache[pathString]?.takeIf {
+            it.uri == file.uri || (it.uri.authority == file.uri.authority &&
+                DocumentFileX.getParentPathOfSingleUri(it.uri) == file.id)
+        }
         val cacheHit = cached != null
                 && cached.dateModified == lastModified
                 && (cached.coverFile?.let { cycle.artworkCacheUnused.contains(it) } != false)
         val song = when {
-            cacheHit -> cached
+            cacheHit -> if (cached.uri == file.uri) cached else cached.copy(uri = file.uri)
             else -> Song.parse(path, file, cycle.songParseOptions)
         }
         if (song.duration.milliseconds < symphony.settings.minSongDuration.value.seconds) {
@@ -150,7 +179,7 @@ class MediaExposer(private val symphony: Symphony) {
         cycle.lyricsCacheUnused.remove(song.id)
         explorer.addChildFile(path)
         withContext(Dispatchers.Main) {
-            emitSong(song)
+            if (cycle.songs.firstPublication(song.id)) emitSong(song)
         }
     }
 

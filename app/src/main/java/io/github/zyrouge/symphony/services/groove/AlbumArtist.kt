@@ -6,8 +6,8 @@ import io.github.zyrouge.symphony.Symphony
 @Immutable
 data class AlbumArtist(
     val name: String,
-    var numberOfAlbums: Int,
-    var numberOfTracks: Int,
+    val numberOfAlbums: Int,
+    val numberOfTracks: Int,
 ) {
     fun createArtworkImageRequest(symphony: Symphony) =
         symphony.groove.albumArtist.createArtworkImageRequest(name)

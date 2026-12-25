@@ -5,15 +5,9 @@ import io.github.zyrouge.symphony.services.groove.Artist
 import io.github.zyrouge.symphony.services.groove.Song
 import io.github.zyrouge.symphony.ui.helpers.Assets
 import io.github.zyrouge.symphony.ui.helpers.createHandyImageRequest
-import io.github.zyrouge.symphony.utils.ConcurrentSet
 import io.github.zyrouge.symphony.utils.FuzzySearchOption
 import io.github.zyrouge.symphony.utils.FuzzySearcher
-import io.github.zyrouge.symphony.utils.concurrentSetOf
 import io.github.zyrouge.symphony.utils.withCase
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import java.util.concurrent.ConcurrentHashMap
 
 class ArtistRepository(private val symphony: Symphony) {
     enum class SortBy {
@@ -23,63 +17,23 @@ class ArtistRepository(private val symphony: Symphony) {
         ALBUMS_COUNT,
     }
 
-    private val cache = ConcurrentHashMap<String, Artist>()
-    private val songIdsCache = ConcurrentHashMap<String, ConcurrentSet<String>>()
-    private val albumIdsCache = ConcurrentHashMap<String, ConcurrentSet<String>>()
+    private val index = ArtistIndex(::Artist)
     private val searcher = FuzzySearcher<String>(
         options = listOf(FuzzySearchOption({ v -> get(v)?.name?.let { compareString(it) } }))
     )
 
     val isUpdating get() = symphony.groove.exposer.isUpdating
-    private val _all = MutableStateFlow<List<String>>(emptyList())
-    val all = _all.asStateFlow()
-    private val _count = MutableStateFlow(0)
-    val count = _count.asStateFlow()
-
-    private fun emitCount() = _count.update {
-        cache.size
-    }
+    val all = index.all
+    val count = index.count
 
     internal fun onSong(song: Song) {
-        song.artists.forEach { artist ->
-            songIdsCache.compute(artist) { _, value ->
-                value?.apply { add(song.id) } ?: concurrentSetOf(song.id)
-            }
-            var nNumberOfAlbums = 0
-            symphony.groove.album.getIdFromSong(song)?.let { album ->
-                albumIdsCache.compute(artist) { _, value ->
-                    nNumberOfAlbums = (value?.size ?: 0) + 1
-                    value?.apply { add(album) } ?: concurrentSetOf(album)
-                }
-            }
-            cache.compute(artist) { _, value ->
-                value?.apply {
-                    numberOfAlbums = nNumberOfAlbums
-                    numberOfTracks++
-                } ?: run {
-                    _all.update {
-                        it + artist
-                    }
-                    emitCount()
-                    Artist(
-                        name = artist,
-                        numberOfAlbums = 1,
-                        numberOfTracks = 1,
-                    )
-                }
-            }
-        }
+        val albumId = symphony.groove.album.getIdFromSong(song)
+        song.artists.forEach { index.add(it, song.id, albumId) }
     }
 
-    fun reset() {
-        cache.clear()
-        _all.update {
-            emptyList()
-        }
-        emitCount()
-    }
+    fun reset() = index.reset()
 
-    fun getArtworkUri(artistName: String) = songIdsCache[artistName]?.firstOrNull()
+    fun getArtworkUri(artistName: String) = index.artworkSongId(artistName)
         ?.let { symphony.groove.song.getArtworkUri(it) }
         ?: symphony.groove.song.getDefaultArtworkUri()
 
@@ -98,17 +52,17 @@ class ArtistRepository(private val symphony: Symphony) {
             SortBy.CUSTOM -> artistNames
             SortBy.ARTIST_NAME -> artistNames.sortedBy { get(it)?.name?.withCase(sensitive) }
             SortBy.TRACKS_COUNT -> artistNames.sortedBy { get(it)?.numberOfTracks }
-            SortBy.ALBUMS_COUNT -> artistNames.sortedBy { get(it)?.numberOfTracks }
+            SortBy.ALBUMS_COUNT -> artistNames.sortedBy { get(it)?.numberOfAlbums }
         }
         return if (reverse) sorted.reversed() else sorted
     }
 
-    fun count() = cache.size
-    fun ids() = cache.keys.toList()
-    fun values() = cache.values.toList()
+    fun count() = count.value
+    fun ids() = all.value
+    fun values() = index.values()
 
-    fun get(id: String) = cache[id]
+    fun get(id: String) = index[id]
     fun get(ids: List<String>) = ids.mapNotNull { get(it) }
-    fun getAlbumIds(artistName: String) = albumIdsCache[artistName]?.toList() ?: emptyList()
-    fun getSongIds(artistName: String) = songIdsCache[artistName]?.toList() ?: emptyList()
+    fun getAlbumIds(artistName: String) = index.albumIds(artistName)
+    fun getSongIds(artistName: String) = index.songIds(artistName)
 }
