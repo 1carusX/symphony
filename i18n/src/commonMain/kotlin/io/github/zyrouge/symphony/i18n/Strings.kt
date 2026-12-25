@@ -225,6 +225,7 @@ class Strings(
     val FileIsNotReadable: String get() = values.getValue("FileIsNotReadable")
     val UnsupportedFormat: String get() = values.getValue("UnsupportedFormat")
     val PlaybackFailed: String get() = values.getValue("PlaybackFailed")
+    val PlaylistSaveFailed: String get() = values.getValue("PlaylistSaveFailed")
     val LibraryFolders: String get() = values.getValue("LibraryFolders")
     val SortSongsBy: String get() = values.getValue("SortSongsBy")
     val More: String get() = values.getValue("More")
@@ -676,6 +677,7 @@ fun rememberStrings(language: String): Strings = Strings(
         "FileIsNotReadable" to stringResource(Res.string.FileIsNotReadable),
         "UnsupportedFormat" to stringResource(Res.string.UnsupportedFormat),
         "PlaybackFailed" to stringResource(Res.string.PlaybackFailed),
+        "PlaylistSaveFailed" to stringResource(Res.string.PlaylistSaveFailed),
         "LibraryFolders" to stringResource(Res.string.LibraryFolders),
         "SortSongsBy" to stringResource(Res.string.SortSongsBy),
         "PlayModeX" to stringResource(Res.string.PlayModeX),

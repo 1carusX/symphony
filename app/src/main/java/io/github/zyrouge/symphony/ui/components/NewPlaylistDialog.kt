@@ -15,10 +15,10 @@ fun NewPlaylistDialog(
     onDone: (Playlist) -> Unit,
     onDismissRequest: () -> Unit,
 ) {
-    BentoNewPlaylistDialog(
+    BentoPlaylistNameDialog(
         strings = context.symphony.t,
-        initialSongCount = initialSongIds.size,
-        onCreate = { title ->
+        subtitle = initialSongIds.size.takeIf { it > 0 }?.let { context.symphony.t.XSongs(it.toString()) },
+        onConfirm = { title ->
             onDone(
                 context.symphony.groove.playlist.create(
                     title = title,

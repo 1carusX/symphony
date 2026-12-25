@@ -281,6 +281,7 @@
   <string name="FileIsNotReadable">File is not readable</string>
   <string name="UnsupportedFormat">Unsupported format</string>
   <string name="PlaybackFailed">Playback failed</string>
+  <string name="PlaylistSaveFailed">ذخیرهٔ فهرست پخش ممکن نیست. فضای خالی و مجوز نوشتن را بررسی کنید.</string>
   <string name="LibraryFolders">Library folders</string>
   <string name="SortSongsBy">Sort songs by</string>
   <string name="PlayModeX">Play mode: %1$s</string>

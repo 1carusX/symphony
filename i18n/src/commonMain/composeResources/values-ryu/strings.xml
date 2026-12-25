@@ -281,6 +281,7 @@ Symphonyー、Github Sponsors、Ko-fi、Patreonけいゆでいどぅちふにゆ
   <string name="FileIsNotReadable">File is not readable</string>
   <string name="UnsupportedFormat">Unsupported format</string>
   <string name="PlaybackFailed">Playback failed</string>
+  <string name="PlaylistSaveFailed">プレイリストを保存できません。空き容量と書き込み権限を確認してください。</string>
   <string name="LibraryFolders">Library folders</string>
   <string name="SortSongsBy">Sort songs by</string>
   <string name="PlayModeX">Play mode: %1$s</string>

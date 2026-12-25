@@ -293,6 +293,7 @@ Din nou, mulțumim pentru că ai încercat Symphony!
   <string name="FileIsNotReadable">File is not readable</string>
   <string name="UnsupportedFormat">Unsupported format</string>
   <string name="PlaybackFailed">Playback failed</string>
+  <string name="PlaylistSaveFailed">Lista de redare nu a putut fi salvată. Verifică spațiul liber și permisiunile de scriere.</string>
   <string name="LibraryFolders">Library folders</string>
   <string name="SortSongsBy">Sort songs by</string>
   <string name="PlayModeX">Play mode: %1$s</string>

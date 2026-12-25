@@ -293,6 +293,7 @@ Ancora una volta, grazie per aver scelto Symphony!
   <string name="FileIsNotReadable">File is not readable</string>
   <string name="UnsupportedFormat">Unsupported format</string>
   <string name="PlaybackFailed">Playback failed</string>
+  <string name="PlaylistSaveFailed">Impossibile salvare la playlist. Controlla lo spazio libero e i permessi di scrittura.</string>
   <string name="LibraryFolders">Library folders</string>
   <string name="SortSongsBy">Sort songs by</string>
   <string name="PlayModeX">Play mode: %1$s</string>

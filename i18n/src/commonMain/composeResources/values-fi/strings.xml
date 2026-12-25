@@ -293,6 +293,7 @@ Kiitos, kun käytät Symphonyä!
   <string name="FileIsNotReadable">File is not readable</string>
   <string name="UnsupportedFormat">Unsupported format</string>
   <string name="PlaybackFailed">Playback failed</string>
+  <string name="PlaylistSaveFailed">Soittolistaa ei voitu tallentaa. Tarkista vapaa tila ja kirjoitusoikeudet.</string>
   <string name="LibraryFolders">Library folders</string>
   <string name="SortSongsBy">Sort songs by</string>
   <string name="PlayModeX">Play mode: %1$s</string>

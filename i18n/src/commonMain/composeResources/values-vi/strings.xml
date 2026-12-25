@@ -281,6 +281,7 @@ Một lần nữa, cảm ơn bạn vì đã dùng thử Symphony!
   <string name="FileIsNotReadable">File is not readable</string>
   <string name="UnsupportedFormat">Unsupported format</string>
   <string name="PlaybackFailed">Playback failed</string>
+  <string name="PlaylistSaveFailed">Không thể lưu danh sách phát. Hãy kiểm tra dung lượng trống và quyền ghi.</string>
   <string name="LibraryFolders">Library folders</string>
   <string name="SortSongsBy">Sort songs by</string>
   <string name="PlayModeX">Play mode: %1$s</string>

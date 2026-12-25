@@ -281,6 +281,7 @@ Symphony цалкам падтрымліваецца ахвяраваннямі 
   <string name="FileIsNotReadable">File is not readable</string>
   <string name="UnsupportedFormat">Unsupported format</string>
   <string name="PlaybackFailed">Playback failed</string>
+  <string name="PlaylistSaveFailed">Не ўдалося захаваць плэйліст. Праверце вольнае месца і правы на запіс.</string>
   <string name="LibraryFolders">Library folders</string>
   <string name="SortSongsBy">Sort songs by</string>
   <string name="PlayModeX">Play mode: %1$s</string>
