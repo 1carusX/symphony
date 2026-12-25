@@ -138,7 +138,7 @@ fun InformationKeyValue(
             Text(
                 key,
                 style = BentoTypography.secondary,
-                color = colors.muted,
+                color = colors.mutedText,
                 modifier = Modifier.padding(top = 1.dp),
             )
             Box {

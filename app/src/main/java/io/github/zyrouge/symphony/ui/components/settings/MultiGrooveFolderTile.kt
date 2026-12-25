@@ -1,188 +1,77 @@
 package io.github.zyrouge.symphony.ui.components.settings
 
-import io.github.zyrouge.symphony.ui.components.BentoTextButton
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
-import io.github.zyrouge.symphony.ui.components.ScaffoldDialog
-import io.github.zyrouge.symphony.ui.components.ScaffoldDialogDefaults
+import io.github.zyrouge.symphony.ui.components.BentoSheetActionRow
+import io.github.zyrouge.symphony.ui.components.BentoSheetButton
+import io.github.zyrouge.symphony.ui.components.BentoSheetDialog
+import io.github.zyrouge.symphony.ui.components.BentoSheetIconWell
 import io.github.zyrouge.symphony.ui.components.SubtleCaptionText
-import io.github.zyrouge.symphony.ui.components.drawScrollBar
+import io.github.zyrouge.symphony.ui.components.bentoScrollbar
 import io.github.zyrouge.symphony.ui.helpers.ViewContext
-import io.github.zyrouge.symphony.ui.helpers.navigateToFolder
-import io.github.zyrouge.symphony.ui.theme.bento.BentoRadii
-import io.github.zyrouge.symphony.ui.theme.bento.BentoTypography
 import io.github.zyrouge.symphony.ui.theme.bento.LocalBentoColors
 import io.github.zyrouge.symphony.utils.SimpleFileSystem
 import io.github.zyrouge.symphony.utils.SimplePath
 
-private const val SettingsFolderContentType = "folder"
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GrooveFolderPickerDialog(
     context: ViewContext,
     explorer: SimpleFileSystem.Folder,
     onSelect: (SimplePath?) -> Unit,
 ) {
-    var currentFolder by remember { mutableStateOf(explorer) }
-    val sortedEntities by remember(currentFolder) {
-        derivedStateOf {
-            currentFolder.children.values.mapNotNull { entity ->
-                when (entity) {
-                    is SimpleFileSystem.Folder -> entity
-                    else -> null
-                }
-            }
-        }
+    val strings = context.symphony.t
+    var current by remember(explorer) { mutableStateOf(explorer) }
+    val children = remember(current) {
+        current.children.values.filterIsInstance<SimpleFileSystem.Folder>().sortedBy { it.name }
     }
-    val currentPath by remember(currentFolder) {
-        derivedStateOf { currentFolder.fullPath }
-    }
-    val currentPathScrollState = rememberScrollState()
-
-    LaunchedEffect(LocalContext.current) {
-        snapshotFlow { currentPath }.collect {
-            currentPathScrollState.animateScrollTo(Int.MAX_VALUE)
-        }
-    }
-
-    ScaffoldDialog(
-        onDismissRequest = {
-            when {
-                currentFolder.parent != null -> currentFolder.parent?.let { currentFolder = it }
-                else -> onSelect(null)
-            }
+    val cancel = { onSelect(null) }
+    BentoSheetDialog(
+        title = strings.PickFolder,
+        onDismissRequest = cancel,
+        onBack = current.parent?.let { parent -> { current = parent } },
+        scrollable = false,
+        tall = true,
+        actions = {
+            BentoSheetButton(label = strings.Cancel, onClick = cancel)
+            BentoSheetButton(
+                label = strings.Done,
+                primary = true,
+                onClick = { onSelect(current.fullPath) },
+            )
         },
-        title = {
-            Text(context.symphony.t.PickFolder)
-        },
-        topBar = {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BentoFolderPathRow(folder = current, onSelect = { current = it })
+        if (children.isEmpty()) {
+            SubtleCaptionText(strings.NoFoldersFound)
+        } else {
+            val listState = key(current) { rememberLazyListState() }
+            LazyColumn(
+                state = listState,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .horizontalScroll(currentPathScrollState)
-                    .padding(12.dp, 8.dp),
+                    .weight(1f)
+                    .bentoScrollbar(listState, LocalBentoColors.current.muted),
             ) {
-                currentPath.parts.mapIndexed { i, basename ->
-                    Text(
-                        basename,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(4.dp))
-                            .clickable {
-                                val path = SimplePath(currentPath.parts.subList(1, i + 1))
-                                explorer
-                                    .navigateToFolder(path)
-                                    ?.let { currentFolder = it }
-                            }
-                            .padding(8.dp, 4.dp),
+                items(children, key = { it.name }) { folder ->
+                    BentoSheetActionRow(
+                        title = folder.bentoFolderLabel(strings),
+                        subtitle = strings.XFolders(folder.childFoldersCount.toString()),
+                        leading = { BentoSheetIconWell(Icons.Filled.Folder) },
+                        onClick = { current = folder },
                     )
-                    if (i != currentPath.size - 1) {
-                        Text(
-                            "/",
-                            modifier = Modifier
-                                .padding(4.dp, 0.dp)
-                                .alpha(0.3f),
-                        )
-                    }
                 }
             }
-        },
-        contentHeight = ScaffoldDialogDefaults.PreferredMaxHeight,
-        content = {
-            when {
-                sortedEntities.isEmpty() -> Box(
-                    modifier = Modifier.fillMaxHeight()
-                ) {
-                    SubtleCaptionText(context.symphony.t.NoFoldersFound)
-                }
-
-                else -> {
-                    val lazyListState = rememberLazyListState()
-
-                    LazyColumn(
-                        state = lazyListState,
-                        modifier = Modifier.drawScrollBar(lazyListState),
-                    ) {
-                        items(
-                            sortedEntities,
-                            key = { it.name },
-                            contentType = { SettingsFolderContentType }
-                        ) { folder ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(
-                                        RoundedCornerShape(
-                                            BentoRadii.ROW.dp,
-                                        ),
-                                    )
-                                    .clickable { currentFolder = folder }
-                                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Icon(
-                                    Icons.Filled.Folder,
-                                    null,
-                                    tint = LocalBentoColors.current.sub,
-                                    modifier = Modifier.size(28.dp),
-                                )
-                                Spacer(modifier = Modifier.width(14.dp))
-                                Column {
-                                    Text(
-                                        folder.name,
-                                        style = BentoTypography.rowTitle,
-                                        color = LocalBentoColors.current.fg,
-                                    )
-                                    Text(
-                                        context.symphony.t.XFolders(
-                                            folder.childFoldersCount.toString()
-                                        ),
-                                        style = BentoTypography.secondary,
-                                        color = LocalBentoColors.current.sub,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        actions = {
-            BentoTextButton(onClick = { onSelect(null) }) {
-                Text(context.symphony.t.Cancel)
-            }
-            BentoTextButton(onClick = { onSelect(currentPath) }) {
-                Text(context.symphony.t.Done)
-            }
-        },
-    )
+        }
+    }
 }

@@ -3,7 +3,6 @@ package io.github.zyrouge.symphony.ui.view.home
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,7 +19,6 @@ import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -45,6 +43,7 @@ import io.github.zyrouge.symphony.services.groove.repositories.SongRepository
 import io.github.zyrouge.symphony.services.radio.Radio
 import io.github.zyrouge.symphony.ui.adapters.toUiSong
 import io.github.zyrouge.symphony.ui.components.BentoSongsPage
+import io.github.zyrouge.symphony.ui.components.BentoTextButton
 import io.github.zyrouge.symphony.ui.components.IconTextBody
 import io.github.zyrouge.symphony.ui.components.LoaderScaffold
 import io.github.zyrouge.symphony.ui.components.SongColumnLabels
@@ -57,6 +56,7 @@ import io.github.zyrouge.symphony.ui.helpers.ViewContext
 import io.github.zyrouge.symphony.ui.model.UiSongSort
 import io.github.zyrouge.symphony.ui.theme.bento.BentoColorScheme
 import io.github.zyrouge.symphony.ui.theme.bento.BentoRadii
+import io.github.zyrouge.symphony.ui.theme.bento.BentoTypography
 import io.github.zyrouge.symphony.ui.theme.bento.BentoWindowClass
 import io.github.zyrouge.symphony.ui.theme.bento.LocalBentoColorScheme
 import io.github.zyrouge.symphony.ui.theme.bento.LocalBentoColors
@@ -109,24 +109,33 @@ fun SongsView(context: ViewContext) {
                     Icon(
                         Icons.Filled.MusicNote,
                         null,
+                        tint = colors.sub,
                         modifier = modifier,
                     )
                 },
                 content = {
-                    Text(context.symphony.t.DamnThisIsSoEmpty)
-                    Spacer(Modifier.height(4.dp))
                     Text(
-                        context.symphony.t.HintAddMediaFolders,
-                        style = MaterialTheme.typography.labelMedium,
+                        context.symphony.t.DamnThisIsSoEmpty,
+                        style = BentoTypography.rowTitle,
+                        color = colors.fg,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .clickable {
-                                context.navController.navigate(
-                                    SettingsViewRoute(SettingsViewRoute.ELEMENT_MEDIA_FOLDERS),
-                                )
-                            }
-                            .padding(2.dp),
                     )
+                    Spacer(Modifier.height(12.dp))
+                    BentoTextButton(
+                        onClick = {
+                            context.navController.navigate(
+                                SettingsViewRoute(SettingsViewRoute.ELEMENT_MEDIA_FOLDERS),
+                            )
+                        },
+                    ) {
+                        Text(
+                            context.symphony.t.HintAddMediaFolders,
+                            style = BentoTypography.body,
+                            color = colors.fg,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(vertical = 10.dp),
+                        )
+                    }
                 },
             )
 

@@ -23,19 +23,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.zyrouge.symphony.i18n.rememberStrings
 
+internal val errorBackground = Color(0xFFE00000)
+internal val errorTextColor = Color.White
+
 @Composable
 fun ErrorComp(message: String, stackTrace: String) {
     // The crash screen runs outside the app theme, so it loads its strings itself.
     val t = rememberStrings(LocalConfiguration.current.locales[0].language)
     Column(
         modifier = Modifier
-            .background(Color.Red)
+            .background(errorBackground)
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(20.dp),
         verticalArrangement = Arrangement.Center,
     ) {
-        val normalTextStyle = TextStyle(color = Color.White)
+        val normalTextStyle = TextStyle(color = errorTextColor)
         val boldTextStyle = normalTextStyle.copy(fontWeight = FontWeight.Bold)
         ProvideTextStyle(value = normalTextStyle) {
             Text(
