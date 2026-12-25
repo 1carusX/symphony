@@ -6,11 +6,23 @@ import uk.co.caprica.vlcj.factory.MediaPlayerFactory
 import uk.co.caprica.vlcj.player.base.MediaPlayer
 import uk.co.caprica.vlcj.player.base.MediaPlayerEventAdapter
 import java.nio.file.Path
+import kotlin.io.path.extension
 
-class VlcjAudioEngine(
+class VlcjAudioEngine private constructor(
+    factory: MediaPlayerFactory,
     private val eventListener: AudioEngineListener,
 ) : AudioEngine {
-    private val factory = createFactory()
+    class Factory : AudioEngineFactory {
+        private val runtime = lazy { createFactory() }
+
+        override fun create(listener: AudioEngineListener): AudioEngine =
+            VlcjAudioEngine(runtime.value, listener)
+
+        override fun close() {
+            if (runtime.isInitialized()) runtime.value.release()
+        }
+    }
+
     private val player: MediaPlayer = factory.mediaPlayers().newMediaPlayer()
 
     init {
@@ -22,7 +34,12 @@ class VlcjAudioEngine(
         })
     }
 
-    override fun start(path: Path): Boolean = player.media().play(path.toString())
+    override fun start(path: Path): Boolean = when (path.extension.lowercase()) {
+        // LibVLC 3 默认解复用器会高估短 MP3 时长，Ogg 定位后也可能提前结束。
+        // 优先使用 avformat，插件不可用时仍允许 VLC 自动选择。
+        "mp3", "ogg", "oga" -> player.media().play(path.toString(), ":demux=avformat,any")
+        else -> player.media().play(path.toString())
+    }
 
     override fun pause() {
         player.controls().pause()
@@ -50,7 +67,6 @@ class VlcjAudioEngine(
 
     override fun release() {
         player.release()
-        factory.release()
     }
 
     private companion object {
