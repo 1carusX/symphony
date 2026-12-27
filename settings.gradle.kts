@@ -19,10 +19,11 @@ dependencyResolutionManagement {
 
 rootProject.name = "Symphony"
 
-include(":app")
+// 桌面构建只使用共享模块的 JVM 目标，不需要配置 Android 应用或下载 JNI 工具链。
+if (!providers.gradleProperty("desktopOnly").orNull.toBoolean()) {
+    include(":app", ":metaphony")
+}
 include(":core")
 include(":i18n")
-include(":metaphony")
 include(":shared-ui")
-
 include(":desktop")

@@ -31,20 +31,22 @@ Linux 缺省目录沿用 `~/.config/symphony` 和 `~/.local/state/symphony`。�
 
 在目标系统上使用项目的 Gradle Wrapper。使用 JDK 25 启动 Gradle，项目会选择 JetBrains JDK 25 守护进程和 JDK 21 编译工具链。Windows 需有 WiX，macOS 需有 Xcode 命令行工具。Windows 和 macOS 打包还需 Python 3.11+、curl 和首次联网下载运行库。可以用 `-PdesktopPython=解释器路径` 指定 Python。
 
+桌面工作流设置 `ORG_GRADLE_PROJECT_desktopOnly=true`，等效于命令行的 `-PdesktopOnly=true`。该选项排除 Android 应用和 JNI 模块，避免为桌面任务下载 NDK。共享代码和测试音频仍直接使用仓库中的原文件。运行 Android 任务时省略此选项。
+
 ```sh
 # Debian / Ubuntu
 sudo apt-get install dpkg fakeroot libvlc5 vlc-plugin-base xvfb xauth
-./gradlew -PdesktopCi=true :desktop:jvmTest :desktop:patchDebDependencies
+./gradlew -PdesktopOnly=true -PdesktopCi=true :desktop:jvmTest :desktop:patchDebDependencies
 xvfb-run -a python3 -B desktop/packaging/verify_desktop.py linux-x64
 
 # macOS 原生架构，Intel 机器将末尾参数换成 macos-x64
-./gradlew -PdesktopCi=true :desktop:jvmTest :desktop:packageDmg
+./gradlew -PdesktopOnly=true -PdesktopCi=true :desktop:jvmTest :desktop:packageDmg
 python3 -B desktop/packaging/verify_desktop.py macos-arm64
 ```
 
 ```powershell
 # Windows x64
-.\gradlew.bat -PdesktopCi=true :desktop:jvmTest :desktop:packageMsi :desktop:packageExe
+.\gradlew.bat -PdesktopOnly=true -PdesktopCi=true :desktop:jvmTest :desktop:packageMsi :desktop:packageExe
 python -B desktop/packaging/verify_desktop.py windows-x64
 ```
 

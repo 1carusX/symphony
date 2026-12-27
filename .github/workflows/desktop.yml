@@ -43,6 +43,8 @@ jobs:
         name: ${{ matrix.target }}
         runs-on: ${{ matrix.runner }}
         timeout-minutes: 45
+        env:
+            ORG_GRADLE_PROJECT_desktopOnly: "true"
         # 同一目标只保留最新提交，单个平台等待运行器时不阻塞其他平台。
         concurrency:
             group: desktop-${{ github.ref }}-${{ matrix.target }}

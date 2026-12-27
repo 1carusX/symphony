@@ -46,8 +46,10 @@ Prerequisites:
 - A JDK 25 capable of running Gradle; the daemon is pinned through
   `gradle/gradle-daemon-jvm.properties`.
 - Android SDK for `:app` and the NDK/CMake versions selected in the build.
-- System LibVLC 3 for meaningful desktop playback tests and the desktop app:
-  `libvlc5` and `vlc-plugin-base` on Debian/Ubuntu.
+- LibVLC 3 for desktop playback tests and the desktop app. Debian/Ubuntu
+  use `libvlc5` and `vlc-plugin-base`. Windows and macOS packages bundle
+  the runtime. Use `-PdesktopOnly=true` for desktop tasks without the
+  Android app and NDK modules.
 
 Common commands:
 
@@ -62,11 +64,11 @@ Common commands:
 ./gradlew lintRelease
 
 # Desktop application and tests
-./gradlew :desktop:run
-./gradlew :desktop:jvmTest
+./gradlew -PdesktopOnly=true :desktop:run
+./gradlew -PdesktopOnly=true :desktop:jvmTest
 
 # Linux packages; patches the deb to declare the LibVLC runtime dependencies
-./gradlew :desktop:patchDebDependencies
+./gradlew -PdesktopOnly=true :desktop:patchDebDependencies
 ```
 
 Run a focused test first when iterating, then run the relevant full suite before
