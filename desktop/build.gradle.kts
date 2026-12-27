@@ -1,3 +1,4 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import java.time.Duration
 
@@ -116,6 +117,7 @@ tasks.withType<Test>().configureEach {
     useJUnitPlatform()
     timeout.set(Duration.ofMinutes(15))
     if (providers.gradleProperty("desktopCi").orNull == "true") {
+        testLogging.exceptionFormat = TestExceptionFormat.FULL
         systemProperty("symphony.requireVlc", "true")
         systemProperty("symphony.vlc.dummy", "true")
         if (bundledVlc) {

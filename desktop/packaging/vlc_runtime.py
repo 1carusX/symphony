@@ -141,4 +141,6 @@ def main():
 
 
 if __name__ == "__main__":
+    # Windows 在 Gradle 的重定向管道中可能默认使用 CP1252，无法输出中文。
+    sys.stdout.reconfigure(encoding="utf-8")
     main()
