@@ -50,6 +50,8 @@ python -B desktop/packaging/verify_desktop.py windows-x64
 
 原始产物位于 `desktop/build/compose/binaries/main`。验收通过后，带校验文件的产物位于 `desktop/build/verified/<平台-架构>`。Desktop 工作流对影响桌面端的推送、PR 及手动运行生效，各任务使用本机架构构建。每个分支按平台和架构分别取消旧任务。单个目标排队或失败时，其他目标仍能独立打包和上传。不同目标不共享原生工具链和 VLC 归档缓存。
 
+Apple Silicon 默认使用 `macos-26`。如果运行页面提示 ARM64 容量不足，且任务未被运行器接收，可在 Actions 里重新运行失败任务。新版工作流进入默认分支后，也可在 **Desktop → Run workflow** 中将 `macos_arm_runner` 选为 `macos-15` 发起一次新构建。两个选项都在 ARM64 机器上执行完整测试和打包。
+
 ## 播放运行库
 
 Windows 和 macOS 的打包任务会运行 `:desktop:prepareVlcRuntime`。它使用[固定归档摘要](../desktop/packaging/vlc-checksums.sha256)核对 VideoLAN 官方文件，仅提取动态库和本地音频插件，附上许可证及[来源说明](../desktop/packaging/VLC-NOTICES.md)。离线打包可将原始 ZIP 或 DMG 预放到 `desktop/build/videolan` 后加 `--offline`。缓存命中时同样要验证 SHA-256。

@@ -25,6 +25,15 @@ on:
     pull_request:
         paths: *desktop-paths
     workflow_dispatch:
+        inputs:
+            macos_arm_runner:
+                description: Apple Silicon 构建镜像，运行器容量不足时可切换
+                type: choice
+                required: true
+                default: macos-26
+                options:
+                    - macos-26
+                    - macos-15
 
 permissions:
     contents: read
@@ -53,7 +62,7 @@ jobs:
                       tasks: :desktop:packageMsi :desktop:packageExe
                       artifact: symphony-desktop-windows-x64
                     - target: macos-arm64
-                      runner: macos-15
+                      runner: ${{ inputs.macos_arm_runner == 'macos-15' && 'macos-15' || 'macos-26' }}
                       wrapper: ./gradlew
                       tasks: :desktop:packageDmg
                       artifact: symphony-desktop-macos-arm64
