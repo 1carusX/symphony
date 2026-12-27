@@ -12,6 +12,7 @@ import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import io.github.zyrouge.symphony.desktop.DesktopPlatform
 import java.awt.GraphicsEnvironment
 import java.awt.Toolkit
 import java.beans.PropertyChangeListener
@@ -176,7 +177,7 @@ private fun rememberKdeScale(source: KdeScaleSource): Float? {
 
 @Composable
 internal fun rememberDesktopScale(explicitDisplay: Boolean = false): DesktopDisplayScale {
-    if (System.getProperty("os.name") != "Linux") return DesktopDisplayScale()
+    if (DesktopPlatform.current != DesktopPlatform.LINUX) return DesktopDisplayScale()
     val desktop = System.getenv("XDG_CURRENT_DESKTOP").orEmpty()
     val wayland = System.getenv("XDG_SESSION_TYPE") == "wayland" ||
         !System.getenv("WAYLAND_DISPLAY").isNullOrBlank()

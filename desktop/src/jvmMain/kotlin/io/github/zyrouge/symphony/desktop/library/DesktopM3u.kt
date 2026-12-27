@@ -8,6 +8,7 @@ import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption.CREATE_NEW
+import kotlin.io.path.invariantSeparatorsPathString
 
 internal data class ImportedPlaylist(
     val title: String,
@@ -19,6 +20,15 @@ internal class UnreadablePlaylistTrack(val file: Path) : IllegalArgumentExceptio
 
 internal object DesktopM3u {
     private const val MAX_BYTES = 4 * 1024 * 1024
+    private val reservedDevice = Regex("(?i)(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])")
+
+    // 生成的文件名也能复制到 Windows。设备名即使带扩展名仍被系统保留。
+    internal fun fileBase(title: String): String {
+        val base = title.trim().map { if (it in "/\\:*?\"<>|" || it.isISOControl()) '_' else it }
+            .joinToString("").trimStart('.').take(60).trimEnd { it == '.' || it.isWhitespace() || it.isHighSurrogate() }
+            .ifBlank { "Symphony" }
+        return if (reservedDevice.matches(base.substringBefore('.').trimEnd())) "_$base" else base
+    }
 
     fun supports(path: Path) = path.fileName?.toString()?.substringAfterLast('.')?.lowercase() in
         setOf("m3u", "m3u8")
@@ -32,7 +42,12 @@ internal object DesktopM3u {
         val entries = parseM3u(text)
         val parent = source.toAbsolutePath().parent
         val realParent by lazy { parent.toRealPath() }
-        fun Path.libraryId() = normalize().toString().takeIf { it in libraryIds }
+        // Windows 的 Path 按平台规则比较盘符和大小写，返回值保留扫描时的原始 ID。
+        val byPath by lazy { libraryIds.associateBy { Path.of(it) } }
+        fun Path.libraryId(): String? {
+            val path = normalize()
+            return path.toString().takeIf { it in libraryIds } ?: byPath[path]
+        }
         val tracks = entries.mapNotNull { entry ->
             try {
                 when {
@@ -41,12 +56,11 @@ internal object DesktopM3u {
                     else -> {
                         // 链接可能位于扫描根目录的中间层。先保留原路径，再匹配实际目录。
                         // 只解析歌单所在目录，不访问歌单条目指向的文件。
-                        val path = Path.of(entry)
-                        if (path.isAbsolute) {
-                            path.libraryId()
-                        } else {
+                        fun match(path: Path) = if (path.isAbsolute) path.libraryId() else {
                             parent.resolve(path).libraryId() ?: realParent.resolve(path).libraryId()
                         }
+                        // Unix 允许文件名包含反斜杠，原名无法匹配时再尝试 Windows 相对路径。
+                        match(Path.of(entry)) ?: if ('\\' in entry) match(Path.of(entry.replace('\\', '/'))) else null
                     }
                 }
             } catch (_: IllegalArgumentException) {
@@ -66,14 +80,15 @@ internal object DesktopM3u {
             if (!path.isAbsolute || !Files.isRegularFile(path) || !Files.isReadable(path)) {
                 throw UnreadablePlaylistTrack(path)
             }
-            val relative = target.relativize(path).toString()
+            // 不同盘符或网络共享之间不存在相对路径，使用带转义的本地文件 URI。
+            if (target.root != path.root) return@map path.toUri().toASCIIString()
+            val relative = target.relativize(path).invariantSeparatorsPathString
             require('\r' !in relative && '\n' !in relative && relative.trimEnd() == relative)
             "./$relative"
         }
         val bytes = buildM3u(paths).encodeToByteArray()
         require(bytes.size <= MAX_BYTES)
-        val base = title.trim().map { if (it in "/\\" || it.isISOControl()) '_' else it }
-            .joinToString("").trimStart('.').take(60).ifBlank { "Symphony" }
+        val base = fileBase(title)
         for (copy in 1..1000) {
             val suffix = if (copy == 1) "" else " ($copy)"
             val destination = target.resolve("$base$suffix.m3u8")

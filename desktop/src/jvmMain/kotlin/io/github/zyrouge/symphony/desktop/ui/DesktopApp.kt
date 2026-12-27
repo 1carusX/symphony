@@ -42,13 +42,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isAltPressed
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.isMetaPressed
-import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.Dp
@@ -279,9 +273,8 @@ internal fun DesktopApp(
     // 不抢占输入框内的组合快捷键，例如按词选择。
     val shortcuts: (KeyEvent) -> Boolean = { event ->
         when {
-            event.type != KeyEventType.KeyDown || !event.isCtrlPressed -> false
-            event.isShiftPressed || event.isAltPressed || event.isMetaPressed -> false
-            event.key == Key.Spacebar -> {
+            !event.hasPlaybackModifier() -> false
+            event.key == playbackToggleKey() -> {
                 uiApp.playback.togglePlayPause()
                 true
             }
@@ -1279,16 +1272,13 @@ private fun DesktopFoldersGrid(
         entryHeightDp = { 260f },
         modifier = Modifier.fillMaxSize(),
     ) { folder, _ ->
-        val prefix = folder.path.orEmpty().trimEnd('/') + "/"
+        val prefix = folderPrefix(folder.path.orEmpty())
+        val tracks = remember(prefix, songs) { songs.filter { it.path.startsWith(prefix) } }
         DesktopBrowseCard(
             title = folder.name,
-            subtitle = strings.XSongs(
-                songs.count { it.path.startsWith(prefix) }.toString(),
-            ),
+            subtitle = strings.XSongs(tracks.size.toString()),
             round = false,
-            artPath = remember(prefix, songs) {
-                songs.firstOrNull { it.path.startsWith(prefix) }?.path?.let(Path::of)
-            },
+            artPath = tracks.firstOrNull()?.path?.let(Path::of),
             onClick = { onOpen(folder) },
         )
     }
@@ -1518,9 +1508,10 @@ private fun detailSongsOf(
         .filter { it.genres.contains(detail.name) }
         .sortedBy { it.title.lowercase() }
 
-    is DesktopDetail.Folder -> songsById.values
-        .filter { it.path.startsWith(detail.path.trimEnd('/') + "/") }
-        .sortedBy { it.title.lowercase() }
+    is DesktopDetail.Folder -> {
+        val prefix = folderPrefix(detail.path)
+        songsById.values.filter { it.path.startsWith(prefix) }.sortedBy { it.title.lowercase() }
+    }
 
     is DesktopDetail.Playlist -> playlist?.availableSongs(songsById)?.toList().orEmpty()
 }

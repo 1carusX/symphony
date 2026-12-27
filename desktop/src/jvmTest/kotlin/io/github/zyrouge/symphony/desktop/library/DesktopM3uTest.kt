@@ -7,11 +7,37 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.condition.EnabledOnOs
+import org.junit.jupiter.api.condition.OS
 import org.junit.jupiter.api.io.TempDir
 
 class DesktopM3uTest {
     @TempDir
     lateinit var directory: Path
+
+    @Test
+    fun portableNamesAvoidReservedCharactersAndDevices() {
+        assertEquals("_CON.live", DesktopM3u.fileBase("CON.live"))
+        assertEquals("_lpt9", DesktopM3u.fileBase("lpt9. "))
+        assertEquals("Symphony", DesktopM3u.fileBase("..."))
+        assertEquals("听_ _A_B_", DesktopM3u.fileBase("听: \"A|B\""))
+        assertEquals("a".repeat(59), DesktopM3u.fileBase("a".repeat(59) + "🎶"))
+    }
+
+    @Test
+    fun readsRelativeWindowsPathsWithoutProbingTheEntry() {
+        val source = Files.writeString(directory.resolve("mix.m3u8"), ".\\音乐\\1.mp3\n./音乐/1.mp3")
+        val id = directory.resolve("音乐/1.mp3").toString()
+        assertEquals(listOf(id, id), DesktopM3u.read(source, setOf(id))?.trackIds)
+    }
+
+    @Test
+    @EnabledOnOs(OS.WINDOWS)
+    fun windowsPreservesTheOriginalIdWhenCaseDiffers() {
+        val id = directory.resolve("Track.MP3").toString()
+        val source = Files.writeString(directory.resolve("mix.m3u8"), "track.mp3")
+        assertEquals(listOf(id), DesktopM3u.read(source, setOf(id))?.trackIds)
+    }
 
     @Test
     fun `local references match the library in order with duplicates and unmatched counts`() {
@@ -91,8 +117,10 @@ class DesktopM3uTest {
 
     @Test
     fun `missing or multiline tracks fail before creating an output file`() {
-        val bad = Files.createFile(directory.resolve("a\nb.flac"))
-        for (ids in listOf(listOf(bad.toString()), listOf("/missing"), emptyList())) {
+        // Windows 在解析文件名时就会拒绝换行，Unix 则在导出检查阶段拒绝。
+        val bad = directory.toString() + "/a\nb.flac"
+        if (directory.fileSystem.separator == "/") Files.createFile(Path.of(bad))
+        for (ids in listOf(listOf(bad), listOf("/missing"), emptyList())) {
             assertThrows(IllegalArgumentException::class.java) { DesktopM3u.write(directory, "mix", ids) }
         }
         assertTrue(Files.notExists(directory.resolve("mix.m3u8")))

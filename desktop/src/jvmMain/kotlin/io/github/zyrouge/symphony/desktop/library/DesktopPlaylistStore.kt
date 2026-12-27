@@ -1,12 +1,13 @@
 package io.github.zyrouge.symphony.desktop.library
 
+import io.github.zyrouge.symphony.desktop.DesktopDirectories
 import io.github.zyrouge.symphony.desktop.writeFileAtomically
 import io.github.zyrouge.symphony.ui.model.UiPlaylist
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Properties
 
-/** 歌单按曲目路径存储在 XDG 配置目录中，路径不变时重扫仍可关联。 */
+/** 歌单按曲目路径存储在平台配置目录中，路径不变时重扫仍可关联。 */
 class DesktopPlaylistStore(
     private val file: Path = defaultPlaylistFile(),
 ) {
@@ -49,11 +50,6 @@ class DesktopPlaylistStore(
     }
 
     companion object {
-        fun defaultPlaylistFile(): Path {
-            val configHome = System.getenv("XDG_CONFIG_HOME")
-                ?.takeIf { it.isNotBlank() }
-                ?: (System.getProperty("user.home") + "/.config")
-            return Path.of(configHome, "symphony", "playlists.properties")
-        }
+        fun defaultPlaylistFile(): Path = DesktopDirectories.current.config.resolve("playlists.properties")
     }
 }

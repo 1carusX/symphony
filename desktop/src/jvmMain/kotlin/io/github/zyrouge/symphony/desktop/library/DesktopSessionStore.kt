@@ -1,5 +1,6 @@
 package io.github.zyrouge.symphony.desktop.library
 
+import io.github.zyrouge.symphony.desktop.DesktopDirectories
 import io.github.zyrouge.symphony.desktop.writeFileAtomically
 import io.github.zyrouge.symphony.ui.contracts.UiLoopMode
 import java.nio.file.Files
@@ -99,10 +100,6 @@ class DesktopSessionStore(
     }
 
     companion object {
-        fun defaultFile(): Path {
-            val stateHome = System.getenv("XDG_STATE_HOME")?.takeIf { it.isNotBlank() }
-                ?: (System.getProperty("user.home") + "/.local/state")
-            return Path.of(stateHome, "symphony", "session.properties")
-        }
+        fun defaultFile(): Path = DesktopDirectories.current.state.resolve("session.properties")
     }
 }

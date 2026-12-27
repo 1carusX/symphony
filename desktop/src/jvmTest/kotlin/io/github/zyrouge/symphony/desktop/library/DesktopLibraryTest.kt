@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
+import org.junit.jupiter.api.condition.DisabledOnOs
+import org.junit.jupiter.api.condition.OS
 import org.junit.jupiter.api.io.TempDir
 import java.nio.file.Files
 import java.nio.file.Path
@@ -133,6 +135,7 @@ class DesktopLibraryTest {
     }
 
     @Test
+    @DisabledOnOs(OS.WINDOWS, disabledReason = "NTFS 不支持 POSIX 权限位")
     fun `unreadable directory reports why`() {
         val locked = Files.createDirectory(temp.resolve("locked"))
         Files.setPosixFilePermissions(locked, PosixFilePermissions.fromString("---------"))
@@ -147,6 +150,7 @@ class DesktopLibraryTest {
     }
 
     @Test
+    @DisabledOnOs(OS.WINDOWS, disabledReason = "NTFS 不支持 POSIX 权限位")
     fun `unreadable file inside a readable directory is skipped`() {
         Files.copy(fixtures.resolve("audio.mp3"), temp.resolve("audio.mp3"))
         val locked = Files.copy(fixtures.resolve("audio.flac"), temp.resolve("locked.flac"))

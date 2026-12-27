@@ -32,10 +32,15 @@ import io.github.zyrouge.symphony.ui.components.BentoSheetIconWell
 import io.github.zyrouge.symphony.ui.components.BentoSheetTextField
 import io.github.zyrouge.symphony.ui.theme.bento.BentoTypography
 import io.github.zyrouge.symphony.ui.theme.bento.LocalBentoColors
+import java.io.File
 import java.nio.file.Path
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+
+// 曲库 ID 和文件夹路径都由本机 Path 生成。保留根目录的分隔符，避免误匹配同名前缀。
+internal fun folderPrefix(path: String, separator: Char = File.separatorChar) =
+    path.trimEnd(separator) + separator
 
 @Composable
 internal fun DesktopFolderDialog(
@@ -98,6 +103,13 @@ internal fun DesktopFolderDialog(
                                 leading = { BentoSheetIconWell(Icons.Rounded.ArrowUpward) },
                             )
                         }
+                    }
+                    items(listing?.otherDrives.orEmpty(), key = { it.toString() }) { drive ->
+                        BentoSheetActionRow(
+                            title = drive.toString(),
+                            onClick = { input = field(drive) },
+                            leading = { BentoSheetIconWell(Icons.Rounded.Folder) },
+                        )
                     }
                     items(listing?.playlists.orEmpty(), key = { it.toString() }) { file ->
                         BentoSheetActionRow(

@@ -1,9 +1,16 @@
 package io.github.zyrouge.symphony.desktop.library
 
+import io.github.zyrouge.symphony.desktop.DesktopPlatform
+import java.nio.file.FileSystems
 import java.nio.file.Files
 import java.nio.file.Path
 
-internal data class FolderListing(val directory: Path?, val children: List<Path>, val playlists: List<Path> = emptyList())
+internal data class FolderListing(
+    val directory: Path?,
+    val children: List<Path>,
+    val playlists: List<Path> = emptyList(),
+    val otherDrives: List<Path> = emptyList(),
+)
 
 internal fun listFolders(input: String, includePlaylists: Boolean = false): FolderListing? = runCatching {
     val path = Path.of(input).normalize()
@@ -20,5 +27,10 @@ internal fun listFolders(input: String, includePlaylists: Boolean = false): Fold
         }
     }
     val byName = compareBy<Path> { it.fileName.toString().lowercase() }
-    FolderListing(path, children.sortedWith(byName), playlists.sortedWith(byName))
+    val drives = if (DesktopPlatform.current == DesktopPlatform.WINDOWS) {
+        FileSystems.getDefault().rootDirectories.filter { it != path.root }
+    } else {
+        emptyList()
+    }
+    FolderListing(path, children.sortedWith(byName), playlists.sortedWith(byName), drives)
 }.getOrNull()

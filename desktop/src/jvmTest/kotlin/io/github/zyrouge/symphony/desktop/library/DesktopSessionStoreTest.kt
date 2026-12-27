@@ -17,7 +17,7 @@ class DesktopSessionStoreTest {
 
     @Test
     fun `round trip retains special paths duplicates favorites and shuffle order`() {
-        val first = directory.resolve("行\n=,尾.flac").toString()
+        val first = directory.toString() + directory.fileSystem.separator + "行\n=,尾.flac"
         val second = directory.resolve(" another.mp3").toString()
         val saved = DesktopSession(
             directory,

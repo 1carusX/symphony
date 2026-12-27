@@ -57,7 +57,7 @@ class DesktopUiModelsTest {
     fun `folders are distinct parent paths`() {
         val folders = listOf(first, second).toUiMusicFolders()
         assertEquals(1, folders.size)
-        assertEquals("/music/album", folders.single().path)
+        assertEquals(Path.of("/music/album").toString(), folders.single().path)
         assertEquals("album", folders.single().name)
     }
 

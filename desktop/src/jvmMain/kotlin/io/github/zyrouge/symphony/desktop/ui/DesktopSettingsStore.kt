@@ -1,5 +1,6 @@
 package io.github.zyrouge.symphony.desktop.ui
 
+import io.github.zyrouge.symphony.desktop.DesktopDirectories
 import io.github.zyrouge.symphony.desktop.writeFileAtomically
 import io.github.zyrouge.symphony.ui.components.BENTO_APPEARANCE_SCALE_RANGE
 import io.github.zyrouge.symphony.ui.theme.bento.BentoColorScheme
@@ -65,12 +66,7 @@ class DesktopSettingsStore(
     }
 
     companion object {
-        fun defaultSettingsFile(): Path {
-            val configHome = System.getenv("XDG_CONFIG_HOME")
-                ?.takeIf { it.isNotBlank() }
-                ?: (System.getProperty("user.home") + "/.config")
-            return Path.of(configHome, "symphony", "settings.properties")
-        }
+        fun defaultSettingsFile(): Path = DesktopDirectories.current.config.resolve("settings.properties")
     }
 }
 
