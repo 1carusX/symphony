@@ -53,7 +53,7 @@ jobs:
                       tasks: :desktop:packageMsi :desktop:packageExe
                       artifact: symphony-desktop-windows-x64
                     - target: macos-arm64
-                      runner: macos-26
+                      runner: macos-15
                       wrapper: ./gradlew
                       tasks: :desktop:packageDmg
                       artifact: symphony-desktop-macos-arm64
