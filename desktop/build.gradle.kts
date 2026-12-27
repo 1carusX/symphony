@@ -35,17 +35,68 @@ kotlin {
     }
 }
 
+val desktopIcons = tasks.register<DesktopIcons>("desktopIcons") {
+    source.set(rootProject.layout.projectDirectory.file("media/icon.png"))
+    destination.set(layout.buildDirectory.dir("desktop-icons"))
+}
+
+val desktopOs = when {
+    System.getProperty("os.name").startsWith("Windows") -> "windows"
+    System.getProperty("os.name").startsWith("Mac") -> "macos"
+    else -> "linux"
+}
+val desktopArch = when (val arch = System.getProperty("os.arch")) {
+    "x86_64", "amd64" -> "x64"
+    "aarch64", "arm64" -> "arm64"
+    else -> arch
+}
+val runtimeTarget = "$desktopOs-$desktopArch"
+val desktopResources = layout.buildDirectory.dir("desktop-resources")
+val bundledVlc = desktopOs != "linux"
+val prepareVlcRuntime = tasks.register<Exec>("prepareVlcRuntime") {
+    group = "distribution"
+    description = "校验并提取当前架构的 VideoLAN 音频运行库"
+    onlyIf { bundledVlc }
+    inputs.files("packaging/vlc_runtime.py", "packaging/vlc-checksums.sha256", "packaging/VLC-NOTICES.md")
+    inputs.files("packaging/legal/GPL-2.txt", "packaging/legal/LGPL-2.1.txt")
+    inputs.property("target", runtimeTarget)
+    outputs.dir(desktopResources.map { it.dir("$runtimeTarget/vlc-runtime") })
+    val python = providers.gradleProperty("desktopPython").getOrElse(if (desktopOs == "windows") "python" else "python3")
+    commandLine(python, "packaging/vlc_runtime.py", runtimeTarget, "--build-dir", layout.buildDirectory.get().asFile)
+    if (gradle.startParameter.isOffline) args("--offline")
+}
+
 compose.desktop {
     application {
         mainClass = "io.github.zyrouge.symphony.desktop.MainKt"
+        jvmArgs += listOf("--enable-native-access=ALL-UNNAMED")
 
         nativeDistributions {
-            targetFormats(TargetFormat.Deb, TargetFormat.AppImage)
+            targetFormats(TargetFormat.Deb, TargetFormat.AppImage, TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Dmg)
+            packageVersion = "0.1.0"
+            if (bundledVlc) {
+                packageName = "Symphony"
+                appResourcesRootDir.set(desktopResources)
+            }
 
             linux {
                 packageName = "symphony-desktop"
-                packageVersion = "0.1.0"
                 debMaintainer = "zyrouge@github"
+                iconFile.set(desktopIcons.flatMap { it.destination.file("symphony.png") })
+            }
+            windows {
+                iconFile.set(desktopIcons.flatMap { it.destination.file("symphony.ico") })
+                menu = true
+                menuGroup = "Symphony"
+                shortcut = true
+                dirChooser = true
+                perUserInstall = true
+                upgradeUuid = "bbe7e6e1-82fb-4016-98a3-986526fdbe10"
+            }
+            macOS {
+                iconFile.set(desktopIcons.flatMap { it.destination.file("symphony.icns") })
+                bundleID = "io.github.zyrouge.symphony.desktop"
+                appCategory = "public.app-category.music"
             }
         }
 
@@ -55,9 +106,25 @@ compose.desktop {
     }
 }
 
+if (bundledVlc) {
+    tasks.matching { it.name == "prepareAppResources" || it.name == "prepareReleaseAppResources" }.configureEach {
+        dependsOn(prepareVlcRuntime)
+    }
+}
+
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
     timeout.set(Duration.ofMinutes(15))
+    if (providers.gradleProperty("desktopCi").orNull == "true") {
+        systemProperty("symphony.requireVlc", "true")
+        systemProperty("symphony.vlc.dummy", "true")
+        if (bundledVlc) {
+            dependsOn(prepareVlcRuntime)
+            val resources = desktopResources.get().dir(runtimeTarget).asFile
+            inputs.dir(resources)
+            systemProperty("compose.application.resources.dir", resources)
+        }
+    }
 }
 
 tasks.register<JavaExec>("smokeUi") {
@@ -70,8 +137,7 @@ tasks.register<JavaExec>("smokeUi") {
     val evidence = (findProperty("uiSmokeEvidenceDir") as String?) ?: "$rootDir/.omo/evidence/symphony-d3"
     args(uiSmokeDir, evidence)
     // 冒烟测试使用独立的曲库与会话，不能覆盖用户的正常配置。
-    environment("XDG_CONFIG_HOME", "$evidence/config")
-    environment("XDG_STATE_HOME", "$evidence/state")
+    environment("SYMPHONY_DATA_HOME", file(evidence).absolutePath)
 }
 
 tasks.register<JavaExec>("smokePlayback") {
@@ -93,7 +159,7 @@ tasks.register("test") {
 tasks.register("patchDebDependencies") {
     group = "distribution"
     description = "Appends the runtime VLC dependencies that jpackage cannot detect to the deb control file."
-    dependsOn("packageDistributionForCurrentOS")
+    dependsOn("packageDeb")
     doLast {
         val debDir = layout.buildDirectory.dir("compose/binaries/main/deb").get().asFile
         val deb = debDir.listFiles()?.firstOrNull { it.extension == "deb" }
