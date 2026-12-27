@@ -105,7 +105,21 @@ jobs:
               run: ${{ matrix.wrapper }} -PdesktopCi=true :desktop:jvmTest --console=plain --stacktrace
 
             - name: 构建原生安装包
+              id: build-package
               run: ${{ matrix.wrapper }} ${{ matrix.tasks }} --console=plain --stacktrace
+
+            - name: 输出原生打包工具的失败原因
+              if: failure() && steps.build-package.outcome == 'failure'
+              shell: bash
+              run: |
+                  shopt -s nullglob
+                  for log in desktop/build/compose/logs/*/{jpackage,jlink}-*-{out,err}.txt; do
+                      if [[ -s "$log" ]]; then
+                          printf '::group::%s\n' "$log"
+                          tail -n 100 "$log"
+                          echo '::endgroup::'
+                      fi
+                  done
 
             - name: 检查安装包并启动应用
               if: runner.os != 'Linux'
