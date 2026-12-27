@@ -34,7 +34,8 @@ class DesktopLibraryTest {
 
     @Test
     fun `a symlink selected as the root scans once without following cycles`() {
-        val real = Files.createDirectory(temp.resolve("real"))
+        // 临时目录本身也可能带链接，比较对象应当是直接扫描实际目录的结果。
+        val real = Files.createDirectory(temp.resolve("real")).toRealPath()
         val file = Files.copy(fixtures.resolve("audio.mp3"), real.resolve("demo.mp3"))
         val link = Files.createSymbolicLink(temp.resolve("link"), real)
         Files.createSymbolicLink(real.resolve("loop"), real)

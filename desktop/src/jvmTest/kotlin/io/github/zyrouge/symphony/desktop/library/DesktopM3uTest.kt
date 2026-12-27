@@ -79,6 +79,20 @@ class DesktopM3uTest {
     }
 
     @Test
+    fun nestedAliasesKeepPortableReferencesAndTheOriginalLibraryId() {
+        val real = Files.createDirectories(directory.resolve("private/var"))
+        val alias = Files.createSymbolicLink(directory.resolve("var"), real)
+        val album = Files.createDirectories(alias.resolve("Music/Album"))
+        val id = Files.createFile(album.resolve("1.mp3")).toString()
+        val output = DesktopM3u.write(album, "mix", listOf(id))
+        assertEquals(album, output.parent)
+        assertEquals("./1.mp3", Files.readString(output))
+        val secondLink = Files.createSymbolicLink(alias.resolve("MusicLink"), album.parent)
+        val linked = secondLink.resolve("Album/mix.m3u8")
+        assertEquals(listOf(id), DesktopM3u.read(linked, setOf(id))?.trackIds)
+    }
+
+    @Test
     fun `playlists in a linked root resolve to the same ids as the scan`() {
         val real = Files.createDirectory(directory.resolve("real"))
         val link = Files.createSymbolicLink(directory.resolve("music"), real)
