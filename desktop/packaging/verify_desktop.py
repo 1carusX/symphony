@@ -100,6 +100,7 @@ def play_from_package(launcher: Path, target: str, temp: Path, env: dict[str, st
     classpath = os.pathsep.join(map(str, [*jars, BUILD / "classes/kotlin/jvm/test"]))
     subprocess.run(
         ["java", "--enable-native-access=ALL-UNNAMED", "-Dsymphony.vlc.dummy=true",
+         "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8",
          f"-Dcompose.application.resources.dir={resources}", "-cp", classpath,
          "io.github.zyrouge.symphony.desktop.player.PlayerSmokeKt", "--verify-uri", fixture.as_uri()],
         check=True, timeout=45, cwd=temp, env=env,
