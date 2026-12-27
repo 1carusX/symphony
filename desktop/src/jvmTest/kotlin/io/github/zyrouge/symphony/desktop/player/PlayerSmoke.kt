@@ -1,23 +1,34 @@
 package io.github.zyrouge.symphony.desktop.player
 
 import java.nio.file.Path
+import java.util.concurrent.atomic.AtomicBoolean
 
 fun main(args: Array<String>) {
     val file = Path.of(args[0]).toAbsolutePath().normalize()
-    val player = VlcjAudioPlayer(onStateChanged = { state -> println("state=$state") })
+    val verify = args.getOrNull(1) == "--verify"
+    val started = AtomicBoolean()
+    val player = VlcjAudioPlayer(onStateChanged = { state ->
+        if (state is PlaybackState.Playing) started.set(true)
+        println("state=$state")
+    })
     try {
+        if (verify) player.setVolume(0)
         player.play(file)
         repeat(200) {
             Thread.sleep(100)
             val state = player.state
             if (state is PlaybackState.Ended || state is PlaybackState.Failed) {
                 println("final state=$state positionMs=${player.positionMs()} durationMs=${player.durationMs()}")
+                if (verify) {
+                    check(started.get() && state is PlaybackState.Ended) { "安装包内的播放器未能完整播放测试文件" }
+                }
                 return
             }
             if (it % 10 == 0) {
                 println("tick positionMs=${player.positionMs()} durationMs=${player.durationMs()} state=$state")
             }
         }
+        check(!verify) { "安装包播放测试超时" }
         player.pause()
         println("paused state=${player.state}")
         Thread.sleep(500)

@@ -64,8 +64,7 @@ def extract_msi(package: Path, destination: Path) -> Path:
     return launcher
 
 
-def check_runtime(app: Path, target: str):
-    [runtime] = app.rglob("vlc-runtime")
+def check_runtime(runtime: Path, target: str):
     staged = BUILD / "desktop-resources" / target / "vlc-runtime"
     if not (staged / "SHA256SUMS").is_file():
         raise RuntimeError("缺少 VLC 归档校验信息")
@@ -78,12 +77,43 @@ def check_runtime(app: Path, target: str):
         raise RuntimeError("安装包内的 VLC 版本与测试版本不同")
 
 
-def smoke(launcher: Path, temp: Path):
+def play_from_package(launcher: Path, target: str, temp: Path, env: dict[str, str]):
+    # 读取启动器的实际类路径和资源目录。仅测试入口来自构建目录，播放器与依赖都来自安装包。
+    root = launcher.parent if target == "windows-x64" else launcher.parent.parent
+    [config] = root.rglob(f"{launcher.stem}.cfg")
+    lines = config.read_text(encoding="utf-8-sig").splitlines()
+
+    def paths(prefix: str) -> list[Path]:
+        return [
+            Path(line.removeprefix(prefix).replace("$APPDIR", str(config.parent))).resolve()
+            for line in lines if line.startswith(prefix)
+        ]
+
+    [resources] = paths("java-options=-Dcompose.application.resources.dir=")
+    jars = paths("app.classpath=")
+    if not jars or not all(jar.is_file() for jar in jars):
+        raise RuntimeError(f"安装包启动配置中缺少应用依赖 {config}")
+    if target != "linux-x64":
+        check_runtime(resources / "vlc-runtime", target)
+    fixture = temp / "曲目 #1 100%.flac"
+    shutil.copyfile(ROOT / "app/src/test/resources/audio.flac", fixture)
+    classpath = os.pathsep.join(map(str, [*jars, BUILD / "classes/kotlin/jvm/test"]))
+    subprocess.run(
+        ["java", "--enable-native-access=ALL-UNNAMED", "-Dsymphony.vlc.dummy=true",
+         f"-Dcompose.application.resources.dir={resources}", "-cp", classpath,
+         "io.github.zyrouge.symphony.desktop.player.PlayerSmokeKt", fixture, "--verify"],
+        check=True, timeout=45, cwd=temp, env=env,
+    )
+    print(f"安装包内的播放器和运行库解码通过 {target}", flush=True)
+
+
+def smoke(launcher: Path, temp: Path, target: str):
     # 新会话在成功扫描曲库后的第一个检查点才会写盘，避免只检查进程存活。
     data = temp / "user data"
     session = data / "state/session.properties"
     env = dict(os.environ, SYMPHONY_DATA_HOME=str(data), SKIKO_RENDER_API="SOFTWARE")
     env.pop("SYMPHONY_VLC_PATH", None)
+    play_from_package(launcher, target, temp, env)
     with subprocess.Popen([launcher, ROOT / "app/src/test/resources"], cwd=temp, env=env) as app:
         try:
             deadline = time.monotonic() + 90
@@ -106,22 +136,20 @@ def smoke(launcher: Path, temp: Path):
 
 def verify(target: str, packages: dict[str, Path], temp: Path):
     if target == "linux-x64":
-        smoke(extract_deb(packages["deb"], temp / "image"), temp)
+        smoke(extract_deb(packages["deb"], temp / "image"), temp, target)
     elif target == "windows-x64":
         with packages["exe"].open("rb") as stream:
             if stream.read(2) != b"MZ":
                 raise RuntimeError("Windows EXE 格式不正确")
         launcher = extract_msi(packages["msi"], temp / "image")
-        check_runtime(launcher.parent, target)
-        smoke(launcher, temp)
+        smoke(launcher, temp, target)
     else:
         with mounted_dmg(packages["dmg"]) as mount:
             [app] = mount.glob("*.app")
             launcher = app / "Contents/MacOS/Symphony"
             subprocess.run(["lipo", launcher, "-verify_arch",
                             "arm64" if target.endswith("arm64") else "x86_64"], check=True)
-            check_runtime(app, target)
-            smoke(launcher, temp)
+            smoke(launcher, temp, target)
 
 
 def main():
