@@ -1,7 +1,5 @@
 package io.github.zyrouge.symphony.desktop.player
 
-import com.sun.jna.Library
-import com.sun.jna.Native
 import uk.co.caprica.vlcj.factory.MediaPlayerFactory
 import uk.co.caprica.vlcj.player.base.MediaPlayer
 import uk.co.caprica.vlcj.player.base.MediaPlayerEventAdapter
@@ -13,7 +11,7 @@ class VlcjAudioEngine private constructor(
     private val eventListener: AudioEngineListener,
 ) : AudioEngine {
     class Factory : AudioEngineFactory {
-        private val runtime = lazy { createFactory() }
+        private val runtime = lazy { createVlcFactory() }
 
         override fun create(listener: AudioEngineListener): AudioEngine =
             VlcjAudioEngine(runtime.value, listener)
@@ -34,11 +32,15 @@ class VlcjAudioEngine private constructor(
         })
     }
 
-    override fun start(path: Path): Boolean = when (path.extension.lowercase()) {
+    override fun start(path: Path): Boolean {
+        // 使用转义的文件 URI，避免 Windows 盘符、中文和井号被解释为媒体地址的一部分。
+        val media = path.toUri().toASCIIString()
         // LibVLC 3 默认解复用器会高估短 MP3 时长，Ogg 定位后也可能提前结束。
         // 优先使用 avformat，插件不可用时仍允许 VLC 自动选择。
-        "mp3", "ogg", "oga" -> player.media().play(path.toString(), ":demux=avformat,any")
-        else -> player.media().play(path.toString())
+        return when (path.extension.lowercase()) {
+            "mp3", "ogg", "oga" -> player.media().play(media, ":demux=avformat,any")
+            else -> player.media().play(media)
+        }
     }
 
     override fun pause() {
@@ -67,24 +69,5 @@ class VlcjAudioEngine private constructor(
 
     override fun release() {
         player.release()
-    }
-
-    private companion object {
-        fun createFactory(): MediaPlayerFactory {
-            val bundled = System.getProperty("symphony.vlc.path")?.takeIf { it.isNotBlank() }
-                ?: System.getenv("SYMPHONY_VLC_PATH")?.takeIf { it.isNotBlank() }
-            if (bundled == null) {
-                return MediaPlayerFactory("--quiet")
-            }
-            System.setProperty("jna.library.path", bundled)
-            LibC.setenv("VLC_PLUGIN_PATH", "$bundled/../vlc/plugins", 1)
-            return MediaPlayerFactory("--quiet")
-        }
-    }
-
-    private interface LibC : Library {
-        fun setenv(name: String, value: String, overwrite: Int): Int
-
-        companion object : LibC by Native.load("c", LibC::class.java)
     }
 }

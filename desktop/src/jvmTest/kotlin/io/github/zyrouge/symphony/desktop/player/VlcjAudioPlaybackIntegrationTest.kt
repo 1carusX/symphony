@@ -4,6 +4,7 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import java.nio.file.Files
@@ -25,6 +26,25 @@ class VlcjAudioPlaybackIntegrationTest {
         // 解码后是 1 秒，允许不同版本的解复用器计入少量编码填充。
         val duration = player.durationMs()
         assertTrue(duration in 900L..1_100L, "$fileName duration was $duration ms")
+        awaitState(PlaybackState.Ended(fixture))
+    }
+
+    @Test
+    fun localUriPreservesUnicodeSpacesAndReservedCharacters(@TempDir directory: Path) {
+        assumeTrue(libvlcAvailable(), "libvlc is not installed")
+        val fixture = Files.copy(
+            repoRoot().resolve("app/src/test/resources/audio.flac"),
+            directory.resolve("曲目 #1 100%.flac"),
+        )
+        player.setVolume(0)
+        player.play(fixture)
+        awaitState(PlaybackState.Playing(fixture))
+        awaitState(PlaybackState.Ended(fixture))
+    }
+
+    @Test
+    fun playsAacInsideMp4Container() {
+        val fixture = playFixture("audio.m4a")
         awaitState(PlaybackState.Ended(fixture))
     }
 
@@ -86,7 +106,6 @@ private val wellKnownLibvlcPaths = listOf(
 )
 
 internal fun libvlcAvailable(): Boolean {
-    val override = System.getProperty("symphony.vlc.path")
-    if (override != null) return true
+    if (java.lang.Boolean.getBoolean("symphony.requireVlc") || vlcLibraryDirectory() != null) return true
     return wellKnownLibvlcPaths.any { Files.exists(Path.of(it)) }
 }
