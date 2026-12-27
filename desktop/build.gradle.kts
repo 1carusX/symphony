@@ -95,6 +95,8 @@ compose.desktop {
                 upgradeUuid = "bbe7e6e1-82fb-4016-98a3-986526fdbe10"
             }
             macOS {
+                // JDK 25 的 jpackage 会校验 --app-version，首段不能为 0。
+                packageVersion = "1.0.0"
                 iconFile.set(desktopIcons.flatMap { it.destination.file("symphony.icns") })
                 bundleID = "io.github.zyrouge.symphony.desktop"
                 appCategory = "public.app-category.music"

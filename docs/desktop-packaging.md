@@ -13,6 +13,8 @@
 
 Windows 的 MSI 和 EXE 安装相同的应用，任选一个即可。Windows 安装程序未配置发布者签名，Mac 应用尚未使用 Developer ID 签名及公证，系统可能提示来源未验证。CI 产物用于测试，不会自动创建 Release。Linux 的独立 AppImage 脚本不在该矩阵内。
 
+JDK 25 的 [Mac 打包器](https://github.com/openjdk/jdk25u/blob/master/src/jdk.jpackage/macosx/classes/jdk/jpackage/internal/CFBundleVersion.java)要求版本号首段大于零。Mac 包单独使用 `1.0.0`，Linux 与 Windows 沿用 `0.1.0`。跨平台核对同一批构建时，请以 Actions 的提交 SHA 为准。
+
 ## 桌面使用差异
 
 | 系统 | 设置和歌单 | 播放会话 | 播放 / 暂停 | 定位与音量 |
