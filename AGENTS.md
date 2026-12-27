@@ -7,7 +7,7 @@ Guidance for coding agents working in this repository.
 Symphony is an offline music player with two frontends:
 
 - `:app` — the full Android application (Android 9+).
-- `:desktop` — a minimal Compose Desktop application for Linux.
+- `:desktop` — a Compose Desktop application for Linux, Windows and macOS.
 
 Shared, platform-neutral logic lives in `:core`; the Bento UI components and
 pages live in `:shared-ui` and are consumed by both frontends. The two apps
@@ -140,8 +140,9 @@ playback; state that explicitly when reporting verification.
   Jaudiotagger, producing `SongFields`.
 - `VlcjAudioPlayer` sits behind `AudioPlayer` and drives
   `PlaybackStateMachine`; keep UI concerns out of the player.
-- Packaging currently targets Linux Deb and AppImage. Windows/macOS packaging
-  and bundled LibVLC are not implemented.
+- Desktop CI packages Linux Deb, Windows x64 MSI/EXE and macOS arm64/x64 DMG.
+  Windows and macOS use pinned LibVLC archives. See `docs/desktop-packaging.md`
+  for platform requirements, local verification and the separate AppImage script.
 
 ### Internationalization
 

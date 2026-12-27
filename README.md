@@ -44,6 +44,14 @@
 
 Why was this created? As I was getting into offline music, most of the popular good-looking music players did not support filename/path based sorting, which is what I really needed to keep my music organized. So I must have forked them and added it right? I could have done that but, I felt like trying out Kotlin and Compose, so I ended up making my own.
 
+## Desktop
+
+The [Desktop workflow](https://github.com/1carusX/symphony/actions/workflows/desktop.yml) builds Linux
+amd64 (Deb), Windows x64 (MSI and EXE), and macOS (separate Apple Silicon
+and Intel DMGs). Windows and macOS packages include an audio-only selection
+of VLC 3 plugins. See the [desktop build and verification guide](docs/desktop-packaging.md)
+for installation, shortcuts, playback dependencies and signing status.
+
 ## Links
 
 -   [Wiki](https://github.com/zyrouge/symphony/wiki)
