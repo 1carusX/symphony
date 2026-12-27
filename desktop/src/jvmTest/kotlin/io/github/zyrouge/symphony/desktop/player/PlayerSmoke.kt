@@ -1,11 +1,13 @@
 package io.github.zyrouge.symphony.desktop.player
 
+import java.net.URI
 import java.nio.file.Path
 import java.util.concurrent.atomic.AtomicBoolean
 
 fun main(args: Array<String>) {
-    val file = Path.of(args[0]).toAbsolutePath().normalize()
-    val verify = args.getOrNull(1) == "--verify"
+    // Windows 的 java.exe 解析命令行时可能丢失中文。验收入口用 ASCII 文件 URI 传递真实路径。
+    val verify = args.firstOrNull() == "--verify-uri"
+    val file = if (verify) Path.of(URI.create(args[1])) else Path.of(args[0]).toAbsolutePath().normalize()
     val started = AtomicBoolean()
     val player = VlcjAudioPlayer(onStateChanged = { state ->
         if (state is PlaybackState.Playing) started.set(true)

@@ -101,7 +101,7 @@ def play_from_package(launcher: Path, target: str, temp: Path, env: dict[str, st
     subprocess.run(
         ["java", "--enable-native-access=ALL-UNNAMED", "-Dsymphony.vlc.dummy=true",
          f"-Dcompose.application.resources.dir={resources}", "-cp", classpath,
-         "io.github.zyrouge.symphony.desktop.player.PlayerSmokeKt", fixture, "--verify"],
+         "io.github.zyrouge.symphony.desktop.player.PlayerSmokeKt", "--verify-uri", fixture.as_uri()],
         check=True, timeout=45, cwd=temp, env=env,
     )
     print(f"安装包内的播放器和运行库解码通过 {target}", flush=True)
