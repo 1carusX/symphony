@@ -121,9 +121,17 @@ jobs:
                       fi
                   done
 
+            - name: 停止 Windows Gradle 守护进程以释放缓存文件锁
+              if: runner.os == 'Windows'
+              run: ./gradlew.bat --stop
+
             - name: 检查安装包并启动应用
               if: runner.os != 'Linux'
               run: python -B desktop/packaging/verify_desktop.py ${{ matrix.target }}
+
+            - name: 检查 Windows EXE 内嵌安装文件的完整性
+              if: runner.os == 'Windows'
+              run: 7z t (Get-Item 'desktop/build/verified/windows-x64/*.exe').FullName
 
             - name: 在虚拟显示器中验证 Deb
               if: runner.os == 'Linux'
