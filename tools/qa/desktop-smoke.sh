@@ -38,7 +38,7 @@ capture() {
 capture library
 capture playing
 # 等待后台检查点写入。仅凭 UI 进程成功退出，不能判断第一次点击有没有开始播放。
-state="$evidence/state/symphony/session.properties"
+state="$evidence/state/session.properties"
 for _ in {1..250}; do
     if [[ -s "$state" ]] && grep -Eq '^positionMs=[1-9][0-9]*$' "$state"; then break; fi
     sleep 0.1
